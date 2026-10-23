@@ -8,6 +8,7 @@ import Container from "@/components/ui/Container"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
 import ScrollScene, { sceneViewport } from "@/components/ui/ScrollScene"
 import SiteIcon, { SiteIconName } from "@/components/ui/SiteIcon"
+import StepTrack from "@/components/ui/StepTrack"
 import dynamic from "next/dynamic"
 import { WORKSPACE } from "@/data/workspace"
 import { useI18n } from "@/i18n/useI18n"
@@ -325,21 +326,28 @@ const Capability = ({
   id,
   children,
   stage,
-  accent
+  accent,
+  selected
 }: {
   id: string
   children: ReactNode
   stage: ReactNode
   accent?: BuildAccent
+  selected?: boolean
 }) => (
   <RevealGroup
-    className={
-      accent ? `skills-capability skills-capability--${accent}` : "skills-capability"
-    }
+    id={id}
+    className={[
+      "skills-capability",
+      accent ? `skills-capability--${accent}` : "",
+      selected ? "is-active" : ""
+    ]
+      .filter(Boolean)
+      .join(" ")}
     mode="scroll"
     stagger={56}
   >
-    <div id={id} className="skills-capability__copy">
+    <div className="skills-capability__copy">
       {children}
     </div>
     <Reveal type="image" className="skills-capability__stage">
@@ -375,26 +383,16 @@ const ProofPager = ({
           {current?.title}
         </span>
       </p>
-      <nav className="proof-scene__pager-nav" aria-label={label}>
-        {items.map((item, index) => {
-          const on = index === active
-          const state = on ? " is-active" : index < active ? " is-done" : ""
-
-          return (
-            <button
-              key={index}
-              type="button"
-              className={`proof-scene__pager-dot${state}`}
-              aria-label={item.title}
-              aria-current={on ? "true" : undefined}
-              onClick={() => {
-                onSelect(index)
-                scrollToProofFrame(index, items.length, held)
-              }}
-            />
-          )
-        })}
-      </nav>
+      <StepTrack
+        className="proof-scene__pager-nav"
+        ariaLabel={label}
+        labels={items.map((item) => item.title)}
+        active={active}
+        onSelect={(index) => {
+          onSelect(index)
+          scrollToProofFrame(index, items.length, held)
+        }}
+      />
     </div>
   )
 }
@@ -407,6 +405,11 @@ const Skills = () => {
   const [armed, setArmed] = useState(false)
   const [moreSeen, setMoreSeen] = useState(false)
   const [pendingBlock, setPendingBlock] = useState<string | null>(null)
+  const selectionRef = useRef<{ id: string | null; hold: boolean }>({
+    id: null,
+    hold: false
+  })
+  const wasOpenRef = useRef(false)
   const moreRef = useRef<HTMLDivElement>(null)
   const teaserRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -427,9 +430,11 @@ const Skills = () => {
 
   const goToBlock = useCallback((id: string, focus = false) => {
     const node = document.getElementById(id)
+    selectionRef.current = { id, hold: true }
     setActive(id)
 
     if (!node) {
+      selectionRef.current.hold = false
       return
     }
 
@@ -458,12 +463,21 @@ const Skills = () => {
         markProgrammaticSectionScroll(reduced ? 400 : 1100)
         node.scrollIntoView({ behavior, block: "start" })
       }
+
+      window.setTimeout(() => {
+        if (selectionRef.current.id === id) {
+          selectionRef.current.hold = false
+        }
+      }, reduced ? 80 : 480)
     }, reduced ? 160 : 1100)
   }, [])
 
   useEffect(() => () => window.clearTimeout(settleRef.current), [])
 
   const openToBlock = (id: string) => {
+    selectionRef.current = { id, hold: true }
+    setActive(id)
+
     if (open) {
       goToBlock(id, true)
       return
@@ -554,6 +568,31 @@ const Skills = () => {
     }
 
     const update = () => {
+      const pinned = selectionRef.current
+
+      if (pinned.id && pinned.hold) {
+        setActive(pinned.id)
+        return
+      }
+
+      if (pinned.id) {
+        const chosen = document.getElementById(pinned.id)
+
+        if (chosen) {
+          const rect = chosen.getBoundingClientRect()
+          const stillShown =
+            rect.bottom > window.innerHeight * 0.18 &&
+            rect.top < window.innerHeight * 0.82
+
+          if (stillShown) {
+            setActive(pinned.id)
+            return
+          }
+        }
+
+        selectionRef.current = { id: null, hold: false }
+      }
+
       const skills = document.getElementById("skills")
 
       if (skills && skills.getBoundingClientRect().top >= -24) {
@@ -611,9 +650,20 @@ const Skills = () => {
   }, [])
 
   useEffect(() => {
+    if (wasOpenRef.current && !open) {
+      selectionRef.current = { id: null, hold: false }
+    }
+
+    wasOpenRef.current = open
+  }, [open])
+
+  useEffect(() => {
     const id = window.location.hash.replace("#", "")
 
     if (id && BUILD_SECTIONS.some((section) => section.id === id)) {
+      selectionRef.current = { id, hold: true }
+      setActive(id)
+      setPendingBlock(id)
       setOpen(true)
     }
   }, [])
@@ -737,25 +787,7 @@ const Skills = () => {
       tabIndex={-1}
     >
       <Container className="skills-page">
-        <WorkspaceHeader
-          index={WORKSPACE.skills.index}
-          path={WORKSPACE.skills.path}
-          title={t.workspace.skills}
-        />
         <div className="skills-terminal">
-          <RevealGroup className="skills-intro" mode="auto" stagger={70}>
-            <div id="build-intro">
-              <Reveal type="heading" as="h2" className="skills-headline">
-                <TypeCopy text={t.skills.headline} block />
-              </Reveal>
-              <Reveal
-                type="decorative"
-                className="skills-intro__rule"
-                aria-hidden="true"
-              />
-            </div>
-          </RevealGroup>
-
           <ScrollScene
             frames={t.skills.capabilities.length}
             holdQuery={HOLD_QUERY}
@@ -765,57 +797,78 @@ const Skills = () => {
               const pagerActive = held ? activeFrame : flatActive
 
               return (
-                <div className="proof-scene__panel">
-                  <div ref={stageRef} className="proof-scene__stage">
-                    <svg
-                      className="proof-scene__defs"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <defs>
-                        <linearGradient
-                          id="proof-icon-gradient"
-                          gradientUnits="userSpaceOnUse"
-                          x1="0"
-                          y1="0"
-                          x2="24"
-                          y2="24"
-                        >
-                          <stop offset="0%" stopColor="var(--brand-cyan)" />
-                          <stop offset="52%" stopColor="var(--brand-blue)" />
-                          <stop offset="100%" stopColor="var(--brand-purple)" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                    {t.skills.capabilities.map((item, index) => {
-                      const current = index === activeFrame
-                      const on = held ? current && inView : (seen[index] ?? true)
-
-                      return (
-                        <div
-                          key={index}
-                          className={on ? "proof-scene__frame is-on" : "proof-scene__frame"}
-                          aria-hidden={held && !current ? true : undefined}
-                        >
-                          <span className="proof-scene__step" aria-hidden="true">
-                            {padIndex(index + 1)}
-                          </span>
-                          <ProofTitle text={item.title} />
-                          <span className="proof-scene__icon" aria-hidden="true">
-                            <SiteIcon name={PROOF_ICONS[index] ?? "puzzle"} />
-                          </span>
-                          <ProofLabel text={item.text} />
-                        </div>
-                      )
-                    })}
+                <div className="proof-scene__layout">
+                  <div className="proof-scene__head">
+                    <WorkspaceHeader
+                      index={WORKSPACE.skills.index}
+                      path={WORKSPACE.skills.path}
+                      title={t.workspace.skills}
+                    />
+                    <RevealGroup className="skills-intro" mode="auto" stagger={70}>
+                      <div id="build-intro">
+                        <Reveal type="heading" as="h2" className="skills-headline">
+                          <TypeCopy text={t.skills.headline} block />
+                        </Reveal>
+                        <Reveal
+                          type="decorative"
+                          className="skills-intro__rule"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </RevealGroup>
                   </div>
-                  <ProofPager
-                    items={t.skills.capabilities}
-                    active={pagerActive}
-                    held={held}
-                    label={t.skills.proofProgress}
-                    onSelect={setFlatActive}
-                  />
+                  <div className="proof-scene__panel">
+                    <div ref={stageRef} className="proof-scene__stage">
+                      <svg
+                        className="proof-scene__defs"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <defs>
+                          <linearGradient
+                            id="proof-icon-gradient"
+                            gradientUnits="userSpaceOnUse"
+                            x1="0"
+                            y1="0"
+                            x2="24"
+                            y2="24"
+                          >
+                            <stop offset="0%" stopColor="var(--brand-cyan)" />
+                            <stop offset="52%" stopColor="var(--brand-blue)" />
+                            <stop offset="100%" stopColor="var(--brand-purple)" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      {t.skills.capabilities.map((item, index) => {
+                        const current = index === activeFrame
+                        const on = held ? current && inView : (seen[index] ?? true)
+
+                        return (
+                          <div
+                            key={index}
+                            className={on ? "proof-scene__frame is-on" : "proof-scene__frame"}
+                            aria-hidden={held && !current ? true : undefined}
+                          >
+                            <span className="proof-scene__step" aria-hidden="true">
+                              {padIndex(index + 1)}
+                            </span>
+                            <ProofTitle text={item.title} />
+                            <span className="proof-scene__icon" aria-hidden="true">
+                              <SiteIcon name={PROOF_ICONS[index] ?? "puzzle"} />
+                            </span>
+                            <ProofLabel text={item.text} />
+                          </div>
+                        )
+                      })}
+                    </div>
+                    <ProofPager
+                      items={t.skills.capabilities}
+                      active={pagerActive}
+                      held={held}
+                      label={t.skills.proofProgress}
+                      onSelect={setFlatActive}
+                    />
+                  </div>
                 </div>
               )
             }}
@@ -855,10 +908,19 @@ const Skills = () => {
                     <button
                       key={`chapter-${section.id}`}
                       type="button"
-                      className={`skills-more__chapter skills-more__chapter--${section.accent}`}
+                      className={[
+                        "skills-more__chapter",
+                        `skills-more__chapter--${section.accent}`,
+                        (open || pendingBlock) && active === section.id ? "is-active" : ""
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       style={{ "--chapter-i": sectionIndex } as CSSProperties}
                       aria-controls="skills-more-panel"
                       aria-expanded={open}
+                      aria-current={
+                        (open || pendingBlock) && active === section.id ? "true" : undefined
+                      }
                       onClick={() => openToBlock(section.id)}
                     >
                       <span className="skills-more__chapter-head">
@@ -959,6 +1021,7 @@ const Skills = () => {
                     <Capability
                       id="build-interfaces"
                       accent={BUILD_INTERFACES.accent}
+                      selected={open && active === "build-interfaces"}
                       stage={
                         <LazyOnView minHeight="18.25rem">
                           <ProductScene />
@@ -980,6 +1043,7 @@ const Skills = () => {
                     <Capability
                       id="build-systems"
                       accent={BUILD_SYSTEMS.accent}
+                      selected={open && active === "build-systems"}
                       stage={
                         <LazyOnView minHeight="18.25rem">
                           <ArchitectureScene />
@@ -1001,6 +1065,7 @@ const Skills = () => {
                     <Capability
                       id="build-connected"
                       accent={BUILD_CONNECTED.accent}
+                      selected={open && active === "build-connected"}
                       stage={
                         <LazyOnView minHeight="18.25rem">
                           <ConnectedScene />
@@ -1021,6 +1086,7 @@ const Skills = () => {
                     <Capability
                       id="build-modernize"
                       accent={BUILD_MODERNIZATION.accent}
+                      selected={open && active === "build-modernize"}
                       stage={
                         <LazyOnView minHeight="18.25rem">
                           <ModernizeScene />

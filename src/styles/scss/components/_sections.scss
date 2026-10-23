@@ -318,6 +318,12 @@ main > section {
   min-height: 100dvh;
 }
 
+// The intro nav is hidden, so the held scene should fill the viewport
+// instead of sitting under an empty nav offset that clips the scroll cue.
+.site-experience > #index:has(.home-intro-scene.is-held) {
+  padding-top: 0;
+}
+
 @media (max-width: 767px) {
   .site-experience > section {
     padding: clamp(3rem, 10vw, 5rem) 0;

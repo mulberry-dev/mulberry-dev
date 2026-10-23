@@ -39,12 +39,14 @@ const RevealGroupContext = createContext<RevealGroupValue | null>(null)
 export const RevealGroup = ({
   as: Tag,
   className = "",
+  id,
   stagger = 56,
   mode = "auto",
   children
 }: {
   as?: ElementType
   className?: string
+  id?: string
   stagger?: number
   mode?: RevealMode
   children: ReactNode
@@ -66,7 +68,7 @@ export const RevealGroup = ({
   return (
     <RevealGroupContext.Provider value={value}>
       {Wrapper ? (
-        <Wrapper className={className}>{children}</Wrapper>
+        <Wrapper id={id} className={className}>{children}</Wrapper>
       ) : (
         children
       )}

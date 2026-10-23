@@ -98,7 +98,6 @@ export const en: Messages = {
     roleLead: "Senior Full Stack",
     roleTrail: "Engineer",
     headline: "I build digital products that solve.",
-    body: "Custom web apps designed, built, and delivered end to end.",
     cta: "Start exploring",
     ctaSecondary: "View my work",
     scrollCue: "Scroll",
@@ -106,26 +105,7 @@ export const en: Messages = {
     beatProgress: "Welcome steps",
     beatBrand: "Brand",
     beatIdentity: "Name and role",
-    beatOffer: "What I build",
-    valueEyebrow: "Working principles",
-    value: [
-      {
-        title: "Tailored solutions",
-        text: "Built around the problem and the business, not a generic template."
-      },
-      {
-        title: "Full-stack coverage",
-        text: "Frontend, backend, data, APIs, and infrastructure in one place."
-      },
-      {
-        title: "Business-first decisions",
-        text: "Technical choices tied to goals you can ship, measure, and keep."
-      },
-      {
-        title: "End-to-end collaboration",
-        text: "From definition and architecture through development and launch."
-      }
-    ]
+    beatOffer: "What I build"
   },
   about: {
     ariaLabel: "About Me",

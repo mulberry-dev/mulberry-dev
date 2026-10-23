@@ -98,7 +98,6 @@ export const es: Messages = {
     roleLead: "Ingeniero Full Stack",
     roleTrail: "Senior",
     headline: "Construyo productos digitales que resuelven.",
-    body: "Aplicaciones web a medida diseñadas, construidas y entregadas de punta a punta.",
     cta: "Comenzar a explorar",
     ctaSecondary: "Ver mi trabajo",
     scrollCue: "Desplázate",
@@ -106,26 +105,7 @@ export const es: Messages = {
     beatProgress: "Pasos de bienvenida",
     beatBrand: "Marca",
     beatIdentity: "Nombre y rol",
-    beatOffer: "Lo que construyo",
-    valueEyebrow: "Principios de trabajo",
-    value: [
-      {
-        title: "Soluciones a medida",
-        text: "Desarrollo alrededor del problema y del negocio, no de una plantilla genérica."
-      },
-      {
-        title: "Cobertura full stack",
-        text: "Frontend, backend, datos, APIs e infraestructura en un solo lugar."
-      },
-      {
-        title: "Decisiones orientadas al negocio",
-        text: "Elecciones técnicas ligadas a objetivos que se pueden lanzar, medir y sostener."
-      },
-      {
-        title: "Colaboración de punta a punta",
-        text: "Desde la definición y la arquitectura hasta el desarrollo y el lanzamiento."
-      }
-    ]
+    beatOffer: "Lo que construyo"
   },
   about: {
     ariaLabel: "Sobre mí",
@@ -189,7 +169,7 @@ export const es: Messages = {
     stackTitle: "Stack",
     stackLead: "Las herramientas con las que entrego — evidencia, no el mensaje principal.",
     stackEvidence: "React · Next.js · Node.js · TypeScript · PostgreSQL · AWS",
-    deliveryKicker: "BAJO EL CAPÓ",
+    deliveryKicker: "DETRÁS DE CÁMARAS",
     deliveryLead: "Cuatro capas que construyo en cada proyecto. Elige una para ver cómo funciona.",
     deliveryChapters: "Capas de entrega",
     viewMore: "Explorar las {count} capas",

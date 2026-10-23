@@ -2,9 +2,8 @@
 
 import Button from "@/components/ui/Button"
 import Container from "@/components/ui/Container"
-import Reveal, { RevealGroup } from "@/components/ui/Reveal"
 import ScrollScene from "@/components/ui/ScrollScene"
-import SiteIcon, { type SiteIconName } from "@/components/ui/SiteIcon"
+import StepTrack from "@/components/ui/StepTrack"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import { useParticles } from "@/components/particles"
 import { links } from "@/data/navegation"
@@ -26,7 +25,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 
 const ORBIT_HOVER_RATE = 0.35
 const BEAT_COUNT = 3
-const VALUE_ICONS: SiteIconName[] = ["ruler", "layers", "target", "route"]
 const NEXT_SECTION_PATH = links.find((link) => link.path !== "/")?.path ?? "/skills"
 
 const setOrbitRate = (node: HTMLDivElement, rate: number) => {
@@ -37,8 +35,8 @@ const setOrbitRate = (node: HTMLDivElement, rate: number) => {
   })
 }
 
-const beatClass = (index: number, active: number, held: boolean) => {
-  if (!held) {
+const beatClass = (index: number, active: number, stacked: boolean) => {
+  if (stacked) {
     return "home-beat is-flat"
   }
 
@@ -86,35 +84,39 @@ const HomeProgress = ({
     role="group"
     aria-label={labels[0]}
   >
-    {Array.from({ length: BEAT_COUNT }, (_, index) => (
-      <span
-        key={labels[index + 1] ?? index}
-        className={
-          index === active
-            ? "home-progress__dot is-active"
-            : index < active
-              ? "home-progress__dot is-done"
-              : "home-progress__dot"
-        }
-        aria-current={index === active ? "step" : undefined}
-        title={labels[index + 1]}
-      />
-    ))}
+    <p className="home-progress__meta" aria-hidden="true">
+      <span className="home-progress__count">
+        {String(active + 1).padStart(2, "0")}
+        <span className="home-progress__total">/{String(BEAT_COUNT).padStart(2, "0")}</span>
+      </span>
+      <span key={active} className="home-progress__label">
+        {labels[active + 1]}
+      </span>
+    </p>
+    <StepTrack labels={labels.slice(1, BEAT_COUNT + 1)} active={active} />
   </div>
 )
 
 const HomeBeats = ({
   active,
   held,
+  stacked = false,
   introComplete,
   beatLabels
 }: {
   active: number
   held: boolean
+  stacked?: boolean
   introComplete: boolean
   beatLabels: string[]
 }) => {
   const { t, href } = useI18n()
+  const offerVisible = stacked || active >= BEAT_COUNT - 1
+  const [typeHeadline, setTypeHeadline] = useState(offerVisible)
+
+  if (offerVisible && !typeHeadline) {
+    setTypeHeadline(true)
+  }
 
   return (
     <div className="home-hero">
@@ -122,8 +124,8 @@ const HomeBeats = ({
 
       <div className="home-hero__stage">
         <div
-          className={beatClass(0, active, held)}
-          aria-hidden={held && active !== 0 ? true : undefined}
+          className={beatClass(0, active, stacked)}
+          aria-hidden={!stacked && active !== 0 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--brand">
             <Image
@@ -148,8 +150,8 @@ const HomeBeats = ({
         </div>
 
         <div
-          className={beatClass(1, active, held)}
-          aria-hidden={held && active !== 1 ? true : undefined}
+          className={beatClass(1, active, stacked)}
+          aria-hidden={!stacked && active !== 1 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--identity">
             <p className="home-hero__hello">
@@ -175,19 +177,20 @@ const HomeBeats = ({
         </div>
 
         <div
-          className={beatClass(2, active, held)}
-          aria-hidden={held && active !== 2 ? true : undefined}
+          className={beatClass(2, active, stacked)}
+          aria-hidden={!stacked && active !== 2 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--offer">
             <h1 className="home-hero__headline">
-              <TypeCopy text={t.home.headline} block />
+              {typeHeadline ? (
+                <TypeCopy
+                  text={t.home.headline}
+                  block
+                  typeOnMount
+                  initialDelay={180}
+                />
+              ) : null}
             </h1>
-            <p className="home-hero__body">
-              <TypeCopy text={t.home.body} />
-              <span className="home-hero__caret" aria-hidden="true">
-                _
-              </span>
-            </p>
             <div className="home-hero__actions">
               <Button href={href(NEXT_SECTION_PATH)} variant="terminal">
                 <TypeCopy text={t.home.cta} />
@@ -218,88 +221,6 @@ const HomeBeats = ({
         </span>
       </Link>
     </div>
-  )
-}
-
-const VALUE_VISIBLE_RATIO = 0.3
-const VALUE_FAILSAFE_MS = 1800
-
-const HomeValueGrid = ({
-  items,
-  ready,
-  reducedMotion
-}: {
-  items: { title: string; text: string }[]
-  ready: boolean
-  reducedMotion: boolean
-}) => {
-  const ref = useRef<HTMLUListElement | null>(null)
-  const [inView, setInView] = useState(false)
-  const [played, setPlayed] = useState(false)
-
-  useEffect(() => {
-    const node = ref.current
-
-    if (played || !node) {
-      return
-    }
-
-    if (typeof IntersectionObserver === "undefined") {
-      setInView(true)
-      return
-    }
-
-    // A tall grid on short screens may never reach 30% of its own height, so also accept 30% of the viewport.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const visible =
-          entry.isIntersecting &&
-          (entry.intersectionRatio >= VALUE_VISIBLE_RATIO ||
-            entry.intersectionRect.height >= window.innerHeight * VALUE_VISIBLE_RATIO)
-        setInView(visible)
-      },
-      { threshold: [0, 0.1, 0.2, VALUE_VISIBLE_RATIO, 0.5] }
-    )
-
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [played])
-
-  useEffect(() => {
-    if (played) {
-      return
-    }
-
-    if (reducedMotion || (inView && ready)) {
-      setPlayed(true)
-      return
-    }
-
-    if (!inView) {
-      return
-    }
-
-    // The grid is on screen but the intro gate never opened; never leave the cards hidden.
-    const failsafe = window.setTimeout(() => setPlayed(true), VALUE_FAILSAFE_MS)
-    return () => window.clearTimeout(failsafe)
-  }, [inView, played, ready, reducedMotion])
-
-  return (
-    <ul ref={ref} className={played ? "home-value__grid is-played" : "home-value__grid"}>
-      {items.map((item, index) => (
-        <li key={item.title} className="home-value__item">
-          <span className="home-value__icon" aria-hidden="true">
-            <SiteIcon name={VALUE_ICONS[index] ?? "puzzle"} />
-          </span>
-          <h2>
-            <TypeCopy text={item.title} />
-          </h2>
-          <p>
-            <TypeCopy text={item.text} />
-          </p>
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -339,6 +260,9 @@ const IndexPage = () => {
   const [sequenceMode, setSequenceMode] = useState<"wait" | "scene" | "static">("wait")
   const [introComplete, setIntroComplete] = useState(false)
   const [introPlay, setIntroPlay] = useState(false)
+  // Returning to a session that already left the opening frame keeps the scene,
+  // but skips replaying the entrance so scroll position drives the beats.
+  const [resumeScene, setResumeScene] = useState(false)
   const chromeRevealedRef = useRef(false)
   const seenHeldRef = useRef(false)
 
@@ -382,17 +306,30 @@ const IndexPage = () => {
   )
 
   useEffect(() => {
-    const skip =
-      didLeaveHome() ||
-      shouldRevealHomeChrome() ||
-      isHomeChromeRevealed() ||
-      window.scrollY > 1 ||
+    const reduced =
       reducedMotion ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-    setSequenceMode(skip ? "static" : "scene")
+    // Reduced motion shows every beat at once. Otherwise the scroll scene stays
+    // mounted so scrolling back up reverses the same beats instead of stacking them.
+    if (reduced) {
+      setResumeScene(false)
+      setSequenceMode("static")
+      setIntroComplete(true)
+      revealChrome()
+      return
+    }
 
-    if (skip) {
+    const resume =
+      didLeaveHome() ||
+      shouldRevealHomeChrome() ||
+      isHomeChromeRevealed() ||
+      window.scrollY > 1
+
+    setResumeScene(resume)
+    setSequenceMode("scene")
+
+    if (resume) {
       setIntroComplete(true)
       revealChrome()
     }
@@ -450,7 +387,7 @@ const IndexPage = () => {
   const introClass = [
     "home-intro",
     revealReady ? "is-reveal-ready" : "is-reveal-wait",
-    revealReady && sequenceMode === "scene" ? "is-intro-play" : "",
+    revealReady && sequenceMode === "scene" && !resumeScene ? "is-intro-play" : "",
     introComplete ? "is-complete" : "",
     sequenceMode === "static" ? "is-static" : ""
   ]
@@ -482,24 +419,12 @@ const IndexPage = () => {
           <HomeBeats
             active={sequenceMode === "static" ? BEAT_COUNT - 1 : 0}
             held={sequenceMode === "wait"}
+            stacked={sequenceMode === "static"}
             introComplete={introComplete}
             beatLabels={beatLabels}
           />
         </Container>
       )}
-
-      <Container className="home-page home-page--value">
-        <RevealGroup className="home-value" mode="scroll">
-          <Reveal type="eyebrow" as="p" className="home-value__eyebrow">
-            <TypeCopy text={t.home.valueEyebrow} />
-          </Reveal>
-          <HomeValueGrid
-            items={t.home.value}
-            ready={revealReady && introComplete}
-            reducedMotion={reducedMotion}
-          />
-        </RevealGroup>
-      </Container>
     </section>
   )
 }

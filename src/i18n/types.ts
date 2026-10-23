@@ -72,7 +72,6 @@ export type Messages = {
     roleLead: string
     roleTrail: string
     headline: string
-    body: string
     cta: string
     ctaSecondary: string
     scrollCue: string
@@ -81,8 +80,6 @@ export type Messages = {
     beatBrand: string
     beatIdentity: string
     beatOffer: string
-    valueEyebrow: string
-    value: { title: string; text: string }[]
   }
   about: {
     ariaLabel: string

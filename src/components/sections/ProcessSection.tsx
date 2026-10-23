@@ -23,28 +23,28 @@ const Process = () => {
       aria-label={t.process.ariaLabel}
       tabIndex={-1}
     >
-      <Container className="process-page">
-        <WorkspaceHeader
-          index={WORKSPACE.process.index}
-          path={WORKSPACE.process.path}
-          title={t.workspace.process}
-        />
-        <div className="process-terminal">
-          <header className="process-chrome">
-            <BuildSession path={PROCESS_PATH} />
-          </header>
+      <ScrollScene frames={PROCESS_STEPS.length} className="process-scene">
+        {(active, _progress, held) => (
+          <Container className="process-page">
+            <WorkspaceHeader
+              index={WORKSPACE.process.index}
+              path={WORKSPACE.process.path}
+              title={t.workspace.process}
+            />
+            <div className="process-terminal">
+              <header className="process-chrome">
+                <BuildSession path={PROCESS_PATH} />
+              </header>
 
-          <RevealGroup className="process-intro" mode="auto" stagger={70}>
-            <Reveal type="heading" as="h2" className="process-headline">
-              <TypeCopy text={t.process.headline} block />
-            </Reveal>
-            <Reveal type="text" as="p" className="process-lead">
-              <TypeCopy text={t.process.lead} block />
-            </Reveal>
-          </RevealGroup>
+              <RevealGroup className="process-intro" mode="auto" stagger={70}>
+                <Reveal type="heading" as="h2" className="process-headline">
+                  <TypeCopy text={t.process.headline} block />
+                </Reveal>
+                <Reveal type="text" as="p" className="process-lead">
+                  <TypeCopy text={t.process.lead} block />
+                </Reveal>
+              </RevealGroup>
 
-          <ScrollScene frames={PROCESS_STEPS.length} className="process-scene">
-            {(active, _progress, held) => (
               <ol className="process-steps">
                 {PROCESS_STEPS.map((step, index) => {
                   const copy = t.process.steps[index]
@@ -78,19 +78,19 @@ const Process = () => {
                   )
                 })}
               </ol>
-            )}
-          </ScrollScene>
 
-          <footer className="process-foot">
-            <p>
-              <TypeCopy text={t.process.ctaQuestion} />
-            </p>
-            <Button href={href("/contact")} variant="terminal">
-              <TypeCopy text={t.process.ctaAction} />
-            </Button>
-          </footer>
-        </div>
-      </Container>
+              <footer className="process-foot">
+                <p>
+                  <TypeCopy text={t.process.ctaQuestion} />
+                </p>
+                <Button href={href("/contact")} variant="terminal">
+                  <TypeCopy text={t.process.ctaAction} />
+                </Button>
+              </footer>
+            </div>
+          </Container>
+        )}
+      </ScrollScene>
     </section>
   )
 }

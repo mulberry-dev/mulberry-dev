@@ -233,10 +233,17 @@
 }
 
 .skills-more__chapter:hover,
-.skills-more__chapter:focus-visible {
+.skills-more__chapter:focus-visible,
+.skills-more__chapter.is-active {
   border-color: color-mix(in srgb, var(--skills-tone) 55%, transparent);
   background: color-mix(in srgb, var(--skills-tone) 11%, transparent);
   transform: translateY(-2px);
+}
+
+.skills-more__chapter.is-active {
+  border-color: color-mix(in srgb, var(--skills-tone) 72%, transparent);
+  background: color-mix(in srgb, var(--skills-tone) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--skills-tone) 42%, transparent);
 }
 
 .skills-more__chapter:focus-visible {
@@ -377,7 +384,8 @@
   }
 
   .skills-more__chapter:hover,
-  .skills-more__chapter:focus-visible {
+  .skills-more__chapter:focus-visible,
+  .skills-more__chapter.is-active {
     transform: none;
   }
 }
@@ -605,11 +613,29 @@
 
 .skills-capability {
   --skills-tone: var(--color-teal);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(15rem, 0.86fr) minmax(0, 1.28fr);
   gap: clamp(1.25rem, 3.5vw, 3rem);
   align-items: center;
   padding-block: clamp(2.4rem, 5.5vw, 4.25rem);
+  transition:
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.skills-capability.is-active {
+  background: color-mix(in srgb, var(--skills-tone) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--skills-tone) 55%, transparent);
+}
+
+.skills-capability.is-active::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--skills-tone);
+  pointer-events: none;
 }
 
 .skills-capability--cyan,
@@ -1755,15 +1781,14 @@
 
 @keyframes skillsTarget {
   0% {
-    background-color: color-mix(
-      in srgb,
-      var(--skills-tone, var(--color-teal)) 9%,
-      transparent
-    );
+    box-shadow:
+      inset 0 0 0 2px var(--skills-tone, var(--color-teal)),
+      0 0 0 6px color-mix(in srgb, var(--skills-tone, var(--color-teal)) 28%, transparent);
   }
 
   100% {
-    background-color: transparent;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--skills-tone, var(--color-teal)) 55%, transparent);
   }
 }
 
@@ -2380,7 +2405,8 @@
   .skills-more,
   .skills-more__panel,
   .skills-more__body,
-  .skills-more__caret {
+  .skills-more__caret,
+  .skills-capability {
     transition: none;
   }
 
@@ -2432,8 +2458,7 @@
   .proof-scene__frame,
   .proof-scene__value,
   .proof-scene__icon,
-  .proof-scene__label,
-  .proof-scene__pager-dot {
+  .proof-scene__label {
     opacity: 1;
     transform: none;
     transition: none;
@@ -2461,12 +2486,51 @@
   --proof-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --proof-ease-leave: cubic-bezier(0.37, 0, 0.63, 1);
   width: 100%;
-  border-top: 1px solid var(--skills-line);
 }
 
 .proof-scene.scroll-scene.is-held {
   --proof-enter-at: var(--proof-leave);
   height: calc(100dvh + (var(--scene-frames) - 1) * 60vh);
+}
+
+.proof-scene__layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.proof-scene__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+// Pinned frame is one viewport: section header, headline, the active service, and the pager.
+.proof-scene.is-held .scroll-scene__sticky {
+  align-items: stretch;
+}
+
+.proof-scene.is-held .proof-scene__layout {
+  height: 100%;
+  min-height: 0;
+}
+
+.proof-scene.is-held .proof-scene__head {
+  flex-shrink: 0;
+  gap: clamp(0.5rem, 1.6vh, 1.1rem);
+  padding-top: clamp(0.75rem, 2.4vh, 1.75rem);
+}
+
+.proof-scene.is-held .workspace-header__title {
+  margin-bottom: 0;
+}
+
+.proof-scene.is-held .skills-intro {
+  padding-block: clamp(0.5rem, 1.8vh, 1.25rem) clamp(0.85rem, 2.6vh, 1.75rem);
+}
+
+.proof-scene.is-held .skills-intro__rule {
+  margin-top: clamp(0.6rem, 1.6vh, 1.1rem);
 }
 
 .proof-scene__panel {
@@ -2487,10 +2551,21 @@
   width: 100%;
 }
 
+.proof-scene.is-held .proof-scene__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-block: clamp(0.75rem, 2.4vh, 2rem);
+}
+
 .proof-scene.is-held .proof-scene__stage {
   position: relative;
+  flex: 1 1 auto;
   width: 100%;
-  min-height: min(58vh, 34rem);
+  min-height: 0;
+}
+
+.proof-scene.is-held .proof-scene__pager {
+  flex-shrink: 0;
 }
 
 .proof-scene__defs {
@@ -2692,56 +2767,12 @@
 }
 
 .proof-scene__pager-nav {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
+  width: min(100%, 22rem);
 }
 
-.proof-scene__pager-dot {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-
-.proof-scene__pager-dot::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-text) 34%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  transition:
-    width 0.36s var(--proof-ease-enter),
-    background-color 0.25s var(--proof-ease-enter),
-    border-color 0.25s var(--proof-ease-enter);
-}
-
-.proof-scene__pager-dot.is-done::before {
-  border-color: color-mix(in srgb, var(--brand-cyan) 50%, transparent);
-  background: color-mix(in srgb, var(--brand-cyan) 50%, transparent);
-}
-
-.proof-scene__pager-dot.is-active::before {
-  width: 1.4rem;
-  border-color: var(--brand-cyan);
-  background: var(--brand-cyan);
-}
-
-.proof-scene__pager-dot:not(.is-active):hover::before {
-  border-color: var(--brand-cyan);
-}
-
-.proof-scene__pager-dot:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+.proof-scene.is-held .proof-scene__pager-nav {
+  width: clamp(12rem, 40%, 20rem);
 }
 
 .proof-scene__value {
@@ -2781,22 +2812,9 @@
   }
 
   .proof-scene.is-held .proof-scene__panel {
-    padding-block: clamp(1.25rem, 3svh, 2.5rem);
+    padding-block: clamp(0.75rem, 2svh, 1.5rem);
   }
 
-  .proof-scene.is-held .proof-scene__stage {
-    min-height: min(50vh, 30rem);
-    min-height: min(50svh, 30rem);
-  }
-
-  .proof-scene.is-held .proof-scene__pager-nav {
-    gap: 0;
-  }
-
-  .proof-scene.is-held .proof-scene__pager-dot {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
 }
 
 @media (max-width: 767px) {
@@ -2812,5 +2830,9 @@
     gap: 0.6rem;
     max-width: 100%;
     text-align: center;
+  }
+
+  .proof-scene.is-held .proof-scene__pager-nav {
+    width: min(100%, 20rem);
   }
 }
