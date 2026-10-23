@@ -213,6 +213,48 @@ const useProofReveal = (count: number) => {
   return { stageRef, inView, seen }
 }
 
+// Desktop lays the four layers in rows. Cards in one row share a top edge,
+// so a "last top past the marker" spy always skips the left card.
+const activeLayerId = (nodes: HTMLElement[]) => {
+  const marker = window.innerHeight * 0.34
+  const rows: { top: number; bottom: number; ids: string[] }[] = []
+
+  for (const node of nodes) {
+    const rect = node.getBoundingClientRect()
+    const row = rows[rows.length - 1]
+
+    if (row && Math.abs(rect.top - row.top) < 16) {
+      row.ids.push(node.id)
+      row.bottom = Math.max(row.bottom, rect.bottom)
+      continue
+    }
+
+    rows.push({ top: rect.top, bottom: rect.bottom, ids: [node.id] })
+  }
+
+  const first = rows[0]
+
+  if (!first || first.top > marker) {
+    return nodes[0].id
+  }
+
+  let rowIndex = 0
+
+  for (let index = 0; index < rows.length; index += 1) {
+    if (rows[index].top <= marker) {
+      rowIndex = index
+    }
+  }
+
+  const row = rows[rowIndex]
+  const nextTop = rows[rowIndex + 1]?.top ?? row.bottom
+  const span = Math.max(nextTop - row.top, 1)
+  const through = Math.min(Math.max((marker - row.top) / span, 0), 0.999)
+  const column = Math.min(row.ids.length - 1, Math.floor(through * row.ids.length))
+
+  return row.ids[column]
+}
+
 const scrollToProofFrame = (index: number, count: number, held: boolean) => {
   const scene = document.querySelector<HTMLElement>(".proof-scene")
 
@@ -567,11 +609,15 @@ const Skills = () => {
       return
     }
 
+    const select = (id: string) => {
+      setActive((current) => (current === id ? current : id))
+    }
+
     const update = () => {
       const pinned = selectionRef.current
 
       if (pinned.id && pinned.hold) {
-        setActive(pinned.id)
+        select(pinned.id)
         return
       }
 
@@ -585,7 +631,7 @@ const Skills = () => {
             rect.top < window.innerHeight * 0.82
 
           if (stillShown) {
-            setActive(pinned.id)
+            select(pinned.id)
             return
           }
         }
@@ -596,20 +642,11 @@ const Skills = () => {
       const skills = document.getElementById("skills")
 
       if (skills && skills.getBoundingClientRect().top >= -24) {
-        setActive(BUILD_SECTIONS[0].id)
+        select(BUILD_SECTIONS[0].id)
         return
       }
 
-      const marker = window.innerHeight * 0.34
-      let current = nodes[0].id
-
-      for (const node of nodes) {
-        if (node.getBoundingClientRect().top <= marker) {
-          current = node.id
-        }
-      }
-
-      setActive(current)
+      select(activeLayerId(nodes))
     }
 
     let frame = 0
@@ -633,10 +670,12 @@ const Skills = () => {
     })
 
     nodes.forEach((node) => observer.observe(node))
+    window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
 
     return () => {
       observer.disconnect()
+      window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
 
       if (frame) {
