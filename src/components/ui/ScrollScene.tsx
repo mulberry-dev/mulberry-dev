@@ -10,10 +10,20 @@ import {
 } from "react"
 
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)"
+// Phones and tablets. A wider dead zone keeps Safari's toolbar resize from
+// bouncing the active frame back and forth.
+const TOUCH_QUERY = "(max-width: 1023px), (pointer: coarse)"
 /** Fraction of a frame bucket that must clear before the active index changes. */
 const FRAME_SLACK = 0.18
+const TOUCH_SLACK = 0.28
+const pinTop = new WeakMap<HTMLElement, number>()
 
-const resolveHeldIndex = (raw: number, frames: number, previous: number) => {
+const resolveHeldIndex = (
+  raw: number,
+  frames: number,
+  previous: number,
+  slack = FRAME_SLACK
+) => {
   const capped = Math.min(Math.max(raw, 0), frames - Number.EPSILON)
   const next = Math.min(frames - 1, Math.floor(capped))
 
@@ -24,13 +34,13 @@ const resolveHeldIndex = (raw: number, frames: number, previous: number) => {
   if (next > previous) {
     const entered = capped - next
 
-    if (entered < FRAME_SLACK) {
+    if (entered < slack) {
       return previous
     }
   } else {
     const passed = previous - capped
 
-    if (passed < FRAME_SLACK) {
+    if (passed < slack) {
       return previous
     }
   }
@@ -46,8 +56,16 @@ export const sceneViewport = (track: HTMLElement) => {
     return window.innerHeight
   }
 
-  const top = parseFloat(window.getComputedStyle(sticky).top) || 0
-  return top + sticky.getBoundingClientRect().height
+  let top = pinTop.get(sticky)
+
+  if (top === undefined) {
+    top = parseFloat(window.getComputedStyle(sticky).top) || 0
+    pinTop.set(sticky, top)
+  }
+
+  // Layout height stays put while the iOS toolbar shows and hides.
+  // getBoundingClientRect().height tracks the visual viewport and jitters.
+  return top + sticky.offsetHeight
 }
 
 const ScrollScene = ({
@@ -93,11 +111,12 @@ const ScrollScene = ({
       return
     }
 
-    const rect = track.getBoundingClientRect()
-    const travel = Math.max(rect.height - sceneViewport(track), 1)
-    const scrolled = Math.min(Math.max(-rect.top, 0), travel)
+    const viewport = sceneViewport(track)
+    const travel = Math.max(track.offsetHeight - viewport, 1)
+    const scrolled = Math.min(Math.max(-track.getBoundingClientRect().top, 0), travel)
     const next = scrolled / travel
-    const index = resolveHeldIndex(next * frames, frames, activeRef.current)
+    const slack = window.matchMedia(TOUCH_QUERY).matches ? TOUCH_SLACK : FRAME_SLACK
+    const index = resolveHeldIndex(next * frames, frames, activeRef.current, slack)
 
     track.style.setProperty("--scene-progress", next.toFixed(4))
 

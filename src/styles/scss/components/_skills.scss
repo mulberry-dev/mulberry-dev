@@ -2800,7 +2800,9 @@
 }
 
 // svh keeps the pinned frame steady while mobile browser toolbars show and hide.
-@media (max-width: 1023px) {
+// Touch screens share that path: sliding lines and flexing the pager inside a
+// sticky frame makes iOS Safari shiver the whole card between services.
+@media (max-width: 1023px), (pointer: coarse) {
   .proof-scene.scroll-scene.is-held {
     height: calc(100vh + (var(--scene-frames) - 1) * 55vh);
     height: calc(100svh + (var(--scene-frames) - 1) * 55svh);
@@ -2809,12 +2811,55 @@
   .proof-scene.is-held .scroll-scene__sticky {
     height: calc(100vh - var(--nav-height));
     height: calc(100svh - var(--nav-height));
+    overflow: clip;
   }
 
   .proof-scene.is-held .proof-scene__panel {
     padding-block: clamp(0.75rem, 2svh, 1.5rem);
   }
 
+  .proof-scene.is-held .proof-scene__frame,
+  .proof-scene.is-held .proof-scene__frame.is-on {
+    transform: none;
+  }
+
+  .proof-scene.is-held .proof-scene__frame {
+    transition:
+      opacity 220ms linear,
+      visibility 0s linear 220ms;
+  }
+
+  .proof-scene.is-held .proof-scene__frame.is-on {
+    transition:
+      opacity 220ms linear,
+      visibility 0s linear 0s;
+  }
+
+  .proof-scene.is-held.is-armed .proof-scene__frame > *,
+  .proof-scene.is-held.is-armed .proof-scene__frame.is-on > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .proof-scene.is-held .proof-scene__pager-current {
+    animation: none;
+  }
+
+  .proof-scene.is-held .step-track__step,
+  .proof-scene.is-held .step-track__step.is-active {
+    flex-grow: 1;
+    transition: none;
+  }
+
+  .proof-scene.is-held .step-track__bar,
+  .proof-scene.is-held .step-track__fill {
+    transition: none;
+  }
+
+  .proof-scene.is-held .step-track__step.is-active .step-track__bar {
+    height: 0.28rem;
+  }
 }
 
 @media (max-width: 767px) {
