@@ -158,18 +158,23 @@ const useProofReveal = (count: number) => {
     }
 
     let visible = false
-    // Hysteresis keeps the held frame from flickering at the viewport edge.
+    // Latch after the stage is actually on screen. iOS Safari reports a pinned
+    // stage as briefly out of view while the toolbar moves, and clearing
+    // in-view here replayed the service transition.
     const stageObserver = new IntersectionObserver(
       ([entry]) => {
-        const ratio = entry.isIntersecting ? entry.intersectionRatio : 0
-        const next = visible ? ratio > 0.12 : ratio >= 0.32
+        if (visible) {
+          return
+        }
 
-        if (next !== visible) {
-          visible = next
-          setInView(next)
+        const ratio = entry.isIntersecting ? entry.intersectionRatio : 0
+
+        if (ratio >= 0.32) {
+          visible = true
+          setInView(true)
         }
       },
-      { threshold: [0, 0.12, 0.32, 0.6, 1] }
+      { threshold: [0, 0.32, 0.6, 1] }
     )
     stageObserver.observe(stage)
 
