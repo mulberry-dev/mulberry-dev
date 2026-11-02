@@ -19,7 +19,7 @@ type SceneGroup = {
 }
 
 const SCENE_GROUPS: Record<string, SceneGroup> = {
-  [SERVICES_PATH]: { scene: ".proof-scene", item: ".proof-scene__frame" },
+  [SERVICES_PATH]: { scene: ".services-scene", item: ".services-scene__frame" },
   [PROCESS_PATH]: { scene: ".process-scene", item: ".process-step" }
 }
 

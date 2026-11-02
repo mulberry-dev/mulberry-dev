@@ -32,11 +32,9 @@ import {
 } from "react"
 
 const PROOF_ICONS: SiteIconName[] = ["app", "globe", "rocket", "connect", "layers"]
-// Landscape phones are too short to pin the scene without clipping it.
-const HOLD_QUERY = "(min-width: 1024px), (min-height: 500px)"
 
 const SceneFallback = () => (
-  <div className="skills-scene-fallback" aria-hidden="true" />
+  <div className="services-scene-fallback" aria-hidden="true" />
 )
 
 const TITLE_MAX = 88
@@ -127,7 +125,7 @@ const ProofTitle = ({ text }: { text: string }) => {
   const ref = useFitLine<HTMLParagraphElement>(text, TITLE_MAX, TITLE_MIN)
 
   return (
-    <p ref={ref} className="proof-scene__value gradient-text">
+    <p ref={ref} className="services-scene__value gradient-text">
       {text}
     </p>
   )
@@ -137,7 +135,7 @@ const ProofLabel = ({ text }: { text: string }) => {
   const ref = useFitLine<HTMLParagraphElement>(text, LABEL_MAX, LABEL_MIN)
 
   return (
-    <p ref={ref} className="proof-scene__label">
+    <p ref={ref} className="services-scene__label">
       {text}
     </p>
   )
@@ -145,77 +143,16 @@ const ProofLabel = ({ text }: { text: string }) => {
 
 const padIndex = (value: number) => String(value).padStart(2, "0")
 
-const useProofReveal = (count: number) => {
-  const stageRef = useRef<HTMLDivElement>(null)
-  const [inView, setInView] = useState(false)
-  const [seen, setSeen] = useState<boolean[]>(() => Array(count).fill(false))
+const frameClass = (index: number, active: number, held: boolean) => {
+  if (!held || index === active) {
+    return "services-scene__frame is-on"
+  }
 
-  useEffect(() => {
-    const stage = stageRef.current
+  if (index < active) {
+    return "services-scene__frame is-past"
+  }
 
-    if (!stage) {
-      return
-    }
-
-    let visible = false
-    // Latch after the stage is actually on screen. iOS Safari reports a pinned
-    // stage as briefly out of view while the toolbar moves, and clearing
-    // in-view here replayed the service transition.
-    const stageObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (visible) {
-          return
-        }
-
-        const ratio = entry.isIntersecting ? entry.intersectionRatio : 0
-
-        if (ratio >= 0.32) {
-          visible = true
-          setInView(true)
-        }
-      },
-      { threshold: [0, 0.32, 0.6, 1] }
-    )
-    stageObserver.observe(stage)
-
-    const frames = Array.from(
-      stage.querySelectorAll<HTMLElement>(".proof-scene__frame")
-    )
-    const frameObserver = new IntersectionObserver(
-      (entries) => {
-        const hits = entries
-          .filter((entry) => entry.isIntersecting)
-          .map((entry) => frames.indexOf(entry.target as HTMLElement))
-          .filter((index) => index >= 0)
-
-        if (!hits.length) {
-          return
-        }
-
-        hits.forEach((index) => frameObserver.unobserve(frames[index]))
-        setSeen((previous) => {
-          if (hits.every((index) => previous[index])) {
-            return previous
-          }
-
-          const next = [...previous]
-          hits.forEach((index) => {
-            next[index] = true
-          })
-          return next
-        })
-      },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.2 }
-    )
-    frames.forEach((node) => frameObserver.observe(node))
-
-    return () => {
-      stageObserver.disconnect()
-      frameObserver.disconnect()
-    }
-  }, [count])
-
-  return { stageRef, inView, seen }
+  return "services-scene__frame is-next"
 }
 
 // Desktop lays the four layers in rows. Cards in one row share a top edge,
@@ -261,7 +198,7 @@ const activeLayerId = (nodes: HTMLElement[]) => {
 }
 
 const scrollToProofFrame = (index: number, count: number, held: boolean) => {
-  const scene = document.querySelector<HTMLElement>(".proof-scene")
+  const scene = document.querySelector<HTMLElement>(".services-scene")
 
   if (!scene || count < 1) {
     return
@@ -273,7 +210,7 @@ const scrollToProofFrame = (index: number, count: number, held: boolean) => {
   markProgrammaticSectionScroll(reduced ? 240 : 1100)
 
   if (!held) {
-    const target = scene.querySelectorAll<HTMLElement>(".proof-scene__frame")[next]
+    const target = scene.querySelectorAll<HTMLElement>(".services-scene__frame")[next]
 
     if (!target) {
       return
@@ -330,27 +267,27 @@ const CopyBlock = ({
   items?: readonly { icon: SiteIconName; label: string }[]
   tech?: readonly string[]
 }) => (
-  <div className="skills-copy">
+  <div className="services-copy">
     <Reveal type="eyebrow">
-      <h3 className="skills-copy__index">
+      <h3 className="services-copy__index">
         <span>{index}</span>
         <span> / {title}</span>
       </h3>
     </Reveal>
     {kicker ? (
-      <Reveal type="text" as="p" className="skills-copy__kicker">
+      <Reveal type="text" as="p" className="services-copy__kicker">
         <TypeCopy text={kicker} />
       </Reveal>
     ) : null}
     {copy.length ? (
-      <Reveal type="text" as="p" className="skills-copy__body">
+      <Reveal type="text" as="p" className="services-copy__body">
         {copy.map((line, lineIndex) => (
           <TypeCopy key={lineIndex} text={line} block />
         ))}
       </Reveal>
     ) : null}
     {items ? (
-      <ul className="skills-copy__items">
+      <ul className="services-copy__items">
         {items.map((item) => (
           <Reveal key={item.icon} as="li" type="chip">
             <span aria-hidden="true">
@@ -362,7 +299,7 @@ const CopyBlock = ({
       </ul>
     ) : null}
     {tech ? (
-      <Reveal type="text" as="p" className="skills-copy__tech">
+      <Reveal type="text" as="p" className="services-copy__tech">
         {tech.join(" · ")}
       </Reveal>
     ) : null}
@@ -385,8 +322,8 @@ const Capability = ({
   <RevealGroup
     id={id}
     className={[
-      "skills-capability",
-      accent ? `skills-capability--${accent}` : "",
+      "services-capability",
+      accent ? `services-capability--${accent}` : "",
       selected ? "is-active" : ""
     ]
       .filter(Boolean)
@@ -394,10 +331,10 @@ const Capability = ({
     mode="scroll"
     stagger={56}
   >
-    <div className="skills-capability__copy">
+    <div className="services-capability__copy">
       {children}
     </div>
-    <Reveal type="image" className="skills-capability__stage">
+    <Reveal type="image" className="services-capability__stage">
       {stage}
     </Reveal>
   </RevealGroup>
@@ -419,19 +356,19 @@ const ProofPager = ({
   const current = items[active] ?? items[0]
 
   return (
-    <div className="proof-scene__pager">
-      <p className="proof-scene__pager-status" aria-live="polite">
-        <span className="proof-scene__pager-count">
-          <span className="proof-scene__pager-index">{padIndex(active + 1)}</span>
+    <div className="services-scene__pager">
+      <p className="services-scene__pager-status" aria-live="polite">
+        <span className="services-scene__pager-count">
+          <span className="services-scene__pager-index">{padIndex(active + 1)}</span>
           {" / "}
           {padIndex(items.length)}
         </span>
-        <span key={held ? "current" : active} className="proof-scene__pager-current">
+        <span key={held ? "current" : active} className="services-scene__pager-current">
           {current?.title}
         </span>
       </p>
       <StepTrack
-        className="proof-scene__pager-nav"
+        className="services-scene__pager-nav"
         ariaLabel={label}
         labels={items.map((item) => item.title)}
         active={active}
@@ -461,80 +398,6 @@ const Skills = () => {
   const teaserRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLElement>(null)
   const settleRef = useRef(0)
-  const { stageRef, inView, seen } = useProofReveal(t.skills.capabilities.length)
-
-  useLayoutEffect(() => {
-    const stage = stageRef.current
-
-    if (!stage) {
-      return
-    }
-
-    let alive = true
-    let frame = 0
-
-    const writeSlot = (name: "--proof-title-slot" | "--proof-label-slot", next: number) => {
-      if (next <= 0) {
-        return
-      }
-
-      const current = Number.parseFloat(stage.style.getPropertyValue(name)) || 0
-
-      if (Math.abs(next - current) < 2) {
-        return
-      }
-
-      stage.style.setProperty(name, `${Math.ceil(next)}px`)
-    }
-
-    const syncSlots = () => {
-      if (!alive) {
-        return
-      }
-
-      const titles = stage.querySelectorAll<HTMLElement>(".proof-scene__value")
-      const labels = stage.querySelectorAll<HTMLElement>(".proof-scene__label")
-      let titleSlot = 0
-      let labelSlot = 0
-
-      titles.forEach((node) => {
-        titleSlot = Math.max(titleSlot, node.scrollHeight)
-      })
-      labels.forEach((node) => {
-        labelSlot = Math.max(labelSlot, node.scrollHeight)
-      })
-
-      writeSlot("--proof-title-slot", titleSlot)
-      writeSlot("--proof-label-slot", labelSlot)
-    }
-
-    syncSlots()
-    const nodes = stage.querySelectorAll<HTMLElement>(
-      ".proof-scene__value, .proof-scene__label"
-    )
-    const schedule = () => {
-      if (frame) {
-        return
-      }
-
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        syncSlots()
-      })
-    }
-    const observer = new ResizeObserver(schedule)
-    nodes.forEach((node) => observer.observe(node))
-    document.fonts?.ready.then(syncSlots)
-
-    return () => {
-      alive = false
-      observer.disconnect()
-
-      if (frame) {
-        window.cancelAnimationFrame(frame)
-      }
-    }
-  }, [stageRef, t.skills.capabilities])
   const railLabels = [
     t.skills.rail.frontend,
     t.skills.rail.backend,
@@ -619,7 +482,7 @@ const Skills = () => {
       return
     }
 
-    const panel = document.getElementById("skills-more-panel")
+    const panel = document.getElementById("services-more-panel")
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let done = false
 
@@ -717,9 +580,9 @@ const Skills = () => {
         selectionRef.current = { id: null, hold: false }
       }
 
-      const skills = document.getElementById("skills")
+      const services = document.getElementById("services")
 
-      if (skills && skills.getBoundingClientRect().top >= -24) {
+      if (services && services.getBoundingClientRect().top >= -24) {
         select(BUILD_SECTIONS[0].id)
         return
       }
@@ -802,7 +665,7 @@ const Skills = () => {
         return
       }
 
-      const frames = scene.querySelectorAll<HTMLElement>(".proof-scene__frame")
+      const frames = scene.querySelectorAll<HTMLElement>(".services-scene__frame")
 
       if (!frames.length) {
         return
@@ -838,7 +701,7 @@ const Skills = () => {
         return
       }
 
-      const frames = scene.querySelectorAll<HTMLElement>(".proof-scene__frame")
+      const frames = scene.querySelectorAll<HTMLElement>(".services-scene__frame")
 
       if (!frames.length) {
         return
@@ -854,7 +717,7 @@ const Skills = () => {
     }
 
     const attach = () => {
-      const next = document.querySelector<HTMLElement>(".proof-scene")
+      const next = document.querySelector<HTMLElement>(".services-scene")
 
       if (!next) {
         return
@@ -898,52 +761,52 @@ const Skills = () => {
 
   return (
     <section
-      id="skills"
+      id="services"
+      className="services-intro"
       data-section-path="/skills"
       aria-label={t.skills.ariaLabel}
       tabIndex={-1}
     >
-      <Container className="skills-page">
-        <div className="skills-terminal">
-          <ScrollScene
-            frames={t.skills.capabilities.length}
-            holdQuery={HOLD_QUERY}
-            className={armed ? "proof-scene is-armed" : "proof-scene"}
-          >
-            {(activeFrame, _progress, held) => {
-              const pagerActive = held ? activeFrame : flatActive
+      <ScrollScene
+        frames={t.skills.capabilities.length}
+        holdFrom={0}
+        className="services-scene"
+      >
+        {(activeFrame, _progress, held) => {
+          const pagerActive = held ? activeFrame : flatActive
 
-              return (
-                <div className="proof-scene__layout">
-                  <div className="proof-scene__head">
+          return (
+            <Container className="services-page">
+              <div className="services-scene__layout">
+                <div className="services-scene__head">
                     <WorkspaceHeader
                       index={WORKSPACE.skills.index}
                       path={WORKSPACE.skills.path}
                       title={t.workspace.skills}
                     />
-                    <RevealGroup className="skills-intro" mode="auto" stagger={70}>
+                    <RevealGroup className="services-lead" mode="auto" stagger={70}>
                       <div id="build-intro">
-                        <Reveal type="heading" as="h2" className="skills-headline">
+                        <Reveal type="heading" as="h2" className="services-headline">
                           <TypeCopy text={t.skills.headline} block />
                         </Reveal>
                         <Reveal
                           type="decorative"
-                          className="skills-intro__rule"
+                          className="services-lead__rule"
                           aria-hidden="true"
                         />
                       </div>
                     </RevealGroup>
                   </div>
-                  <div className="proof-scene__panel">
-                    <div ref={stageRef} className="proof-scene__stage">
+                  <div className="services-scene__panel">
+                    <div className="services-scene__stage">
                       <svg
-                        className="proof-scene__defs"
+                        className="services-scene__defs"
                         aria-hidden="true"
                         focusable="false"
                       >
                         <defs>
                           <linearGradient
-                            id="proof-icon-gradient"
+                            id="services-icon-gradient"
                             gradientUnits="userSpaceOnUse"
                             x1="0"
                             y1="0"
@@ -958,19 +821,18 @@ const Skills = () => {
                       </svg>
                       {t.skills.capabilities.map((item, index) => {
                         const current = index === activeFrame
-                        const on = held ? current && inView : (seen[index] ?? true)
 
                         return (
                           <div
                             key={index}
-                            className={on ? "proof-scene__frame is-on" : "proof-scene__frame"}
+                            className={frameClass(index, activeFrame, held)}
                             aria-hidden={held && !current ? true : undefined}
                           >
-                            <span className="proof-scene__step" aria-hidden="true">
+                            <span className="services-scene__step" aria-hidden="true">
                               {padIndex(index + 1)}
                             </span>
                             <ProofTitle text={item.title} />
-                            <span className="proof-scene__icon" aria-hidden="true">
+                            <span className="services-scene__icon" aria-hidden="true">
                               <SiteIcon name={PROOF_ICONS[index] ?? "puzzle"} />
                             </span>
                             <ProofLabel text={item.text} />
@@ -987,14 +849,17 @@ const Skills = () => {
                     />
                   </div>
                 </div>
-              )
-            }}
-          </ScrollScene>
+              </Container>
+            )
+          }}
+        </ScrollScene>
 
+        <Container className="services-page">
+          <div className="services-terminal">
           <div
             ref={moreRef}
             className={[
-              "skills-more",
+              "services-more",
               open ? "is-open" : "",
               armed ? "is-armed" : "",
               moreSeen ? "is-seen" : ""
@@ -1002,23 +867,23 @@ const Skills = () => {
               .filter(Boolean)
               .join(" ")}
           >
-            <div className="skills-more__intro">
-              <p className="skills-more__kicker">
+            <div className="services-more__intro">
+              <p className="services-more__kicker">
                 <span aria-hidden="true">{"// "}</span>
                 {t.skills.deliveryKicker}
               </p>
-              <p className="skills-more__lead">
+              <p className="services-more__lead">
                 <TypeCopy text={t.skills.deliveryLead} />
               </p>
             </div>
             <div
               ref={teaserRef}
-              className="skills-more__teaser"
+              className="services-more__teaser"
               aria-hidden={open || undefined}
             >
-              <div className="skills-more__teaser-clip">
+              <div className="services-more__teaser-clip">
                 <nav
-                  className="skills-more__chapters"
+                  className="services-more__chapters"
                   aria-label={t.skills.deliveryChapters}
                 >
                   {BUILD_SECTIONS.map((section, sectionIndex) => (
@@ -1026,30 +891,30 @@ const Skills = () => {
                       key={`chapter-${section.id}`}
                       type="button"
                       className={[
-                        "skills-more__chapter",
-                        `skills-more__chapter--${section.accent}`,
+                        "services-more__chapter",
+                        `services-more__chapter--${section.accent}`,
                         (open || pendingBlock) && active === section.id ? "is-active" : ""
                       ]
                         .filter(Boolean)
                         .join(" ")}
                       style={{ "--chapter-i": sectionIndex } as CSSProperties}
-                      aria-controls="skills-more-panel"
+                      aria-controls="services-more-panel"
                       aria-expanded={open}
                       aria-current={
                         (open || pendingBlock) && active === section.id ? "true" : undefined
                       }
                       onClick={() => openToBlock(section.id)}
                     >
-                      <span className="skills-more__chapter-head">
-                        <span className="skills-more__chapter-index" aria-hidden="true">
+                      <span className="services-more__chapter-head">
+                        <span className="services-more__chapter-index" aria-hidden="true">
                           {section.index}
                         </span>
-                        <span className="skills-more__chapter-go" aria-hidden="true" />
+                        <span className="services-more__chapter-go" aria-hidden="true" />
                       </span>
-                      <span className="skills-more__chapter-label">
+                      <span className="services-more__chapter-label">
                         {railLabels[sectionIndex] ?? section.label}
                       </span>
-                      <span className="skills-more__chapter-kicker">
+                      <span className="services-more__chapter-kicker">
                         {chapterKickers[sectionIndex]}
                       </span>
                     </button>
@@ -1057,41 +922,41 @@ const Skills = () => {
                 </nav>
               </div>
             </div>
-            <div className="skills-more__bar">
+            <div className="services-more__bar">
               <button
                 type="button"
-                id="skills-more-toggle"
-                className="skills-more__toggle"
+                id="services-more-toggle"
+                className="services-more__toggle"
                 aria-expanded={open}
-                aria-controls="skills-more-panel"
+                aria-controls="services-more-panel"
                 onClick={() => setOpen((current) => !current)}
               >
-                <span className="skills-more__toggle-label">
+                <span className="services-more__toggle-label">
                   {open
                     ? t.skills.viewLess
                     : t.skills.viewMore.replace("{count}", String(BUILD_SECTIONS.length))}
                 </span>
-                <span className="skills-more__caret" aria-hidden="true" />
+                <span className="services-more__caret" aria-hidden="true" />
               </button>
             </div>
             <section
               ref={panelRef}
-              className="skills-more__panel"
-              id="skills-more-panel"
-              aria-labelledby="skills-more-toggle"
+              className="services-more__panel"
+              id="services-more-panel"
+              aria-labelledby="services-more-toggle"
               aria-hidden={!open}
             >
-              <div className="skills-more__clip">
-                <div className="skills-more__body">
-                  <nav className="skills-rail" aria-label={t.nav.onThisPage}>
+              <div className="services-more__clip">
+                <div className="services-more__body">
+                  <nav className="services-rail" aria-label={t.nav.onThisPage}>
                     {BUILD_SECTIONS.map((section, sectionIndex) => (
                       <button
                         key={section.id}
                         type="button"
                         className={[
-                          "skills-rail__item",
+                          "services-rail__item",
                           "accent" in section
-                            ? `skills-rail__item--${section.accent}`
+                            ? `services-rail__item--${section.accent}`
                             : "",
                           active === section.id ? "is-active" : ""
                         ]
@@ -1100,8 +965,8 @@ const Skills = () => {
                         onClick={() => goToBlock(section.id)}
                         aria-current={active === section.id ? "true" : undefined}
                       >
-                        <span className="skills-rail__index">{section.index}</span>
-                        <span className="skills-rail__label">
+                        <span className="services-rail__index">{section.index}</span>
+                        <span className="services-rail__label">
                           <TypeCopy
                             text={railLabels[sectionIndex] ?? section.label}
                             caret={false}
@@ -1111,15 +976,15 @@ const Skills = () => {
                     ))}
                   </nav>
 
-                  <nav className="skills-jump" aria-label={t.nav.onThisPage}>
+                  <nav className="services-jump" aria-label={t.nav.onThisPage}>
                     {BUILD_SECTIONS.map((section, sectionIndex) => (
                       <button
                         key={`jump-${section.id}`}
                         type="button"
                         className={[
-                          "skills-jump__item",
+                          "services-jump__item",
                           "accent" in section
-                            ? `skills-jump__item--${section.accent}`
+                            ? `services-jump__item--${section.accent}`
                             : "",
                           active === section.id ? "is-active" : ""
                         ]
@@ -1134,7 +999,7 @@ const Skills = () => {
                     ))}
                   </nav>
 
-                  <div className="skills-capability-board">
+                  <div className="services-capability-board">
                     <Capability
                       id="build-interfaces"
                       accent={BUILD_INTERFACES.accent}
@@ -1219,8 +1084,8 @@ const Skills = () => {
                     </Capability>
                   </div>
 
-                  <footer className="skills-foot">
-                    <p className="skills-foot__evidence">
+                  <footer className="services-foot">
+                    <p className="services-foot__evidence">
                       <TypeCopy text={t.skills.stackEvidence} />
                     </p>
                     <LazyOnView minHeight="12rem">

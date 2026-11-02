@@ -359,16 +359,16 @@
 }
 
 @media (min-width: 768px) {
-  .skills-capabilities.capability-grid {
+  .services-capabilities.capability-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-4);
   }
 
-  .skills-capabilities.capability-grid > .reveal:nth-child(-n + 3) {
+  .services-capabilities.capability-grid > .reveal:nth-child(-n + 3) {
     grid-column: span 2;
   }
 
-  .skills-capabilities.capability-grid > .reveal:nth-child(n + 4) {
+  .services-capabilities.capability-grid > .reveal:nth-child(n + 4) {
     grid-column: span 3;
   }
 

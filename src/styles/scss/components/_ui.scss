@@ -235,7 +235,7 @@ body:not(.dark) .ui-tech-badge {
 
 .tech-logo,
 .ui-tech-badge :is(img, svg),
-.skills-stack__icons :is(img, svg) {
+.services-stack__icons :is(img, svg) {
   @include tech-logo-mono;
 }
 

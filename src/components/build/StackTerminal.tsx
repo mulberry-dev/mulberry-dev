@@ -19,29 +19,29 @@ const StackTerminal = () => {
   const groupLabels = t.skills.groups
 
   return (
-    <div className="skills-stack">
-      <div className="skills-stack__head">
+    <div className="services-stack">
+      <div className="services-stack__head">
         <StackSession />
-        <h3 className="skills-stack__title">
+        <h3 className="services-stack__title">
           <TypeCopy text={t.skills.stackTitle} />
         </h3>
-        <p className="skills-stack__lead">
+        <p className="services-stack__lead">
           <TypeCopy text={t.skills.stackLead} />
         </p>
       </div>
-      <ul className="skills-stack__groups">
+      <ul className="services-stack__groups">
         {STACK_GROUPS.map((group) => (
           <li
             key={group.key}
-            className={`skills-stack__group skills-stack__group--${group.tone}`}
+            className={`services-stack__group services-stack__group--${group.tone}`}
           >
-            <span className="skills-stack__label">
+            <span className="services-stack__label">
               <TypeCopy
                 text={groupLabels[group.key as keyof typeof groupLabels] ?? group.label}
                 caret={false}
               />
             </span>
-            <ul className="skills-stack__icons">
+            <ul className="services-stack__icons">
               {group.items.map((skill) => (
                 <li key={skill.id} title={skill.name}>
                   <Image

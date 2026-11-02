@@ -12,10 +12,23 @@ export type SiteSection = {
   id: string
 }
 
+const sectionElementId = (path: string) => {
+  if (path === "/") {
+    return "index"
+  }
+
+  // The public URL stays /skills. The section only renders services.
+  if (path === "/skills") {
+    return "services"
+  }
+
+  return path.replace(/^\//, "")
+}
+
 export const SECTIONS: SiteSection[] = sections.map((section) => ({
   path: section.path,
   name: section.name,
-  id: section.path === "/" ? "index" : section.path.replace(/^\//, "")
+  id: sectionElementId(section.path)
 }))
 
 export const isSectionPath = (pathname: string) =>
