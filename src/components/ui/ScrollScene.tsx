@@ -115,7 +115,7 @@ const ScrollScene = ({
   const trackRef = useRef<HTMLDivElement>(null)
   const activeRef = useRef(0)
   const heldRef = useRef(false)
-  const chromeRef = useRef({ height: 0, until: 0 })
+  const chromeRef = useRef({ height: 0, until: 0, scrollY: -1 })
   const [active, setActive] = useState(0)
   const [held, setHeld] = useState(false)
 
@@ -155,17 +155,33 @@ const ScrollScene = ({
     )
     const chrome = chromeRef.current
     const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+    const scrollY = window.scrollY
+    const toolbarShift =
+      touch && chrome.height > 0 && Math.abs(viewportHeight - chrome.height) >= TOOLBAR_SHIFT
 
-    if (touch && chrome.height > 0 && Math.abs(viewportHeight - chrome.height) >= TOOLBAR_SHIFT) {
+    if (toolbarShift) {
+      if (chrome.scrollY < 0) {
+        chrome.scrollY = scrollY
+      }
+
       chrome.until = performance.now() + TOOLBAR_HOLD
     }
 
     chrome.height = viewportHeight
     publishProgress(track, next.toFixed(4))
 
-    if (touch && performance.now() < chrome.until) {
+    // A toolbar resize changes dvh layout without a gesture. Keep the active
+    // frame until the finger actually moves the document.
+    const toolbarLocked =
+      touch &&
+      chrome.scrollY >= 0 &&
+      (performance.now() < chrome.until || Math.abs(scrollY - chrome.scrollY) < 12)
+
+    if (toolbarLocked) {
       return
     }
+
+    chrome.scrollY = -1
 
     if (activeRef.current !== index) {
       activeRef.current = index

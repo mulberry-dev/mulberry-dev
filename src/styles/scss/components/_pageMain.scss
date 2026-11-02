@@ -26,7 +26,7 @@
 }
 
 .home-intro-scene.is-held {
-  height: calc(100dvh + (var(--scene-frames) - 1) * 88vh);
+  height: calc(100svh + (var(--scene-frames) - 1) * 88vh);
 }
 
 .home-intro-scene.is-held .scroll-scene__sticky {
@@ -705,7 +705,7 @@
   }
 
   .home-intro-scene.is-held {
-    height: calc(100dvh + (var(--scene-frames) - 1) * 92vh);
+    height: calc(100svh + (var(--scene-frames) - 1) * 92vh);
   }
 
   .home-hero {
