@@ -41,7 +41,7 @@ const DeferredFallback = ({ id, path }: { id: string; path: string }) => (
   />
 )
 
-const SkillsSection = dynamic(() => import("@/components/sections/SkillsSection"), {
+const ServicesSection = dynamic(() => import("@/components/sections/SkillsSection"), {
   loading: () => <DeferredFallback id="services" path="/skills" />
 })
 
@@ -70,7 +70,7 @@ const ContactSection = dynamic(
 )
 
 const LAZY_SECTIONS = [
-  { id: "services", path: "/skills", Component: SkillsSection },
+  { id: "services", path: "/skills", Component: ServicesSection },
   { id: "portfolio", path: "/portfolio", Component: PortfolioSection },
   { id: "process", path: "/process", Component: ProcessSection },
   { id: "about", path: "/about", Component: AboutSection },

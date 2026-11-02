@@ -3,14 +3,12 @@
 import "@/styles/scss/sections/skills.scss"
 import LazyOnView from "@/components/LazyOnView"
 import TypeCopy from "@/components/terminal/TypeCopy"
-import WorkspaceHeader from "@/components/terminal/WorkspaceHeader"
 import Container from "@/components/ui/Container"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
-import ScrollScene, { sceneViewport } from "@/components/ui/ScrollScene"
+import SceneProgress, { sceneBeatClass } from "@/components/ui/SceneProgress"
+import ScrollScene from "@/components/ui/ScrollScene"
 import SiteIcon, { SiteIconName } from "@/components/ui/SiteIcon"
-import StepTrack from "@/components/ui/StepTrack"
 import dynamic from "next/dynamic"
-import { WORKSPACE } from "@/data/workspace"
 import { useI18n } from "@/i18n/useI18n"
 import {
   BUILD_CONNECTED,
@@ -24,7 +22,6 @@ import { markProgrammaticSectionScroll } from "@/lib/sectionNav"
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -36,124 +33,6 @@ const PROOF_ICONS: SiteIconName[] = ["app", "globe", "rocket", "connect", "layer
 const SceneFallback = () => (
   <div className="services-scene-fallback" aria-hidden="true" />
 )
-
-const TITLE_MAX = 88
-const TITLE_MIN = 16
-const LABEL_MAX = 24
-const LABEL_MIN = 14
-
-const useFitLine = <T extends HTMLElement>(text: string, max: number, min: number) => {
-  const ref = useRef<T>(null)
-  const fittedWidth = useRef(0)
-
-  useLayoutEffect(() => {
-    const node = ref.current
-
-    if (!node) {
-      return
-    }
-
-    const fit = (force = false) => {
-      const frame = node.parentElement
-
-      if (!frame || frame.clientWidth < 8) {
-        return
-      }
-
-      const available = frame.clientWidth
-
-      if (!force && Math.abs(available - fittedWidth.current) < 2) {
-        return
-      }
-
-      fittedWidth.current = available
-      node.style.whiteSpace = "nowrap"
-      node.style.textWrap = "nowrap"
-      node.style.width = "max-content"
-      node.style.fontSize = `${max}px`
-
-      const textWidth = node.scrollWidth
-      let size = max
-
-      if (textWidth > available) {
-        size = Math.max(min, Math.floor((max * available) / textWidth))
-      }
-
-      node.style.fontSize = `${size}px`
-
-      while (size > min && node.scrollWidth > available) {
-        size -= 1
-        node.style.fontSize = `${size}px`
-      }
-
-      node.style.width = "100%"
-
-      if (size <= min && node.scrollWidth > node.clientWidth + 1) {
-        node.style.whiteSpace = "normal"
-        node.style.textWrap = "wrap"
-      }
-    }
-
-    let alive = true
-    const refit = () => {
-      if (alive) {
-        fit()
-      }
-    }
-
-    fittedWidth.current = 0
-    fit(true)
-
-    const parent = node.parentElement
-    const observer = new ResizeObserver(refit)
-    if (parent) {
-      observer.observe(parent)
-    }
-
-    document.fonts?.ready.then(refit)
-
-    return () => {
-      alive = false
-      observer.disconnect()
-    }
-  }, [text, max, min])
-
-  return ref
-}
-
-const ProofTitle = ({ text }: { text: string }) => {
-  const ref = useFitLine<HTMLParagraphElement>(text, TITLE_MAX, TITLE_MIN)
-
-  return (
-    <p ref={ref} className="services-scene__value gradient-text">
-      {text}
-    </p>
-  )
-}
-
-const ProofLabel = ({ text }: { text: string }) => {
-  const ref = useFitLine<HTMLParagraphElement>(text, LABEL_MAX, LABEL_MIN)
-
-  return (
-    <p ref={ref} className="services-scene__label">
-      {text}
-    </p>
-  )
-}
-
-const padIndex = (value: number) => String(value).padStart(2, "0")
-
-const frameClass = (index: number, active: number, held: boolean) => {
-  if (!held || index === active) {
-    return "services-scene__frame is-on"
-  }
-
-  if (index < active) {
-    return "services-scene__frame is-past"
-  }
-
-  return "services-scene__frame is-next"
-}
 
 // Desktop lays the four layers in rows. Cards in one row share a top edge,
 // so a "last top past the marker" spy always skips the left card.
@@ -195,42 +74,6 @@ const activeLayerId = (nodes: HTMLElement[]) => {
   const column = Math.min(row.ids.length - 1, Math.floor(through * row.ids.length))
 
   return row.ids[column]
-}
-
-const scrollToProofFrame = (index: number, count: number, held: boolean) => {
-  const scene = document.querySelector<HTMLElement>(".services-scene")
-
-  if (!scene || count < 1) {
-    return
-  }
-
-  const next = Math.max(0, Math.min(count - 1, index))
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  const behavior: ScrollBehavior = reduced ? "auto" : "smooth"
-  markProgrammaticSectionScroll(reduced ? 240 : 1100)
-
-  if (!held) {
-    const target = scene.querySelectorAll<HTMLElement>(".services-scene__frame")[next]
-
-    if (!target) {
-      return
-    }
-
-    const top =
-      window.scrollY +
-      target.getBoundingClientRect().top -
-      Math.round(window.innerHeight * 0.22)
-    const scroller = document.scrollingElement || document.documentElement
-    scroller.scrollTo({ top: Math.max(0, top), behavior })
-    return
-  }
-
-  const rect = scene.getBoundingClientRect()
-  const travel = Math.max(rect.height - sceneViewport(scene), 1)
-  const docTop = window.scrollY + rect.top
-  const top = Math.max(0, Math.round(docTop + ((next + 0.5) / count) * travel))
-  const scroller = document.scrollingElement || document.documentElement
-  scroller.scrollTo({ top, behavior })
 }
 
 const ProductScene = dynamic(() => import("@/components/build/ProductScene"), {
@@ -340,52 +183,109 @@ const Capability = ({
   </RevealGroup>
 )
 
-const ProofPager = ({
-  items,
-  active,
-  held,
-  label,
-  onSelect
-}: {
-  items: readonly { title: string }[]
-  active: number
-  held: boolean
-  label: string
-  onSelect: (index: number) => void
-}) => {
-  const current = items[active] ?? items[0]
-
-  return (
-    <div className="services-scene__pager">
-      <p className="services-scene__pager-status" aria-live="polite">
-        <span className="services-scene__pager-count">
-          <span className="services-scene__pager-index">{padIndex(active + 1)}</span>
-          {" / "}
-          {padIndex(items.length)}
-        </span>
-        <span key={held ? "current" : active} className="services-scene__pager-current">
-          {current?.title}
-        </span>
-      </p>
-      <StepTrack
-        className="services-scene__pager-nav"
-        ariaLabel={label}
-        labels={items.map((item) => item.title)}
-        active={active}
-        onSelect={(index) => {
-          onSelect(index)
-          scrollToProofFrame(index, items.length, held)
-        }}
-      />
-    </div>
-  )
+type ServiceItem = {
+  title: string
+  text: string
 }
 
-const Skills = () => {
+const ServicesBeats = ({
+  active,
+  held,
+  items,
+  sectionLabel,
+  headline,
+  progressLabel
+}: {
+  active: number
+  held: boolean
+  items: readonly ServiceItem[]
+  sectionLabel: string
+  headline: string
+  progressLabel: string
+}) => (
+  <div className="services-hero">
+    <svg
+      className="services-hero__defs"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient
+          id="services-icon-gradient"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="24"
+          y2="24"
+        >
+          <stop offset="0%" stopColor="var(--brand-cyan)" />
+          <stop offset="52%" stopColor="var(--brand-blue)" />
+          <stop offset="100%" stopColor="var(--brand-purple)" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div className="services-hero__stage">
+      {items.map((item, index) => (
+        <div
+          key={item.title}
+          className={sceneBeatClass("services-beat", index, active, !held)}
+          aria-hidden={held && index !== active ? true : undefined}
+        >
+          <div className="services-beat__inner">
+            <p className="services-beat__eyebrow">{sectionLabel}</p>
+            <p className="services-beat__context">{headline}</p>
+            <h2 className="services-beat__title gradient-text">{item.title}</h2>
+            <span className="services-beat__icon" aria-hidden="true">
+              <SiteIcon name={PROOF_ICONS[index] ?? "puzzle"} />
+            </span>
+            <p className="services-beat__copy">{item.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <SceneProgress
+      active={active}
+      held={held}
+      labels={items.map((item) => item.title)}
+      ariaLabel={progressLabel}
+      className="services-progress"
+    />
+  </div>
+)
+
+const ServicesSceneFrame = ({
+  active,
+  held,
+  items,
+  sectionLabel,
+  headline,
+  progressLabel
+}: {
+  active: number
+  held: boolean
+  items: readonly ServiceItem[]
+  sectionLabel: string
+  headline: string
+  progressLabel: string
+}) => (
+  <Container className="services-page">
+    <ServicesBeats
+      active={active}
+      held={held}
+      items={items}
+      sectionLabel={sectionLabel}
+      headline={headline}
+      progressLabel={progressLabel}
+    />
+  </Container>
+)
+
+const Services = () => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<string>(BUILD_SECTIONS[0].id)
-  const [flatActive, setFlatActive] = useState(0)
   const [armed, setArmed] = useState(false)
   const [moreSeen, setMoreSeen] = useState(false)
   const [pendingBlock, setPendingBlock] = useState<string | null>(null)
@@ -648,121 +548,10 @@ const Skills = () => {
     }
   }, [])
 
-  useEffect(() => {
-    let scene: HTMLElement | null = null
-    let frameObserver: IntersectionObserver | null = null
-    let attrObserver: MutationObserver | null = null
-    let waitObserver: MutationObserver | null = null
-    let frame = 0
-
-    const clearFrameObserver = () => {
-      frameObserver?.disconnect()
-      frameObserver = null
-    }
-
-    const readFlatIndex = () => {
-      if (!scene || scene.classList.contains("is-held")) {
-        return
-      }
-
-      const frames = scene.querySelectorAll<HTMLElement>(".services-scene__frame")
-
-      if (!frames.length) {
-        return
-      }
-
-      const marker = Math.min(window.innerHeight * 0.4, 260)
-      let next = 0
-
-      for (let index = 0; index < frames.length; index += 1) {
-        if (frames[index].getBoundingClientRect().top <= marker) {
-          next = index
-        }
-      }
-
-      setFlatActive((previous) => (previous === next ? previous : next))
-    }
-
-    const schedule = () => {
-      if (frame) {
-        return
-      }
-
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        readFlatIndex()
-      })
-    }
-
-    const watchFlat = () => {
-      clearFrameObserver()
-
-      if (!scene || scene.classList.contains("is-held")) {
-        return
-      }
-
-      const frames = scene.querySelectorAll<HTMLElement>(".services-scene__frame")
-
-      if (!frames.length) {
-        return
-      }
-
-      frameObserver = new IntersectionObserver(schedule, {
-        root: null,
-        rootMargin: "-28% 0px -48% 0px",
-        threshold: [0, 0.25, 0.5, 0.75, 1]
-      })
-      frames.forEach((node) => frameObserver?.observe(node))
-      readFlatIndex()
-    }
-
-    const attach = () => {
-      const next = document.querySelector<HTMLElement>(".services-scene")
-
-      if (!next) {
-        return
-      }
-
-      if (next !== scene) {
-        attrObserver?.disconnect()
-        scene = next
-        attrObserver = new MutationObserver(() => {
-          watchFlat()
-          schedule()
-        })
-        attrObserver.observe(scene, {
-          attributes: true,
-          attributeFilter: ["class"]
-        })
-      }
-
-      watchFlat()
-    }
-
-    attach()
-    const root = document.querySelector(".site-experience") ?? document.body
-    waitObserver = new MutationObserver(attach)
-    waitObserver.observe(root, { childList: true, subtree: true })
-    window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
-
-    return () => {
-      clearFrameObserver()
-      attrObserver?.disconnect()
-      waitObserver?.disconnect()
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-
-      if (frame) {
-        window.cancelAnimationFrame(frame)
-      }
-    }
-  }, [])
-
   return (
     <section
       id="services"
-      className="services-intro"
+      className="services-intro is-reveal-ready is-complete"
       data-section-path="/skills"
       aria-label={t.skills.ariaLabel}
       tabIndex={-1}
@@ -770,89 +559,19 @@ const Skills = () => {
       <ScrollScene
         frames={t.skills.capabilities.length}
         holdFrom={0}
-        className="services-scene"
+        className="services-intro-scene"
       >
-        {(activeFrame, _progress, held) => {
-          const pagerActive = held ? activeFrame : flatActive
-
-          return (
-            <Container className="services-page">
-              <div className="services-scene__layout">
-                <div className="services-scene__head">
-                    <WorkspaceHeader
-                      index={WORKSPACE.skills.index}
-                      path={WORKSPACE.skills.path}
-                      title={t.workspace.skills}
-                    />
-                    <RevealGroup className="services-lead" mode="auto" stagger={70}>
-                      <div id="build-intro">
-                        <Reveal type="heading" as="h2" className="services-headline">
-                          <TypeCopy text={t.skills.headline} block />
-                        </Reveal>
-                        <Reveal
-                          type="decorative"
-                          className="services-lead__rule"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </RevealGroup>
-                  </div>
-                  <div className="services-scene__panel">
-                    <div className="services-scene__stage">
-                      <svg
-                        className="services-scene__defs"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <defs>
-                          <linearGradient
-                            id="services-icon-gradient"
-                            gradientUnits="userSpaceOnUse"
-                            x1="0"
-                            y1="0"
-                            x2="24"
-                            y2="24"
-                          >
-                            <stop offset="0%" stopColor="var(--brand-cyan)" />
-                            <stop offset="52%" stopColor="var(--brand-blue)" />
-                            <stop offset="100%" stopColor="var(--brand-purple)" />
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                      {t.skills.capabilities.map((item, index) => {
-                        const current = index === activeFrame
-
-                        return (
-                          <div
-                            key={index}
-                            className={frameClass(index, activeFrame, held)}
-                            aria-hidden={held && !current ? true : undefined}
-                          >
-                            <span className="services-scene__step" aria-hidden="true">
-                              {padIndex(index + 1)}
-                            </span>
-                            <ProofTitle text={item.title} />
-                            <span className="services-scene__icon" aria-hidden="true">
-                              <SiteIcon name={PROOF_ICONS[index] ?? "puzzle"} />
-                            </span>
-                            <ProofLabel text={item.text} />
-                          </div>
-                        )
-                      })}
-                    </div>
-                    <ProofPager
-                      items={t.skills.capabilities}
-                      active={pagerActive}
-                      held={held}
-                      label={t.skills.proofProgress}
-                      onSelect={setFlatActive}
-                    />
-                  </div>
-                </div>
-              </Container>
-            )
-          }}
-        </ScrollScene>
+        {(activeFrame, _progress, held) => (
+          <ServicesSceneFrame
+            active={activeFrame}
+            held={held}
+            items={t.skills.capabilities}
+            sectionLabel={t.workspace.skills}
+            headline={t.skills.headline}
+            progressLabel={t.skills.proofProgress}
+          />
+        )}
+      </ScrollScene>
 
         <Container className="services-page">
           <div className="services-terminal">
@@ -1102,4 +821,4 @@ const Skills = () => {
   )
 }
 
-export default Skills
+export default Services

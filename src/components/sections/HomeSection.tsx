@@ -2,8 +2,8 @@
 
 import Button from "@/components/ui/Button"
 import Container from "@/components/ui/Container"
+import SceneProgress, { sceneBeatClass } from "@/components/ui/SceneProgress"
 import ScrollScene from "@/components/ui/ScrollScene"
-import StepTrack from "@/components/ui/StepTrack"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import { useParticles } from "@/components/particles"
 import { links } from "@/data/navegation"
@@ -35,22 +35,6 @@ const setOrbitRate = (node: HTMLDivElement, rate: number) => {
   })
 }
 
-const beatClass = (index: number, active: number, stacked: boolean) => {
-  if (stacked) {
-    return "home-beat is-flat"
-  }
-
-  if (index === active) {
-    return "home-beat is-on"
-  }
-
-  if (index < active) {
-    return "home-beat is-past"
-  }
-
-  return "home-beat is-next"
-}
-
 const HomeOrbit = () => (
   <div className="home-hero__visual" aria-hidden="true">
     <div
@@ -67,33 +51,6 @@ const HomeOrbit = () => (
     >
       <span className="home-orbit__node home-orbit__node--purple" />
     </div>
-  </div>
-)
-
-const HomeProgress = ({
-  active,
-  held,
-  labels
-}: {
-  active: number
-  held: boolean
-  labels: string[]
-}) => (
-  <div
-    className={held ? "home-progress is-held" : "home-progress"}
-    role="group"
-    aria-label={labels[0]}
-  >
-    <p className="home-progress__meta" aria-hidden="true">
-      <span className="home-progress__count">
-        {String(active + 1).padStart(2, "0")}
-        <span className="home-progress__total">/{String(BEAT_COUNT).padStart(2, "0")}</span>
-      </span>
-      <span key={active} className="home-progress__label">
-        {labels[active + 1]}
-      </span>
-    </p>
-    <StepTrack labels={labels.slice(1, BEAT_COUNT + 1)} active={active} />
   </div>
 )
 
@@ -124,7 +81,7 @@ const HomeBeats = ({
 
       <div className="home-hero__stage">
         <div
-          className={beatClass(0, active, stacked)}
+          className={sceneBeatClass("home-beat", 0, active, stacked)}
           aria-hidden={!stacked && active !== 0 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--brand">
@@ -150,7 +107,7 @@ const HomeBeats = ({
         </div>
 
         <div
-          className={beatClass(1, active, stacked)}
+          className={sceneBeatClass("home-beat", 1, active, stacked)}
           aria-hidden={!stacked && active !== 1 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--identity">
@@ -177,7 +134,7 @@ const HomeBeats = ({
         </div>
 
         <div
-          className={beatClass(2, active, stacked)}
+          className={sceneBeatClass("home-beat", 2, active, stacked)}
           aria-hidden={!stacked && active !== 2 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--offer">
@@ -203,7 +160,13 @@ const HomeBeats = ({
         </div>
       </div>
 
-      <HomeProgress active={active} held={held} labels={beatLabels} />
+      <SceneProgress
+        active={active}
+        held={held}
+        labels={beatLabels.slice(1, BEAT_COUNT + 1)}
+        ariaLabel={beatLabels[0]}
+        className="home-progress"
+      />
 
       <Link
         href={href(NEXT_SECTION_PATH)}
