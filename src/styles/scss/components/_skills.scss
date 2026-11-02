@@ -2800,8 +2800,9 @@
 }
 
 // svh keeps the pinned frame steady while mobile browser toolbars show and hide.
-// Touch screens share that path: sliding lines and flexing the pager inside a
-// sticky frame makes iOS Safari shiver the whole card between services.
+// Touch screens share that path. A crossfade composites two gradient titles in
+// the same box, and WebKit paints that as a smear. Swap in one frame instead.
+// A transform that changes every scroll tick inside the sticky card shivers it.
 @media (max-width: 1023px), (pointer: coarse) {
   .proof-scene.scroll-scene.is-held {
     height: calc(100vh + (var(--scene-frames) - 1) * 55vh);
@@ -2811,7 +2812,7 @@
   .proof-scene.is-held .scroll-scene__sticky {
     height: calc(100vh - var(--nav-height));
     height: calc(100svh - var(--nav-height));
-    overflow: clip;
+    overflow: hidden;
   }
 
   .proof-scene.is-held .proof-scene__panel {
@@ -2820,19 +2821,43 @@
 
   .proof-scene.is-held .proof-scene__frame,
   .proof-scene.is-held .proof-scene__frame.is-on {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      var(--proof-title-slot, auto)
+      clamp(4.225rem, 10.14vw, 7.605rem)
+      var(--proof-label-slot, auto);
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    gap: 0.9rem;
     transform: none;
+    transition: none;
+    animation: none;
   }
 
   .proof-scene.is-held .proof-scene__frame {
-    transition:
-      opacity 220ms linear,
-      visibility 0s linear 220ms;
+    opacity: 0;
+    visibility: hidden;
   }
 
   .proof-scene.is-held .proof-scene__frame.is-on {
-    transition:
-      opacity 220ms linear,
-      visibility 0s linear 0s;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .proof-scene.is-held .proof-scene__value,
+  .proof-scene.is-held .proof-scene__label {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .proof-scene.is-held .proof-scene__value {
+    align-self: end;
+  }
+
+  .proof-scene.is-held .proof-scene__label {
+    align-self: start;
   }
 
   .proof-scene.is-held.is-armed .proof-scene__frame > *,
@@ -2859,6 +2884,15 @@
 
   .proof-scene.is-held .step-track__step.is-active .step-track__bar {
     height: 0.28rem;
+  }
+
+  .proof-scene.is-held .proof-scene__pager-nav.step-track .step-track__step:not(.is-done) .step-track__fill {
+    transform: scaleX(0);
+  }
+
+  .proof-scene.is-held .proof-scene__pager-nav.step-track .step-track__step.is-active .step-track__fill,
+  .proof-scene.is-held .proof-scene__pager-nav.step-track .step-track__step.is-done .step-track__fill {
+    transform: scaleX(1);
   }
 }
 

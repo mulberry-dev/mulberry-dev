@@ -426,7 +426,7 @@ const ProofPager = ({
           {" / "}
           {padIndex(items.length)}
         </span>
-        <span key={active} className="proof-scene__pager-current">
+        <span key={held ? "current" : active} className="proof-scene__pager-current">
           {current?.title}
         </span>
       </p>
@@ -462,6 +462,79 @@ const Skills = () => {
   const panelRef = useRef<HTMLElement>(null)
   const settleRef = useRef(0)
   const { stageRef, inView, seen } = useProofReveal(t.skills.capabilities.length)
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+
+    if (!stage) {
+      return
+    }
+
+    let alive = true
+    let frame = 0
+
+    const writeSlot = (name: "--proof-title-slot" | "--proof-label-slot", next: number) => {
+      if (next <= 0) {
+        return
+      }
+
+      const current = Number.parseFloat(stage.style.getPropertyValue(name)) || 0
+
+      if (Math.abs(next - current) < 2) {
+        return
+      }
+
+      stage.style.setProperty(name, `${Math.ceil(next)}px`)
+    }
+
+    const syncSlots = () => {
+      if (!alive) {
+        return
+      }
+
+      const titles = stage.querySelectorAll<HTMLElement>(".proof-scene__value")
+      const labels = stage.querySelectorAll<HTMLElement>(".proof-scene__label")
+      let titleSlot = 0
+      let labelSlot = 0
+
+      titles.forEach((node) => {
+        titleSlot = Math.max(titleSlot, node.scrollHeight)
+      })
+      labels.forEach((node) => {
+        labelSlot = Math.max(labelSlot, node.scrollHeight)
+      })
+
+      writeSlot("--proof-title-slot", titleSlot)
+      writeSlot("--proof-label-slot", labelSlot)
+    }
+
+    syncSlots()
+    const nodes = stage.querySelectorAll<HTMLElement>(
+      ".proof-scene__value, .proof-scene__label"
+    )
+    const schedule = () => {
+      if (frame) {
+        return
+      }
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        syncSlots()
+      })
+    }
+    const observer = new ResizeObserver(schedule)
+    nodes.forEach((node) => observer.observe(node))
+    document.fonts?.ready.then(syncSlots)
+
+    return () => {
+      alive = false
+      observer.disconnect()
+
+      if (frame) {
+        window.cancelAnimationFrame(frame)
+      }
+    }
+  }, [stageRef, t.skills.capabilities])
   const railLabels = [
     t.skills.rail.frontend,
     t.skills.rail.backend,
