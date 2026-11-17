@@ -114,7 +114,11 @@ class IntersectionObserverPolyfill {
   }
 }
 
+const hasDocument = () => typeof window !== "undefined" && typeof document !== "undefined"
+
 const installBrowserShims = () => {
+  if (!hasDocument()) return
+
   installAnimationFrames()
   window.ResizeObserver = ResizeObserverPolyfill as unknown as typeof ResizeObserver
   window.IntersectionObserver =
@@ -143,6 +147,8 @@ beforeEach(() => {
   resizeObservers.length = 0
   intersectionObservers.length = 0
   preferReducedMotion = false
+  if (!hasDocument()) return
+
   installBrowserShims()
   document.body.innerHTML = ""
   document.documentElement.className = ""
