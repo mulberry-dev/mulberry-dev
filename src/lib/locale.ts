@@ -39,8 +39,7 @@ export const stripLocale = (pathname: string): string => {
   }
 
   if (pathname.startsWith(`/${LOCALE_PREFIX}/`)) {
-    const stripped = pathname.slice(LOCALE_PREFIX.length + 1)
-    return stripped.startsWith("/") ? stripped : `/${stripped}`
+    return pathname.slice(LOCALE_PREFIX.length + 1)
   }
 
   return pathname || "/"

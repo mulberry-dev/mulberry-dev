@@ -419,7 +419,6 @@ export class ParticlesEngine {
     if (
       this.phase === "idle" ||
       this.phase === "falling" ||
-      this.phase === "entering" ||
       this.reducedMotion
     ) {
       return
@@ -480,7 +479,6 @@ export class ParticlesEngine {
     if (
       this.phase === "idle" ||
       this.phase === "falling" ||
-      this.phase === "entering" ||
       this.reducedMotion ||
       this.boostMode === "nav"
     ) {
@@ -581,11 +579,6 @@ export class ParticlesEngine {
 
   private scheduleContentReveal(delayMs: number) {
     this.clearRevealTimer()
-
-    if (this.contentRevealed) {
-      this.contentRevealListener?.()
-      return
-    }
 
     this.revealTimer = window.setTimeout(() => {
       this.revealTimer = 0
