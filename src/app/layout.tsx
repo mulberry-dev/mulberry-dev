@@ -17,34 +17,64 @@ import {
 } from "@/data/site"
 import { LOCALE_BOOTSTRAP_SCRIPT } from "@/lib/locale"
 import "@/styles/scss/styles.scss"
-import { JetBrains_Mono, Sora, Space_Grotesk } from "next/font/google"
+import localFont from "next/font/local"
 import type { Metadata, Viewport } from "next"
 
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["700", "800"],
+const sora = localFont({
+  src: [
+    {
+      path: "../fonts/sora-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal"
+    },
+    {
+      path: "../fonts/sora-latin-800-normal.woff2",
+      weight: "800",
+      style: "normal"
+    }
+  ],
   variable: "--font-sora",
   display: "swap",
   preload: true,
-  adjustFontFallback: true
+  adjustFontFallback: "Arial"
 })
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const spaceGrotesk = localFont({
+  src: [
+    {
+      path: "../fonts/space-grotesk-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal"
+    },
+    {
+      path: "../fonts/space-grotesk-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal"
+    }
+  ],
   variable: "--font-grotesk",
   display: "optional",
   preload: false,
-  adjustFontFallback: true
+  adjustFontFallback: "Arial"
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const jetbrainsMono = localFont({
+  src: [
+    {
+      path: "../fonts/jetbrains-mono-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal"
+    },
+    {
+      path: "../fonts/jetbrains-mono-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal"
+    }
+  ],
   variable: "--font-jetbrains",
   display: "swap",
   preload: true,
-  adjustFontFallback: true
+  adjustFontFallback: "Arial"
 })
 
 export const metadata: Metadata = {
