@@ -20,7 +20,9 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "version": "0.1.0",
   "engines": {
@@ -31,7 +33,12 @@
     "@emnapi/runtime": "1.11.3"
   },
   "devDependencies": {
-    "@types/node": "26.2.0"
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "26.2.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.0"
   },
   "optionalDependencies": {
     "@emnapi/core": "1.11.3",

@@ -40,6 +40,10 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "vitest.config.mts",
+    "src/test",
+    "**/*.test.ts",
+    "**/*.test.tsx"
   ]
 }

@@ -19,7 +19,7 @@ export async function PrivateDeployment(
 
   Swal.fire({
     icon: "info",
-    title: `${title}: <br/> <span>${params} <span/> <br/>  🔒 `,
+    title: `${title}: <br/> <span>${params}</span> <br/>  🔒 `,
     text,
     focusConfirm: false,
     confirmButtonText: confirm,

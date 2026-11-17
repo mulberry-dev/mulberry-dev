@@ -86,9 +86,9 @@ export const contactMailtoHref = (payload: ContactPayload) => {
   const t = getMessages(payload.locale).contact.mail
   const subject = t.owner.subject.replace("{name}", payload.name)
   const lines = [
-    `Name: ${payload.name}`,
-    `Email: ${payload.email}`,
-    payload.company ? `Company: ${payload.company}` : "",
+    `${t.fields.name}: ${payload.name}`,
+    `${t.fields.email}: ${payload.email}`,
+    payload.company ? `${t.fields.company}: ${payload.company}` : "",
     "",
     payload.project
   ]
