@@ -1,4 +1,4 @@
-# Build against the Node version required by this Next.js 14 app.
+# Build against the Node version required by this Next.js app.
 # See https://nodejs.org/en/about/previous-releases
 
 name: Node.js CI

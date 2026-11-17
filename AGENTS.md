@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 14 App Router, React 18, TypeScript (strict), Sass. Node `24.x`. Path alias: `@/*` → `src/*`.
+Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 16 App Router, React 19, TypeScript (strict), Sass. Node `24.x`. Path alias: `@/*` → `src/*`.
 
 ## Agent chat
 
@@ -11,7 +11,7 @@ Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 14 App Router, R
 ```bash
 npm run dev     # local server
 npm run build   # production build
-npm run lint    # next lint (core-web-vitals)
+npm run lint    # eslint (core-web-vitals)
 ```
 
 ## Architecture (do not fight this)
@@ -22,7 +22,7 @@ Section routes (`/`, `/skills`, `/portfolio`, `/process`, `/about`, `/certificat
 - `SiteExperience` renders `HomeSection` plus lazy sections and scrolls to the active one via `src/lib/sectionNav.ts`.
 - Project detail (`/portfolio/[id]`) is a real page that renders `ProjectDetails`.
 
-English is the default locale (no prefix). Spanish lives under `/es` (see `src/lib/locale.ts`). Every section and project page exists twice: `src/app/...` and `src/app/es/...`. Middleware only sets `x-locale`. The selected locale is stored in `localStorage` (`mulberry-locale`) and restored on every visit by `LOCALE_BOOTSTRAP_SCRIPT` in `src/app/layout.tsx`. `LanguageSwitch` writes the preference when the user toggles language.
+English is the default locale (no prefix). Spanish lives under `/es` (see `src/lib/locale.ts`). Every section and project page exists twice: `src/app/...` and `src/app/es/...`. `src/proxy.ts` only sets `x-locale`. The selected locale is stored in `localStorage` (`mulberry-locale`) and restored on every visit by `LOCALE_BOOTSTRAP_SCRIPT` in `src/app/layout.tsx`. `LanguageSwitch` writes the preference when the user toggles language.
 
 When adding a section or route, update **both** locale trees, `src/data/navegation.ts` (`sections` for scroll/SEO, `links` for primary nav), `src/i18n/types.ts`, `src/i18n/en.ts`, `src/i18n/es.ts`, `src/lib/sectionNav.ts`, `SiteExperience`, and `src/app/sitemap.ts`. `/certifications` stays a section URL but is not in primary nav.
 
