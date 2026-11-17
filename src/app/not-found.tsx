@@ -11,7 +11,7 @@ import { headers } from "next/headers"
 import type { Metadata } from "next"
 
 export async function generateMetadata(): Promise<Metadata> {
-  const headerLocale = headers().get("x-locale")
+  const headerLocale = (await headers()).get("x-locale")
   const locale = isLocale(headerLocale) ? headerLocale : "en"
   const t = getMessages(locale)
 
@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function NotFound() {
-  const headerLocale = headers().get("x-locale")
+export default async function NotFound() {
+  const headerLocale = (await headers()).get("x-locale")
   const locale = isLocale(headerLocale) ? headerLocale : "en"
   const t = getMessages(locale)
 
