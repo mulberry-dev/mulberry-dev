@@ -1,66 +1,59 @@
-import { afterEach, describe, expect, it } from "vitest"
-import { lockBodyScroll, unlockBodyScroll } from "@/lib/scrollLock"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+const load = async () => {
+  vi.resetModules()
+  return import("@/lib/scrollLock")
+}
+
+const setWidths = (inner: number, client: number) => {
+  Object.defineProperty(window, "innerWidth", {
+    configurable: true,
+    value: inner
+  })
+  Object.defineProperty(document.documentElement, "clientWidth", {
+    configurable: true,
+    value: client
+  })
+}
 
 describe("scrollLock", () => {
   afterEach(() => {
-    unlockBodyScroll()
-    unlockBodyScroll()
-    unlockBodyScroll()
-    document.documentElement.removeAttribute("style")
-    document.body.removeAttribute("style")
+    document.documentElement.style.overflow = ""
+    document.body.style.overflow = ""
+    document.documentElement.style.overscrollBehavior = ""
+    document.body.style.overscrollBehavior = ""
+    document.body.style.paddingRight = ""
+    vi.resetModules()
   })
 
-  it("locks once and keeps the lock until every holder releases it", () => {
-    document.documentElement.style.overflow = "auto"
-    document.body.style.overflow = "scroll"
+  it("locks once, ignores nested locks, and restores the previous styles", async () => {
+    const { lockBodyScroll, unlockBodyScroll } = await load()
+    document.documentElement.style.overflow = "scroll"
+    document.body.style.overflow = "auto"
+    setWidths(120, 100)
 
     lockBodyScroll()
-    lockBodyScroll()
-
     expect(document.documentElement.style.overflow).toBe("hidden")
-    expect(document.body.style.overflow).toBe("hidden")
-    expect(document.documentElement.style.overscrollBehavior).toBe("none")
-
-    unlockBodyScroll()
-    expect(document.documentElement.style.overflow).toBe("hidden")
-
-    unlockBodyScroll()
-    expect(document.documentElement.style.overflow).toBe("auto")
-    expect(document.body.style.overflow).toBe("scroll")
-  })
-
-  it("pads the body when a scrollbar is present", () => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: 1000
-    })
-    Object.defineProperty(document.documentElement, "clientWidth", {
-      configurable: true,
-      value: 980
-    })
+    expect(document.body.style.paddingRight).toBe("20px")
 
     lockBodyScroll()
     expect(document.body.style.paddingRight).toBe("20px")
+
     unlockBodyScroll()
+    expect(document.documentElement.style.overflow).toBe("hidden")
+
+    unlockBodyScroll()
+    expect(document.documentElement.style.overflow).toBe("scroll")
+    expect(document.body.style.overflow).toBe("auto")
     expect(document.body.style.paddingRight).toBe("")
   })
 
-  it("does not pad the body when there is no scrollbar", () => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: 800
-    })
-    Object.defineProperty(document.documentElement, "clientWidth", {
-      configurable: true,
-      value: 800
-    })
-
+  it("skips the scrollbar padding when nothing is overflowing", async () => {
+    const { lockBodyScroll, unlockBodyScroll } = await load()
+    setWidths(100, 100)
     lockBodyScroll()
     expect(document.body.style.paddingRight).toBe("")
     unlockBodyScroll()
-  })
-
-  it("ignores unlock when nothing is locked", () => {
-    expect(() => unlockBodyScroll()).not.toThrow()
+    unlockBodyScroll()
   })
 })

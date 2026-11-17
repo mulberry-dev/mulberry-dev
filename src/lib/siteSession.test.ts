@@ -1,42 +1,49 @@
-import { describe, expect, it } from "vitest"
-import {
-  HOME_CHROME_REVEALED_EVENT,
-  HOME_NAV_WAIT_CLASS,
-  didLeaveHome,
-  isHomeChromeRevealed,
-  markHomeChromeRevealed,
-  markLeftHome,
-  shouldPlayNavIntro,
-  shouldRevealHomeChrome,
-  syncHomeNavWaitClass
-} from "@/lib/siteSession"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+const load = async () => {
+  vi.resetModules()
+  return import("@/lib/siteSession")
+}
 
 describe("siteSession", () => {
-  it("plays the nav intro once and remembers leaving home", () => {
-    expect(didLeaveHome()).toBe(false)
-    expect(shouldRevealHomeChrome()).toBe(false)
-    expect(shouldPlayNavIntro()).toBe(true)
-    expect(shouldPlayNavIntro()).toBe(false)
-
-    markLeftHome()
-    expect(didLeaveHome()).toBe(true)
-    expect(shouldRevealHomeChrome()).toBe(true)
-    expect(HOME_CHROME_REVEALED_EVENT).toBe("site:home-chrome-revealed")
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
   })
 
-  it("toggles the home nav wait class and marks chrome as revealed", () => {
-    syncHomeNavWaitClass(true)
-    expect(document.documentElement.classList.contains(HOME_NAV_WAIT_CLASS)).toBe(
-      true
-    )
+  it("starts with the home chrome still waiting", async () => {
+    const session = await load()
+    expect(session.didLeaveHome()).toBe(false)
+    expect(session.isHomeChromeRevealed()).toBe(false)
+    expect(session.shouldRevealHomeChrome()).toBe(false)
+    expect(session.shouldPlayNavIntro()).toBe(true)
+    expect(session.shouldPlayNavIntro()).toBe(false)
+  })
 
-    syncHomeNavWaitClass(false)
-    expect(document.documentElement.classList.contains(HOME_NAV_WAIT_CLASS)).toBe(
-      false
-    )
+  it("reveals the chrome after it has played once", async () => {
+    const session = await load()
+    session.markHomeChromeRevealed()
+    expect(session.isHomeChromeRevealed()).toBe(true)
+    expect(session.shouldRevealHomeChrome()).toBe(true)
+    expect(session.didLeaveHome()).toBe(false)
+  })
 
-    expect(isHomeChromeRevealed()).toBe(false)
-    markHomeChromeRevealed()
-    expect(isHomeChromeRevealed()).toBe(true)
+  it("reveals the chrome after the visitor leaves home", async () => {
+    const session = await load()
+    session.markLeftHome()
+    expect(session.didLeaveHome()).toBe(true)
+    expect(session.isHomeChromeRevealed()).toBe(false)
+    expect(session.shouldRevealHomeChrome()).toBe(true)
+  })
+
+  it("toggles the nav wait class and skips that work without a document", async () => {
+    const session = await load()
+    session.syncHomeNavWaitClass(true)
+    expect(document.documentElement.classList.contains(session.HOME_NAV_WAIT_CLASS)).toBe(true)
+    session.syncHomeNavWaitClass(false)
+    expect(document.documentElement.classList.contains(session.HOME_NAV_WAIT_CLASS)).toBe(false)
+
+    vi.stubGlobal("document", undefined)
+    expect(() => session.syncHomeNavWaitClass(true)).not.toThrow()
   })
 })

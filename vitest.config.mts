@@ -7,28 +7,26 @@ const root = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   resolve: {
     alias: {
-      "@": path.resolve(root, "./src")
+      "@": path.resolve(root, "src")
     }
   },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
-    clearMocks: true,
-    restoreMocks: true,
-    unstubGlobals: true,
     coverage: {
       provider: "v8",
-      reporter: ["text", "json-summary"],
+      reporter: ["text-summary"],
       include: [
         "src/lib/**/*.ts",
+        "src/utils/alerts.ts",
         "src/i18n/index.ts",
         "src/i18n/useI18n.ts",
-        "src/utils/alerts.ts",
         "src/middleware.ts",
         "src/app/api/**/*.ts",
         "src/app/sitemap.ts",
         "src/app/robots.ts",
-        "src/app/manifest.ts"
+        "src/app/manifest.ts",
+        "src/components/build/useHotScene.ts"
       ],
       thresholds: {
         lines: 100,

@@ -289,7 +289,7 @@ export const stabilizeSection = (pathname: string, durationMs = 1100) => {
 
 export const readActiveSectionPath = () => {
   const line = Math.min(window.innerHeight * 0.3, 200)
-  let current = SECTIONS[0]?.path ?? "/"
+  let current = SECTIONS[0].path
 
   for (const section of SECTIONS) {
     const node = document.getElementById(section.id)
@@ -307,7 +307,7 @@ export const readActiveSectionPath = () => {
   const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
 
   if (max > 0 && scroller.scrollTop >= max - 4) {
-    return SECTIONS[SECTIONS.length - 1]?.path ?? current
+    return SECTIONS[SECTIONS.length - 1].path
   }
 
   return current

@@ -1,10 +1,10 @@
-import vm from "node:vm"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   DEFAULT_LOCALE,
   LOCALE_BOOTSTRAP_SCRIPT,
   LOCALE_PREFIX,
   LOCALE_STORAGE_KEY,
+  LOCALES,
   detectBrowserLocale,
   getLocale,
   isHomePath,
@@ -17,253 +17,219 @@ import {
   writeStoredLocale
 } from "@/lib/locale"
 
-const runBootstrap = (sandbox: {
+const runBootstrap = (page: {
   pathname: string
   search?: string
   hash?: string
   stored?: string | null
-  getItem?: () => string | null
-  language?: string
   languages?: string[]
+  language?: string
   userAgent?: string
+  getItem?: () => string | null
+  setItem?: (key: string, value: string) => void
 }) => {
-  const setItem = vi.fn()
-  const replace = vi.fn()
-  const add = vi.fn()
-  const localStorage = {
-    getItem:
-      sandbox.getItem ??
-      (() => (sandbox.stored === undefined ? null : sandbox.stored)),
-    setItem
-  }
-  const documentElement = { lang: "", classList: { add } }
-  const context = vm.createContext({
+  const classes: string[] = []
+  const sandbox = {
     location: {
-      pathname: sandbox.pathname,
-      search: sandbox.search ?? "",
-      hash: sandbox.hash ?? "",
-      replace
+      pathname: page.pathname,
+      search: page.search ?? "",
+      hash: page.hash ?? "",
+      replace: vi.fn()
     },
-    localStorage,
+    localStorage: {
+      getItem:
+        page.getItem ??
+        vi.fn(() => (page.stored === undefined ? null : page.stored)),
+      setItem: page.setItem ?? vi.fn()
+    },
     navigator: {
-      userAgent: sandbox.userAgent ?? "Mozilla/5.0",
-      language: sandbox.language ?? "en-US",
-      languages: sandbox.languages
+      userAgent: page.userAgent ?? "Mozilla/5.0",
+      languages: page.languages ?? ["en-US"],
+      language: page.language ?? "en-US"
     },
-    document: { documentElement }
-  })
+    document: {
+      documentElement: {
+        lang: "",
+        classList: {
+          add: (name: string) => {
+            classes.push(name)
+          }
+        }
+      }
+    }
+  }
 
-  vm.runInContext(LOCALE_BOOTSTRAP_SCRIPT, context)
-  return { setItem, replace, add, lang: documentElement.lang }
+  // The bootstrap ships as a string so it can run before React hydrates.
+  // Execute it here against a fake page so the branches stay locked.
+  const runner = new Function(
+    "location",
+    "localStorage",
+    "navigator",
+    "document",
+    LOCALE_BOOTSTRAP_SCRIPT
+  )
+  runner(sandbox.location, sandbox.localStorage, sandbox.navigator, sandbox.document)
+
+  return { ...sandbox, classes }
 }
 
 describe("locale helpers", () => {
   afterEach(() => {
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
-  it("recognizes supported locales", () => {
+  it("recognizes the supported locales", () => {
+    expect(LOCALES).toEqual(["en", "es"])
+    expect(DEFAULT_LOCALE).toBe("en")
+    expect(LOCALE_PREFIX).toBe("es")
     expect(isLocale("en")).toBe(true)
     expect(isLocale("es")).toBe(true)
     expect(isLocale("fr")).toBe(false)
     expect(isLocale(null)).toBe(false)
     expect(isLocale(undefined)).toBe(false)
-    expect(DEFAULT_LOCALE).toBe("en")
-    expect(LOCALE_PREFIX).toBe("es")
   })
 
   it("stores the locale and ignores private-mode failures", () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem")
     writeStoredLocale("es")
     expect(setItem).toHaveBeenCalledWith(LOCALE_STORAGE_KEY, "es")
-    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("es")
 
     setItem.mockImplementation(() => {
       throw new Error("quota")
     })
     expect(() => writeStoredLocale("en")).not.toThrow()
-  })
 
-  it("does nothing when window is unavailable", () => {
-    const current = globalThis.window
-    // @ts-expect-error exercise the server guard
-    globalThis.window = undefined
+    vi.stubGlobal("window", undefined)
     expect(() => writeStoredLocale("es")).not.toThrow()
-    globalThis.window = current
   })
 
-  it("detects Spanish browser languages", () => {
+  it("maps browser languages onto the site locales", () => {
     expect(detectBrowserLocale(undefined)).toBe("en")
     expect(detectBrowserLocale("")).toBe("en")
-    expect(detectBrowserLocale("en-US")).toBe("en")
-    expect(detectBrowserLocale("fr")).toBe("en")
+    expect(detectBrowserLocale("fr-FR")).toBe("en")
     expect(detectBrowserLocale("es")).toBe("es")
     expect(detectBrowserLocale("ES_mx")).toBe("es")
-    expect(detectBrowserLocale("es-MX")).toBe("es")
+    expect(detectBrowserLocale("es-419")).toBe("es")
   })
 
   it("reads and strips the locale prefix", () => {
-    expect(getLocale("/")).toBe("en")
     expect(getLocale("/about")).toBe("en")
-    expect(getLocale("/espanol")).toBe("en")
     expect(getLocale("/es")).toBe("es")
     expect(getLocale("/es/about")).toBe("es")
+    expect(getLocale("/esfoo")).toBe("en")
 
     expect(stripLocale("/es")).toBe("/")
     expect(stripLocale("/es/")).toBe("/")
     expect(stripLocale("/es/about")).toBe("/about")
     expect(stripLocale("/about")).toBe("/about")
+    expect(stripLocale("/esfoo")).toBe("/esfoo")
     expect(stripLocale("")).toBe("/")
-    expect(stripLocale("/esabout")).toBe("/esabout")
+
+    expect(isHomePath("/")).toBe(true)
+    expect(isHomePath("/es")).toBe(true)
+    expect(isHomePath("/es/about")).toBe(false)
   })
 
-  it("builds localized paths", () => {
+  it("builds localized paths and detects locale-only changes", () => {
     expect(localizePath("about", "en")).toBe("/about")
     expect(localizePath("/about", "en")).toBe("/about")
-    expect(localizePath("/", "en")).toBe("/")
     expect(localizePath("/", "es")).toBe("/es")
     expect(localizePath("/about", "es")).toBe("/es/about")
     expect(localizePath("about", "es")).toBe("/es/about")
-  })
-
-  it("compares home and locale-only changes", () => {
-    expect(isHomePath("/")).toBe(true)
-    expect(isHomePath("/es")).toBe(true)
-    expect(isHomePath("/es/")).toBe(true)
-    expect(isHomePath("/about")).toBe(false)
 
     expect(isLocaleOnlyPathChange("/about", "/es/about")).toBe(true)
-    expect(isLocaleOnlyPathChange("/es", "/")).toBe(true)
-    expect(isLocaleOnlyPathChange("/about", "/es/contact")).toBe(false)
     expect(isLocaleOnlyPathChange("/about", "/about")).toBe(false)
-  })
-
-  it("maps locale codes used by metadata", () => {
-    expect(localeHrefLang("en")).toBe("en")
+    expect(isLocaleOnlyPathChange("/about", "/es/contact")).toBe(false)
     expect(localeHrefLang("es")).toBe("es")
-    expect(ogLocale("en")).toBe("en_US")
+    expect(localeHrefLang("en")).toBe("en")
     expect(ogLocale("es")).toBe("es_MX")
+    expect(ogLocale("en")).toBe("en_US")
   })
-})
 
-describe("locale bootstrap script", () => {
-  it("redirects toward the stored locale and keeps search and hash", () => {
+  it("embeds the storage key in the bootstrap script", () => {
+    expect(LOCALE_BOOTSTRAP_SCRIPT).toContain(LOCALE_STORAGE_KEY)
+  })
+
+  it("follows a stored locale when the url disagrees", () => {
+    const spanish = runBootstrap({ pathname: "/", stored: "es", search: "?q=1", hash: "#top" })
+    expect(spanish.location.replace).toHaveBeenCalledWith("/es?q=1#top")
+
+    const english = runBootstrap({ pathname: "/es/portfolio/demo", stored: "en" })
+    expect(english.location.replace).toHaveBeenCalledWith("/portfolio/demo")
+
+    const already = runBootstrap({ pathname: "/es/about", stored: "es" })
+    expect(already.location.replace).not.toHaveBeenCalled()
+    expect(already.document.documentElement.lang).toBe("es")
+  })
+
+  it("keeps a stored english page on the unprefixed url", () => {
+    const page = runBootstrap({ pathname: "/about", stored: "en" })
+    expect(page.location.replace).not.toHaveBeenCalled()
+    expect(page.document.documentElement.lang).toBe("en")
+    expect(page.classes).not.toContain("home-nav-wait")
+  })
+
+  it("redirects first visits toward the browser language", () => {
     const toSpanish = runBootstrap({
       pathname: "/",
-      search: "?q=1",
-      hash: "#work",
-      stored: "es"
+      languages: ["es-MX"],
+      language: "es-MX"
     })
-    expect(toSpanish.replace).toHaveBeenCalledWith("/es?q=1#work")
+    expect(toSpanish.localStorage.setItem).toHaveBeenCalledWith(LOCALE_STORAGE_KEY, "es")
+    expect(toSpanish.location.replace).toHaveBeenCalledWith("/es")
 
     const toEnglish = runBootstrap({
-      pathname: "/es/about",
-      stored: "en"
+      pathname: "/es/",
+      languages: [],
+      language: "en-US"
     })
-    expect(toEnglish.replace).toHaveBeenCalledWith("/about")
-
-    const home = runBootstrap({ pathname: "/es", stored: "en" })
-    expect(home.replace).toHaveBeenCalledWith("/")
-
-    const slash = runBootstrap({ pathname: "/es/", stored: "en" })
-    expect(slash.replace).toHaveBeenCalledWith("/")
+    expect(toEnglish.location.replace).toHaveBeenCalledWith("/")
   })
 
-  it("keeps the current page when the stored locale already matches", () => {
-    const result = runBootstrap({ pathname: "/", stored: "en" })
-    expect(result.replace).not.toHaveBeenCalled()
-    expect(result.lang).toBe("en")
-    expect(result.add).toHaveBeenCalledWith("home-nav-wait")
-    expect(result.setItem).toHaveBeenCalledWith("mulberry-locale", "en")
-
-    const spanishHome = runBootstrap({ pathname: "/es", stored: "es" })
-    expect(spanishHome.replace).not.toHaveBeenCalled()
-    expect(spanishHome.add).toHaveBeenCalledWith("home-nav-wait")
-
-    const inner = runBootstrap({ pathname: "/about", stored: "en" })
-    expect(inner.add).not.toHaveBeenCalled()
-  })
-
-  it("follows the browser language when nothing is stored", () => {
-    const spanish = runBootstrap({
-      pathname: "/",
-      language: "es-MX",
-      languages: ["es-MX", "en"]
+  it("does not redirect crawlers and still marks the home document", () => {
+    const home = runBootstrap({
+      pathname: "/es",
+      userAgent: "Googlebot",
+      languages: ["es-MX"]
     })
-    expect(spanish.replace).toHaveBeenCalledWith("/es")
-    expect(spanish.setItem).toHaveBeenCalledWith("mulberry-locale", "es")
+    expect(home.location.replace).not.toHaveBeenCalled()
+    expect(home.document.documentElement.lang).toBe("es")
+    expect(home.classes).toContain("home-nav-wait")
 
-    const english = runBootstrap({
-      pathname: "/es/about",
-      language: "en-US",
-      languages: []
-    })
-    expect(english.replace).toHaveBeenCalledWith("/about")
-
-    const already = runBootstrap({
+    const inner = runBootstrap({
       pathname: "/about",
-      language: "fr",
-      languages: undefined
+      userAgent: "bingpreview",
+      languages: ["es"]
     })
-    expect(already.replace).not.toHaveBeenCalled()
-    expect(already.lang).toBe("en")
+    expect(inner.location.replace).not.toHaveBeenCalled()
+    expect(inner.classes).not.toContain("home-nav-wait")
   })
 
-  it("does not redirect crawlers", () => {
-    const result = runBootstrap({
-      pathname: "/",
+  it("ignores storage failures and falls back to navigator.language", () => {
+    const blocked = runBootstrap({
+      pathname: "",
+      languages: [],
       language: "es",
-      userAgent: "Googlebot"
-    })
-    expect(result.replace).not.toHaveBeenCalled()
-    expect(result.lang).toBe("en")
-  })
-
-  it("survives storage failures", () => {
-    const thrown = runBootstrap({
-      pathname: "/",
-      stored: "es",
-      getItem() {
+      getItem: () => {
+        throw new Error("blocked")
+      },
+      setItem: () => {
         throw new Error("blocked")
       }
     })
-    expect(thrown.replace).not.toHaveBeenCalled()
 
-    const writeFails = runBootstrap({
-      pathname: "/es/contact",
-      language: "en-US",
-      languages: ["en-US"]
-    })
-    writeFails.setItem.mockImplementation(() => {
-      throw new Error("quota")
-    })
+    expect(blocked.location.replace).toHaveBeenCalledWith("/es")
   })
 
-  it("still sets the document language when saving the preference throws", () => {
-    const setItem = vi.fn(() => {
-      throw new Error("quota")
+  it("treats an unknown stored value as a first visit", () => {
+    const page = runBootstrap({
+      pathname: "/contact",
+      stored: "fr",
+      languages: ["en"],
+      language: "en"
     })
-    const replace = vi.fn()
-    const documentElement = { lang: "", classList: { add: vi.fn() } }
-    vm.runInContext(
-      LOCALE_BOOTSTRAP_SCRIPT,
-      vm.createContext({
-        location: { pathname: "/about", search: "", hash: "", replace },
-        localStorage: { getItem: () => "en", setItem },
-        navigator: { userAgent: "Mozilla", language: "en", languages: ["en"] },
-        document: { documentElement }
-      })
-    )
-    expect(replace).not.toHaveBeenCalled()
-    expect(documentElement.lang).toBe("en")
-  })
-
-  it("redirects an empty path to Spanish", () => {
-    const result = runBootstrap({
-      pathname: "",
-      language: "es",
-      languages: ["es"]
-    })
-    expect(result.replace).toHaveBeenCalledWith("/es")
+    expect(page.location.replace).not.toHaveBeenCalled()
+    expect(page.document.documentElement.lang).toBe("en")
   })
 })

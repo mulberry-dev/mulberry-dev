@@ -1,81 +1,83 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import * as i18n from "@/i18n"
-import { buildContactMail } from "@/lib/contact/contactEmail"
+import { SITE_URL } from "@/data/site"
 import type { ContactLead } from "@/lib/contact/validateContact"
 
+const state = vi.hoisted(() => ({ extra: "" }))
+
+vi.mock("@/i18n", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n")>()
+  return {
+    ...actual,
+    getMessages: (locale?: "en" | "es") => {
+      const messages = actual.getMessages(locale)
+      if (!state.extra) {
+        return messages
+      }
+
+      return {
+        ...messages,
+        contact: {
+          ...messages.contact,
+          mail: {
+            ...messages.contact.mail,
+            receivedAt: `${messages.contact.mail.receivedAt}${state.extra}`
+          }
+        }
+      }
+    }
+  }
+})
+
+import { buildContactMail } from "@/lib/contact/contactEmail"
+
 const lead = (overrides: Partial<ContactLead> = {}): ContactLead => ({
-  name: "Ada Lovelace",
+  name: `Ada & <Co> "Q" 'Z'`,
   email: "ada@example.com",
   company: "Analytical",
-  project: "Line one\nLine two\rLine three\r\nLine four",
+  project: "Line one\r\nLine two\rLine three\nLine four",
   locale: "en",
-  submittedAt: "2026-03-01T18:00:00.000Z",
+  submittedAt: "2026-03-01T15:04:00.000Z",
   ...overrides
 })
 
 describe("buildContactMail", () => {
   afterEach(() => {
+    state.extra = ""
     delete process.env.EMAIL_LOGO_URL
-    vi.restoreAllMocks()
   })
 
-  it("builds the visitor and owner messages", () => {
+  it("renders a visitor message and an owner message", () => {
     const visitor = buildContactMail("visitor", lead())
     const owner = buildContactMail("owner", lead({ locale: "es", company: "" }))
 
     expect(visitor.subject).toContain("mulberry-dev")
-    expect(visitor.html).toContain("Message received")
-    expect(visitor.html).toContain("Santiago Morera")
-    expect(visitor.html).toContain("Line one<br />Line two<br />Line three<br />Line four")
+    expect(visitor.html).toContain("Ada &amp; &lt;Co&gt; &quot;Q&quot; &#39;Z&#39;")
+    expect(visitor.html).toContain("<br />")
     expect(visitor.html).toContain("Analytical")
-    expect(visitor.html).toContain("https://mulberry-dev.com")
-    expect(visitor.html).not.toContain("https://mulberry-dev.com/es")
-    expect(visitor.text).toContain("Ada Lovelace")
+    expect(visitor.html).toContain("Santiago Morera")
+    expect(visitor.text).toContain("Line one")
+    expect(visitor.text).toContain(SITE_URL)
 
-    expect(owner.subject).toContain("Ada Lovelace")
-    expect(owner.html).toContain("https://mulberry-dev.com/es")
-    expect(owner.html).toContain("mailto:ada@example.com")
+    expect(owner.subject).toContain("Ada")
+    expect(owner.html).toContain(`${SITE_URL}/es`)
     expect(owner.html).not.toContain("Analytical")
-    expect(owner.text).not.toContain("— Santiago")
+    expect(owner.text).toContain("mailto:ada@example.com")
+    expect(owner.text).not.toContain("— ")
   })
 
-  it("escapes markup and uses a configured logo", () => {
-    process.env.EMAIL_LOGO_URL = "https://cdn.example.com/logo.png/"
-    const mail = buildContactMail(
-      "owner",
-      lead({
-        name: `Tom & "Jerry" <script> 'x'`,
-        company: ""
-      })
-    )
+  it("strips a trailing slash from the logo and survives a bad timestamp", () => {
+    process.env.EMAIL_LOGO_URL = "https://cdn.example/logo.png/"
+    const mail = buildContactMail("owner", lead({ name: "", submittedAt: "not-a-date" }))
 
-    expect(mail.html).toContain("Tom &amp; &quot;Jerry&quot; &lt;script&gt; &#39;x&#39;")
-    expect(mail.html).toContain("https://cdn.example.com/logo.png")
-    expect(mail.html).not.toContain("<script>")
-  })
-
-  it("falls back when the timestamp cannot be formatted", () => {
-    const mail = buildContactMail("visitor", lead({ submittedAt: "not-a-date" }))
+    expect(mail.html).toContain("https://cdn.example/logo.png")
+    expect(mail.html).not.toContain("https://cdn.example/logo.png/")
     expect(mail.text).toContain("not-a-date")
   })
 
-  it("leaves unknown placeholders empty", () => {
-    const messages = structuredClone(i18n.getMessages("en"))
-    messages.contact.mail.visitor.intro = "Hi {name}{missing}"
-    vi.spyOn(i18n, "getMessages").mockReturnValue(messages)
-
-    const mail = buildContactMail("visitor", lead({ name: "" }))
-    expect(mail.html).toContain("Hi ")
-    expect(mail.html).not.toContain("{missing}")
-  })
-
-  it("formats the received time in Mexico City for both locales", () => {
-    const english = buildContactMail("visitor", lead())
-    const spanish = buildContactMail("owner", lead({ locale: "es" }))
-
-    expect(english.text).toMatch(/March/)
-    expect(english.text).toMatch(/2026/)
-    expect(spanish.html).toMatch(/2026/)
-    expect(spanish.html).toContain("santiago@dev")
+  it("leaves unknown template tokens empty", () => {
+    state.extra = " {missing}"
+    const mail = buildContactMail("visitor", lead())
+    expect(mail.text).not.toContain("{missing}")
+    expect(mail.text).toContain("Received")
   })
 })

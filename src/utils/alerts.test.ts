@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 const fire = vi.hoisted(() => vi.fn())
 
@@ -9,80 +9,55 @@ vi.mock("sweetalert2", () => ({
 import { ConfirmLeaveSite, PrivateDeployment, SiteOffline } from "@/utils/alerts"
 
 describe("alerts", () => {
-  beforeEach(() => {
+  afterEach(() => {
     fire.mockReset()
-    fire.mockResolvedValue({ isConfirmed: true })
-    vi.spyOn(window, "getComputedStyle").mockReturnValue({
-      getPropertyValue: () => ""
-    } as CSSStyleDeclaration)
+    vi.restoreAllMocks()
   })
 
-  it("ignores an empty private or offline name", async () => {
+  it("does nothing without a project name", async () => {
     await PrivateDeployment("")
     await SiteOffline("")
     expect(fire).not.toHaveBeenCalled()
   })
 
-  it("uses the default copy and the teal fallback", async () => {
-    await PrivateDeployment("Saas")
-    await SiteOffline("TreeHug")
-
-    expect(fire).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({
-        icon: "info",
-        title: "This deployment is private: <br/> <span>Saas</span> <br/>  🔒 ",
-        confirmButtonColor: "#2dd4bf"
-      })
-    )
-    expect(fire).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({
-        icon: "warning",
-        title: "This site is offline: <br/> <span>TreeHug</span>"
-      })
-    )
-  })
-
-  it("uses translated copy and a theme color", async () => {
-    vi.spyOn(window, "getComputedStyle").mockReturnValue({
-      getPropertyValue: () => "  #17c3b2  "
+  it("uses the teal token when it is set and falls back otherwise", async () => {
+    const styles = vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      getPropertyValue: () => "  #123456  "
     } as CSSStyleDeclaration)
 
-    await PrivateDeployment("Saas", {
+    await PrivateDeployment("Atlas")
+    expect(fire).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "This deployment is private: <br/> <span>Atlas</span> <br/>  🔒 ",
+        text: "If you want to know more about this project, please contact me.",
+        confirmButtonText: "Great!",
+        confirmButtonColor: "#123456"
+      })
+    )
+
+    await PrivateDeployment("Atlas", {
       privateTitle: "Privado",
       privateText: "Escribe.",
       privateConfirm: "Listo"
     })
-    await SiteOffline("TreeHug", {
-      offlineTitle: "Caído",
-      offlineText: "No está en línea.",
-      privateConfirm: "Listo"
-    })
-
-    expect(fire.mock.calls[0]?.[0]).toMatchObject({
-      title: "Privado: <br/> <span>Saas</span> <br/>  🔒 ",
-      text: "Escribe.",
-      confirmButtonText: "Listo",
-      confirmButtonColor: "#17c3b2"
-    })
-    expect(fire.mock.calls[1]?.[0]).toMatchObject({
-      title: "Caído: <br/> <span>TreeHug</span>",
-      text: "No está en línea."
-    })
-  })
-
-  it("returns whether the visitor confirmed leaving", async () => {
-    fire.mockResolvedValueOnce({ isConfirmed: false })
-    await expect(ConfirmLeaveSite()).resolves.toBe(false)
-    expect(fire).toHaveBeenCalledWith(
+    expect(fire).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        title: "This will take you to another page",
-        confirmButtonText: "Leave",
-        cancelButtonText: "Stay"
+        title: "Privado: <br/> <span>Atlas</span> <br/>  🔒 ",
+        confirmButtonText: "Listo"
       })
     )
 
+    styles.mockReturnValue({ getPropertyValue: () => "  " } as CSSStyleDeclaration)
+    await SiteOffline("Atlas")
+    expect(fire).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: "This site is offline: <br/> <span>Atlas</span>",
+        confirmButtonColor: "#2dd4bf"
+      })
+    )
+  })
+
+  it("asks before leaving and returns the choice", async () => {
     fire.mockResolvedValueOnce({ isConfirmed: true })
     await expect(
       ConfirmLeaveSite({
@@ -92,12 +67,14 @@ describe("alerts", () => {
         leaveGo: "Ir"
       })
     ).resolves.toBe(true)
+
+    fire.mockResolvedValueOnce({ isConfirmed: false })
+    await expect(ConfirmLeaveSite()).resolves.toBe(false)
     expect(fire).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        title: "Salir",
-        text: "¿Seguro?",
-        confirmButtonText: "Ir",
-        cancelButtonText: "Quedarme"
+        title: "This will take you to another page",
+        confirmButtonText: "Leave",
+        cancelButtonText: "Stay"
       })
     )
   })

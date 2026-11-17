@@ -1,110 +1,96 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { contactMailtoHref, sendContactMails } from "@/lib/contactMail"
-import type { ContactPayload } from "@/lib/contactMail"
+import { describe, expect, it, vi } from "vitest"
+import { CONTACT_EMAIL } from "@/data/site"
+import { contactMailtoHref, sendContactMails, type ContactPayload } from "@/lib/contactMail"
 
-const payload = (overrides: Partial<ContactPayload> = {}): ContactPayload => ({
-  name: "Ada Lovelace",
+const payload: ContactPayload = {
+  name: "Ada & Co",
   email: "ada@example.com",
   company: "Analytical",
-  project: "A custom web app.",
+  project: "A short brief.",
   locale: "en",
-  ...overrides
-})
+  website: "https://trap.test",
+  formOpenedAt: "2026-01-01T00:00:00.000Z"
+}
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status })
+const jsonResponse = (status: number, body: unknown) =>
+  new Response(body === undefined ? "" : JSON.stringify(body), { status })
 
-describe("sendContactMails", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.useRealTimers()
-  })
-
-  it("posts the form and reports each API outcome", async () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date("2026-04-02T15:04:05.000Z"))
+describe("contactMail", () => {
+  it("posts the form and maps every API outcome", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(json({ ok: true, confirmationSent: true }))
-      .mockResolvedValueOnce(json({ ok: true, confirmationSent: false }))
-      .mockResolvedValueOnce(json({ ok: false, error: "rate_limited" }, 200))
-      .mockResolvedValueOnce(json({}, 429))
-      .mockResolvedValueOnce(json({ error: "email_not_configured" }, 200))
-      .mockResolvedValueOnce(json({}, 503))
-      .mockResolvedValueOnce(json({ error: "name_required" }, 400))
-      .mockResolvedValueOnce(json({ ok: false }, 500))
-      .mockResolvedValueOnce(new Response("", { status: 200 }))
-      .mockResolvedValueOnce(new Response("nope", { status: 200 }))
     vi.stubGlobal("fetch", fetchMock)
 
-    await expect(sendContactMails(payload())).resolves.toBe("sent")
-    await expect(sendContactMails(payload())).resolves.toBe("partial")
-    await expect(sendContactMails(payload())).resolves.toBe("rate_limited")
-    await expect(sendContactMails(payload())).resolves.toBe("rate_limited")
-    await expect(sendContactMails(payload())).resolves.toBe("fallback")
-    await expect(sendContactMails(payload())).resolves.toBe("fallback")
-    await expect(sendContactMails(payload())).resolves.toEqual({
-      result: "invalid",
-      error: "name_required"
-    })
-    await expect(sendContactMails(payload())).resolves.toBe("error")
-    await expect(sendContactMails(payload())).resolves.toBe("error")
-    await expect(sendContactMails(payload())).resolves.toBe("error")
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ok: true, confirmationSent: true }))
+    expect(await sendContactMails(payload)).toBe("sent")
 
-    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ok: true, confirmationSent: false }))
+    expect(await sendContactMails(payload)).toBe("partial")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ok: false }))
+    expect(await sendContactMails(payload)).toBe("error")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, { ok: true }))
+    expect(await sendContactMails(payload)).toBe("error")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(429, {}))
+    expect(await sendContactMails(payload)).toBe("rate_limited")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { error: "rate_limited" }))
+    expect(await sendContactMails(payload)).toBe("rate_limited")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(503, {}))
+    expect(await sendContactMails(payload)).toBe("fallback")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { error: "email_not_configured" }))
+    expect(await sendContactMails(payload)).toBe("fallback")
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(400, { error: "name_required" }))
+    expect(await sendContactMails(payload)).toEqual({ result: "invalid", error: "name_required" })
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(400, {}))
+    expect(await sendContactMails(payload)).toBe("error")
+
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 200 }))
+    expect(await sendContactMails(payload)).toBe("error")
+
+    fetchMock.mockResolvedValueOnce(new Response("not-json", { status: 200 }))
+    expect(await sendContactMails(payload)).toBe("error")
+
+    fetchMock.mockRejectedValueOnce(new Error("offline"))
+    expect(await sendContactMails({ ...payload, website: undefined, formOpenedAt: undefined })).toBe(
+      "error"
+    )
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body))
     expect(body).toMatchObject({
-      name: "Ada Lovelace",
-      website: "",
-      formOpenedAt: "",
-      submittedAt: "2026-04-02T15:04:05.000Z"
+      name: payload.name,
+      email: payload.email,
+      company: payload.company,
+      locale: "en",
+      website: payload.website,
+      formOpenedAt: payload.formOpenedAt
     })
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/contact")
-  })
+    expect(body.submittedAt).toEqual(expect.any(String))
 
-  it("keeps optional client fields and turns network failures into an error", async () => {
-    const fetchMock = vi.fn().mockRejectedValue(new Error("offline"))
-    vi.stubGlobal("fetch", fetchMock)
-
-    await expect(
-      sendContactMails(
-        payload({
-          locale: "es",
-          website: "https://example.com",
-          formOpenedAt: "2026-04-02T15:00:00.000Z",
-          company: ""
-        })
-      )
-    ).resolves.toBe("error")
-  })
-
-  it("returns invalid only when a 400 includes an error code", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(json({}, 400))
+    const fallbackBody = JSON.parse(
+      String(fetchMock.mock.calls.at(-1)?.[1].body)
     )
+    expect(fallbackBody.website).toBe("")
+    expect(fallbackBody.formOpenedAt).toBe("")
 
-    await expect(sendContactMails(payload())).resolves.toBe("error")
+    vi.unstubAllGlobals()
   })
-})
 
-describe("contactMailtoHref", () => {
-  it("uses localized field labels and skips an empty company", () => {
-    const english = contactMailtoHref(payload())
-    const spanish = contactMailtoHref(
-      payload({ locale: "es", company: "", name: "Ada & Co" })
+  it("builds a mailto link and drops a blank company line", () => {
+    const withCompany = contactMailtoHref(payload)
+    expect(withCompany.startsWith(`mailto:${CONTACT_EMAIL}?`)).toBe(true)
+    expect(decodeURIComponent(withCompany)).toContain("Company: Analytical")
+    expect(decodeURIComponent(withCompany)).toContain("New project inquiry from Ada & Co")
+
+    const withoutCompany = decodeURIComponent(
+      contactMailtoHref({ ...payload, company: "", locale: "es" })
     )
-
-    expect(english.startsWith("mailto:mulberry.developer@gmail.com?")).toBe(true)
-    expect(decodeURIComponent(english)).toContain("Name: Ada Lovelace")
-    expect(decodeURIComponent(english)).toContain("Company / business: Analytical")
-    expect(decodeURIComponent(spanish)).toContain("Nombre: Ada & Co")
-    expect(decodeURIComponent(spanish)).not.toContain("Empresa")
-    expect(decodeURIComponent(spanish)).toContain("A custom web app.")
-  })
-
-  it("collapses only consecutive blank lines", () => {
-    const href = contactMailtoHref(payload({ company: "" }))
-    const body = decodeURIComponent(href.split("body=")[1] ?? "")
-    expect(body).toContain("Email: ada@example.com\n\nA custom web app.")
-    expect(body).not.toContain("\n\n\n")
+    expect(withoutCompany).not.toContain("Company:")
+    expect(withoutCompany).toContain("A short brief.")
   })
 })

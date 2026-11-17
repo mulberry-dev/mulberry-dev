@@ -1,183 +1,114 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+const sendContactEmail = vi.hoisted(() => vi.fn())
+
 vi.mock("@/lib/contact/sendContactEmail", () => ({
-  sendContactEmail: vi.fn()
+  sendContactEmail
 }))
 
-import { sendContactEmail } from "@/lib/contact/sendContactEmail"
-import * as rateLimit from "@/lib/contact/rateLimit"
-import {
-  getClientKey,
-  processContactSubmission
-} from "@/lib/contact/processContact"
+import { getClientKey, processContactSubmission } from "@/lib/contact/processContact"
 
-const sendContactEmailMock = vi.mocked(sendContactEmail)
-
-const validBody = {
+const lead = {
   name: "Ada Lovelace",
   email: "ada@example.com",
   company: "Analytical",
-  project: "A custom web app for the team.",
+  project: "A bilingual portfolio with a contact form.",
   locale: "en",
+  submittedAt: "2026-03-01T12:00:00.000Z",
   formOpenedAt: "2020-01-01T00:00:00.000Z"
 }
 
 describe("processContactSubmission", () => {
   beforeEach(() => {
-    sendContactEmailMock.mockReset()
-    sendContactEmailMock.mockResolvedValue({
-      ok: true,
-      id: "msg_1",
-      confirmationSent: true
-    })
+    sendContactEmail.mockReset()
   })
 
-  it("stays silent when the honeypot is filled", async () => {
+  it("stays quiet for honeypots and slows instant submits", async () => {
     await expect(
-      processContactSubmission({ ...validBody, website: "https://spam.test" })
+      processContactSubmission({ ...lead, website: "https://spam.test" })
     ).resolves.toEqual({ status: 200, body: { ok: true } })
-    expect(sendContactEmailMock).not.toHaveBeenCalled()
-  })
 
-  it("rejects a submission that was filled too quickly", async () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date("2026-06-01T12:00:00.000Z"))
-
+    vi.setSystemTime(new Date("2026-06-01T00:00:00.000Z"))
     await expect(
       processContactSubmission({
-        ...validBody,
-        formOpenedAt: "2026-06-01T12:00:00.000Z"
+        ...lead,
+        formOpenedAt: new Date(Date.now() - 20).toISOString()
       })
     ).resolves.toEqual({
       status: 429,
       body: { ok: false, error: "rate_limited" }
     })
-
     vi.useRealTimers()
+    expect(sendContactEmail).not.toHaveBeenCalled()
   })
 
-  it("propagates the rate-limit window when present", async () => {
-    const spy = vi
-      .spyOn(rateLimit, "checkRateLimit")
-      .mockReturnValue({ allowed: false, retryAfterSec: 30 })
-
-    await expect(
-      processContactSubmission(validBody, { clientKey: "limited" })
-    ).resolves.toEqual({
-      status: 429,
-      body: { ok: false, error: "rate_limited" },
-      headers: { "Retry-After": "30" }
-    })
-
-    spy.mockRestore()
-  })
-
-  it("omits Retry-After when the limiter does not provide a delay", async () => {
-    const spy = vi
-      .spyOn(rateLimit, "checkRateLimit")
-      .mockReturnValue({ allowed: false, retryAfterSec: 0 })
-
-    await expect(processContactSubmission(validBody)).resolves.toEqual({
-      status: 429,
-      body: { ok: false, error: "rate_limited" },
-      headers: undefined
-    })
-
-    spy.mockRestore()
-  })
-
-  it("returns the validation error for a bad payload", async () => {
-    await expect(processContactSubmission({ name: "" })).resolves.toEqual({
+  it("rejects invalid leads and rate limits a noisy client", async () => {
+    await expect(processContactSubmission({ name: "" }, { clientKey: "invalid" })).resolves.toEqual({
       status: 400,
       body: { ok: false, error: "name_required" }
     })
+
+    for (let hit = 0; hit < 8; hit += 1) {
+      await processContactSubmission({ name: "" }, { clientKey: "noisy" })
+    }
+
+    const blocked = await processContactSubmission(lead, { clientKey: "noisy" })
+    expect(blocked.status).toBe(429)
+    expect(blocked.body).toEqual({ ok: false, error: "rate_limited" })
+    expect(Number(blocked.headers?.["Retry-After"])).toBeGreaterThan(0)
   })
 
-  it("maps mail configuration and delivery failures", async () => {
-    sendContactEmailMock.mockResolvedValueOnce({
-      ok: false,
-      error: "email_not_configured"
-    })
-    await expect(
-      processContactSubmission(validBody, { clientKey: "config" })
-    ).resolves.toEqual({
+  it("maps mailer failures and successful deliveries", async () => {
+    sendContactEmail.mockResolvedValueOnce({ ok: false, error: "email_not_configured" })
+    await expect(processContactSubmission(lead, { clientKey: "mail-1" })).resolves.toEqual({
       status: 503,
       body: { ok: false, error: "email_not_configured" }
     })
 
-    sendContactEmailMock.mockResolvedValueOnce({
-      ok: false,
-      error: "email_send_failed"
-    })
-    await expect(
-      processContactSubmission(validBody, { clientKey: "send" })
-    ).resolves.toEqual({
+    sendContactEmail.mockResolvedValueOnce({ ok: false, error: "email_send_failed" })
+    await expect(processContactSubmission(lead, { clientKey: "mail-2" })).resolves.toEqual({
       status: 502,
       body: { ok: false, error: "email_send_failed" }
     })
-  })
 
-  it("returns success and whether the visitor copy was sent", async () => {
-    sendContactEmailMock.mockResolvedValueOnce({
-      ok: true,
-      id: "msg_2",
-      confirmationSent: false
-    })
-
-    await expect(
-      processContactSubmission(validBody, { clientKey: "ok" })
-    ).resolves.toEqual({
+    sendContactEmail.mockResolvedValueOnce({ ok: true, id: "1", confirmationSent: false })
+    await expect(processContactSubmission(lead, { clientKey: "" })).resolves.toEqual({
       status: 200,
       body: { ok: true, confirmationSent: false }
     })
 
-    expect(sendContactEmailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Ada Lovelace",
-        email: "ada@example.com"
-      })
-    )
-  })
-
-  it("uses an anonymous key when none is provided", async () => {
-    const spy = vi.spyOn(rateLimit, "checkRateLimit")
-    await processContactSubmission(validBody, {})
-    expect(spy).toHaveBeenCalledWith("anonymous")
-    spy.mockRestore()
-  })
-})
-
-describe("getClientKey", () => {
-  it("prefers the first forwarded address", () => {
-    const request = new Request("https://mulberry-dev.com/api/contact", {
-      headers: {
-        "x-forwarded-for": " 203.0.113.5, 198.51.100.8 ",
-        "x-real-ip": "198.51.100.1"
-      }
+    sendContactEmail.mockResolvedValueOnce({ ok: true, id: "2", confirmationSent: true })
+    await expect(processContactSubmission(lead)).resolves.toEqual({
+      status: 200,
+      body: { ok: true, confirmationSent: true }
     })
-
-    expect(getClientKey(request)).toBe("203.0.113.5")
   })
 
-  it("falls back to x-real-ip and then anonymous", () => {
+  it("reads the client address from proxy headers", () => {
     expect(
       getClientKey(
         new Request("https://mulberry-dev.com/api/contact", {
-          headers: { "x-forwarded-for": "   ", "x-real-ip": "198.51.100.1" }
+          headers: { "x-forwarded-for": " 1.2.3.4 , 5.6.7.8" }
         })
       )
-    ).toBe("198.51.100.1")
+    ).toBe("1.2.3.4")
 
     expect(
-      getClientKey(new Request("https://mulberry-dev.com/api/contact"))
-    ).toBe("anonymous")
-  })
+      getClientKey(
+        new Request("https://mulberry-dev.com/api/contact", {
+          headers: { "x-forwarded-for": " , 9.9.9.9", "x-real-ip": "8.8.8.8" }
+        })
+      )
+    ).toBe("8.8.8.8")
 
-  it("caps very long keys", () => {
-    const request = new Request("https://mulberry-dev.com/api/contact", {
-      headers: { "x-real-ip": "a".repeat(200) }
-    })
-
-    expect(getClientKey(request)).toHaveLength(128)
+    expect(getClientKey(new Request("https://mulberry-dev.com/api/contact"))).toBe("anonymous")
+    expect(
+      getClientKey(
+        new Request("https://mulberry-dev.com/api/contact", {
+          headers: { "x-real-ip": "a".repeat(200) }
+        })
+      )
+    ).toHaveLength(128)
   })
 })

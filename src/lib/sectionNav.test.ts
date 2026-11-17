@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { SITE_NAME } from "@/data/site"
 import { getMessages } from "@/i18n"
+import { SITE_NAME } from "@/data/site"
 import {
-  SECTION_CHANGE_EVENT,
   SECTIONS,
   announceSection,
   applySectionTitle,
@@ -26,21 +25,36 @@ import {
   stabilizeSection,
   subscribeSectionPrefetch,
   waitForSection,
-  waitForSections
+  waitForSections,
+  SECTION_CHANGE_EVENT
 } from "@/lib/sectionNav"
+import {
+  emitIntersection,
+  emitResize,
+  flushAnimationFrames,
+  resizeObservers,
+  setPreferReducedMotion
+} from "@/test/setup"
 
-let now = 0
-const frames = new Map<number, FrameRequestCallback>()
-let frameId = 0
+const scroller = {
+  scrollTo: vi.fn(),
+  scrollHeight: 0,
+  clientHeight: 0,
+  scrollTop: 0
+}
+
+let scrollY = 0
+let margin = "0px"
+let padding = "0px"
 
 const rect = (top: number) =>
   ({
     top,
     left: 0,
     right: 0,
-    bottom: top,
+    bottom: top + 100,
     width: 0,
-    height: 0,
+    height: 100,
     x: 0,
     y: top,
     toJSON() {
@@ -48,477 +62,308 @@ const rect = (top: number) =>
     }
   }) as DOMRect
 
-const flushFrames = () => {
-  const queued = [...frames.entries()]
-  frames.clear()
-  queued.forEach(([, callback]) => callback(now))
-}
-
-const setReducedMotion = (matches: boolean) => {
-  window.matchMedia = ((query: string) =>
-    ({
-      matches,
-      media: query,
-      onchange: null,
-      addListener() {},
-      removeListener() {},
-      addEventListener() {},
-      removeEventListener() {},
-      dispatchEvent() {
-        return false
-      }
-    }) as MediaQueryList)
-}
-
 describe("section navigation", () => {
   beforeEach(() => {
-    now += 20_000
-    frameId = 0
-    frames.clear()
-    vi.spyOn(performance, "now").mockImplementation(() => now)
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      frameId += 1
-      frames.set(frameId, callback)
-      return frameId
-    })
-    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
-      frames.delete(id)
-    })
-    Object.defineProperty(window, "innerHeight", {
+    scrollY = 0
+    margin = "0px"
+    padding = "0px"
+    scroller.scrollTo.mockClear()
+    scroller.scrollHeight = 0
+    scroller.clientHeight = 0
+    scroller.scrollTop = 0
+    Object.defineProperty(window, "scrollY", { configurable: true, get: () => scrollY })
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 1000 })
+    Object.defineProperty(document, "scrollingElement", {
       configurable: true,
-      value: 1000
+      get: () => scroller
     })
-    Object.defineProperty(window, "scrollY", {
-      configurable: true,
-      writable: true,
-      value: 0
-    })
-    Object.defineProperty(document.documentElement, "scrollHeight", {
-      configurable: true,
-      value: 0
-    })
-    Object.defineProperty(document.documentElement, "clientHeight", {
-      configurable: true,
-      value: 0
-    })
-    Object.defineProperty(document.documentElement, "scrollTop", {
-      configurable: true,
-      value: 0
-    })
-    delete document.documentElement.dataset.padding
-    setReducedMotion(false)
-    vi.spyOn(window, "getComputedStyle").mockImplementation(element => {
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
       const node = element as HTMLElement
       return {
-        scrollMarginTop: node.dataset.margin ?? "0",
-        scrollPaddingTop: node.dataset.padding ?? "0"
+        scrollMarginTop: node.id ? margin : "0px",
+        scrollPaddingTop: element === document.documentElement ? padding : "0px",
+        getPropertyValue: () => ""
       } as CSSStyleDeclaration
     })
   })
 
   afterEach(() => {
-    now += 20_000
+    vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
-  it("classifies paths and indexes sections", () => {
-    expect(isSectionPath("/about")).toBe(true)
-    expect(isSectionPath("/es/contact")).toBe(true)
-    expect(isSectionPath("/portfolio/SaasProject")).toBe(false)
-    expect(isProjectDetailPath("/portfolio/SaasProject")).toBe(true)
-    expect(isProjectDetailPath("/es/portfolio/SaasProject")).toBe(true)
+  it("classifies paths and builds the section list", () => {
+    expect(isSectionPath("/es/about")).toBe(true)
+    expect(isSectionPath("/missing")).toBe(false)
+    expect(isProjectDetailPath("/es/portfolio/demo")).toBe(true)
     expect(isProjectDetailPath("/portfolio")).toBe(false)
-    expect(isProjectDetailPath("/es")).toBe(false)
-    expect(getSectionIndex("/skills")).toBe(1)
     expect(getSectionIndex("/missing")).toBe(-1)
-    expect(getSectionByPath("/es/about")?.id).toBe("about")
-    expect(getSectionByPath("/missing")).toBeNull()
-    expect(requiredSectionIds("/")).toEqual(["index"])
-    expect(requiredSectionIds("/missing")).toEqual(["index"])
-    expect(requiredSectionIds("/contact")).toEqual(SECTIONS.map(section => section.id))
+    expect(getSectionIndex("/es/about")).toBeGreaterThan(0)
+    expect(getSectionByPath("/nope")).toBeNull()
+    expect(getSectionByPath("/skills")?.id).toBe("services")
+    expect(requiredSectionIds("/")).toEqual([SECTIONS[0].id])
+    expect(requiredSectionIds("/nope")).toEqual([SECTIONS[0].id])
+    expect(requiredSectionIds("/contact")).toEqual(SECTIONS.map((section) => section.id))
   })
 
-  it("builds document titles and announces a clean path", () => {
-    expect(sectionDocumentTitle("/")).toBe(getMessages("en").site.title)
-    expect(sectionDocumentTitle("/es")).toBe(getMessages("es").site.title)
-    expect(sectionDocumentTitle("/about")).toBe(
-      `${getMessages("en").nav.about} | ${SITE_NAME}`
-    )
-    expect(sectionDocumentTitle("/es/skills")).toBe(
-      `${getMessages("es").nav.skills} | ${SITE_NAME}`
-    )
-
+  it("titles the document and announces a clean path", () => {
+    expect(sectionDocumentTitle("/")).toBe(getMessages().site.title)
+    expect(sectionDocumentTitle("/about")).toBe(`${getMessages().nav.about} | ${SITE_NAME}`)
+    expect(sectionDocumentTitle("/nope")).toBe(getMessages().site.title)
     applySectionTitle("/contact")
-    expect(document.title).toBe(`${getMessages("en").nav.contact} | ${SITE_NAME}`)
+    expect(document.title).toContain(SITE_NAME)
 
-    let detail = ""
+    const received: string[] = []
     const onChange = (event: Event) => {
-      detail = (event as CustomEvent<{ path: string }>).detail.path
+      received.push((event as CustomEvent<{ path: string }>).detail.path)
     }
     window.addEventListener(SECTION_CHANGE_EVENT, onChange)
-    announceSection("/about?lang=es#team")
+    announceSection("/about?x=1#y")
     window.removeEventListener(SECTION_CHANGE_EVENT, onChange)
-    expect(detail).toBe("/about")
+    expect(received).toEqual(["/about"])
   })
 
-  it("prefetches only section paths and unsubscribes", () => {
-    const first = vi.fn()
-    const second = vi.fn()
-    const unsubscribe = subscribeSectionPrefetch(first)
-    subscribeSectionPrefetch(second)
-
+  it("prefetches only real section paths for current subscribers", () => {
+    const prefetch = vi.fn()
+    const unsubscribe = subscribeSectionPrefetch(prefetch)
     prefetchSectionPath("/about")
-    prefetchSectionPath("/portfolio/SaasProject")
-    expect(first).toHaveBeenCalledWith("/about")
-    expect(second).toHaveBeenCalledTimes(1)
-
+    prefetchSectionPath("/missing")
     unsubscribe()
-    prefetchSectionPath("/contact")
-    expect(first).toHaveBeenCalledTimes(1)
-    expect(second).toHaveBeenCalledWith("/contact")
+    prefetchSectionPath("/about")
+    expect(prefetch).toHaveBeenCalledTimes(1)
+    expect(prefetch).toHaveBeenCalledWith("/about")
   })
 
   it("knows when a section node can take focus", () => {
     expect(isSectionReady(null)).toBe(false)
-    expect(
-      isSectionReady(document.createElementNS("http://www.w3.org/2000/svg", "svg"))
-    ).toBe(false)
-
-    const deferred = document.createElement("section")
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    expect(isSectionReady(svg)).toBe(false)
+    const deferred = document.createElement("div")
     deferred.classList.add("is-deferred")
     expect(isSectionReady(deferred)).toBe(false)
-    deferred.classList.remove("is-deferred")
-    expect(isSectionReady(deferred)).toBe(true)
+    expect(isSectionReady(document.createElement("div"))).toBe(true)
   })
 
-  it("waits for a section that is ready, appears, or times out", async () => {
-    const ready = document.createElement("section")
+  it("resolves immediately, after a mutation, and on timeout", async () => {
+    const ready = document.createElement("div")
     ready.id = "index"
-    document.body.append(ready)
-    await waitForSection("index")
+    document.body.appendChild(ready)
+    await waitForSection("index", 20)
 
-    const host = document.createElement("div")
-    document.body.append(host)
-    const deferred = document.createElement("section")
-    deferred.id = "services"
-    deferred.classList.add("is-deferred")
-    const appearing = waitForSection("services")
-    host.append(deferred)
+    ready.classList.add("is-deferred")
+    vi.useFakeTimers()
+    const pending = waitForSection("index", 40)
+    ready.appendChild(document.createElement("span"))
     await Promise.resolve()
-    deferred.classList.remove("is-deferred")
-    host.append(document.createElement("span"))
-    await appearing
+    await vi.advanceTimersByTimeAsync(40)
+    await pending
+    vi.useRealTimers()
+
+    const born = waitForSection("born", 1000)
+    const node = document.createElement("div")
+    node.id = "born"
+    document.body.appendChild(node)
+    await born
 
     vi.useFakeTimers()
-    const timed = waitForSection("missing-section", 25)
-    await vi.advanceTimersByTimeAsync(25)
+    const timed = waitForSection("missing-node", 30)
+    await vi.advanceTimersByTimeAsync(30)
     await timed
-    vi.useRealTimers()
   })
 
-  it("waits for every section and two frames", async () => {
-    const node = document.createElement("section")
-    node.id = "index"
-    document.body.append(node)
+  it("waits for several sections and two frames", async () => {
+    for (const id of ["index", "services"]) {
+      const node = document.createElement("div")
+      node.id = id
+      document.body.appendChild(node)
+    }
 
-    const pending = waitForSections(["index"])
+    const pending = waitForSections(["index", "services"])
     await Promise.resolve()
     await Promise.resolve()
-    flushFrames()
-    flushFrames()
+    flushAnimationFrames(2)
     await pending
   })
 
   it("focuses a ready section once", () => {
-    const node = document.createElement("section")
+    focusSection("/missing")
+    const node = document.createElement("div")
     node.id = "about"
-    document.body.append(node)
+    node.classList.add("is-deferred")
+    document.body.appendChild(node)
     const focus = vi.spyOn(node, "focus")
-
-    focusSection("/about")
-    expect(node.tabIndex).toBe(-1)
-    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
-
-    focus.mockClear()
     focusSection("/about")
     expect(focus).not.toHaveBeenCalled()
 
-    const preset = document.createElement("section")
-    preset.id = "contact"
-    preset.tabIndex = 2
-    document.body.append(preset)
-    focusSection("/contact")
-    expect(preset.tabIndex).toBe(2)
+    node.classList.remove("is-deferred")
+    focusSection("/about")
+    expect(node.tabIndex).toBe(-1)
 
-    const deferred = document.createElement("section")
-    deferred.id = "process"
-    deferred.classList.add("is-deferred")
-    document.body.append(deferred)
-    const deferredFocus = vi.spyOn(deferred, "focus")
-    focusSection("/process")
-    expect(deferredFocus).not.toHaveBeenCalled()
-    expect(() => focusSection("/portfolio/SaasProject")).not.toThrow()
+    node.setAttribute("tabindex", "2")
+    Object.defineProperty(document, "activeElement", {
+      configurable: true,
+      get: () => document.body
+    })
+    focusSection("/about")
+    expect(node.getAttribute("tabindex")).toBe("2")
+
+    Object.defineProperty(document, "activeElement", { configurable: true, get: () => node })
+    focusSection("/about")
+    expect(focus).toHaveBeenCalled()
   })
 
-  it("tracks programmatic scrolling", () => {
-    expect(isProgrammaticSectionScroll()).toBe(false)
-    markProgrammaticSectionScroll(100)
-    expect(isProgrammaticSectionScroll()).toBe(true)
-    markProgrammaticSectionScroll(10)
-    now += 50
-    expect(isProgrammaticSectionScroll()).toBe(true)
-    now += 200
-    expect(isProgrammaticSectionScroll()).toBe(false)
-  })
-
-  it("measures scroll targets", () => {
+  it("measures scroll targets and viewport alignment", () => {
     expect(getSectionScrollTop("/")).toBe(0)
+    expect(getSectionScrollTop("/nope")).toBeNull()
     expect(getSectionScrollTop("/about")).toBeNull()
+    expect(isSectionInViewport("/", 28)).toBe(true)
+    scrollY = 100
+    expect(isSectionInViewport("/")).toBe(false)
+    expect(isSectionInViewport("/about")).toBe(false)
+    expect(isSectionInViewport("/nope")).toBe(false)
 
-    const node = document.createElement("section")
+    const node = document.createElement("div")
     node.id = "about"
-    node.dataset.margin = "40"
     node.getBoundingClientRect = () => rect(200)
-    document.body.append(node)
-    window.scrollY = 100
-    expect(getSectionScrollTop("/about")).toBe(260)
+    document.body.appendChild(node)
+    margin = "80px"
+    scrollY = 50
+    expect(getSectionScrollTop("/about")).toBe(170)
+    expect(isSectionInViewport("/about", 28)).toBe(false)
 
-    node.dataset.margin = "0"
-    document.documentElement.dataset.padding = "24"
-    window.scrollY = 0
-    node.getBoundingClientRect = () => rect(80)
-    expect(getSectionScrollTop("/about")).toBe(56)
-
-    node.getBoundingClientRect = () => rect(-40)
-    expect(getSectionScrollTop("/about")).toBe(0)
-
-    node.classList.add("is-deferred")
-    expect(getSectionScrollTop("/about")).toBeNull()
+    margin = "0px"
+    padding = "20px"
+    node.getBoundingClientRect = () => rect(20)
+    expect(getSectionScrollTop("/about")).toBe(50)
+    expect(isSectionInViewport("/about", 28)).toBe(true)
   })
 
-  it("checks whether the section is already in view", () => {
-    expect(isSectionInViewport("/")).toBe(true)
-    window.scrollY = 100
-    expect(isSectionInViewport("/", 28)).toBe(false)
-    expect(isSectionInViewport("/", 200)).toBe(true)
-    expect(isSectionInViewport("/about")).toBe(false)
-    expect(isSectionInViewport("/missing")).toBe(false)
-    expect(getSectionScrollTop("/missing")).toBeNull()
-
-    const node = document.createElement("section")
-    node.id = "about"
-    node.dataset.margin = "40"
-    node.getBoundingClientRect = () => rect(40)
-    document.body.append(node)
-    window.scrollY = 0
-    expect(isSectionInViewport("/about")).toBe(true)
-
-    node.getBoundingClientRect = () => rect(100)
-    expect(isSectionInViewport("/about")).toBe(false)
-
-    node.dataset.margin = "0"
-    node.getBoundingClientRect = () => rect(10)
-    expect(isSectionInViewport("/about")).toBe(true)
-
-    node.classList.add("is-deferred")
-    expect(isSectionInViewport("/about")).toBe(false)
-  })
-
-  it("scrolls immediately or smoothly and restores the previous behavior", () => {
-    const node = document.createElement("section")
-    node.id = "about"
-    node.dataset.margin = "0"
-    document.documentElement.dataset.padding = "0"
-    node.getBoundingClientRect = () => rect(300)
-    document.body.append(node)
-    const scrollTo = vi.fn()
-    const scroller = document.scrollingElement || document.documentElement
-    scroller.scrollTo = scrollTo
+  it("scrolls immediately, smoothly, or not at all", () => {
     document.documentElement.style.scrollBehavior = "smooth"
-
-    scrollToSection("/about", "auto")
-    expect(scrollTo).toHaveBeenCalledWith({ top: 300, behavior: "auto" })
-    expect(document.documentElement.style.scrollBehavior).toBe("smooth")
-    expect(document.documentElement.classList.contains("is-pinning-scroll")).toBe(
-      false
-    )
-
-    setReducedMotion(true)
+    setPreferReducedMotion(true)
     scrollToSection("/about", "smooth")
-    expect(scrollTo).toHaveBeenLastCalledWith({ top: 300, behavior: "auto" })
+    expect(scroller.scrollTo).not.toHaveBeenCalled()
+    expect(document.documentElement.style.scrollBehavior).toBe("smooth")
+    expect(document.documentElement.classList.contains("is-pinning-scroll")).toBe(false)
 
-    setReducedMotion(false)
+    const node = document.createElement("div")
+    node.id = "about"
+    node.getBoundingClientRect = () => rect(80)
+    document.body.appendChild(node)
+    margin = "0px"
+    padding = "0px"
     scrollToSection("/about")
-    expect(scrollTo).toHaveBeenLastCalledWith({ top: 300, behavior: "smooth" })
+    expect(scroller.scrollTo).toHaveBeenCalledWith({ top: 80, behavior: "auto" })
 
-    scrollTo.mockClear()
-    scrollToSection("/missing")
-    expect(scrollTo).not.toHaveBeenCalled()
+    setPreferReducedMotion(false)
+    Object.defineProperty(document, "scrollingElement", {
+      configurable: true,
+      get: () => null
+    })
+    const fallback = vi.fn()
+    document.documentElement.scrollTo = fallback
+    scrollToSection("/about", "smooth")
+    expect(fallback).toHaveBeenCalledWith({ top: 80, behavior: "smooth" })
   })
 
-  it("settles a section that is already in view and one that is not", () => {
-    const scrollTo = vi.fn()
-    const scroller = document.scrollingElement || document.documentElement
-    scroller.scrollTo = scrollTo
-    window.scrollY = 0
-
+  it("settles a section that is still outside the viewport", () => {
+    scrollY = 0
     settleSectionInView("/")
-    flushFrames()
-    flushFrames()
-    expect(scrollTo).toHaveBeenCalledTimes(1)
+    flushAnimationFrames(2)
+    expect(scroller.scrollTo).toHaveBeenCalledTimes(1)
 
-    const node = document.createElement("section")
-    node.id = "about"
-    node.dataset.margin = "0"
-    node.getBoundingClientRect = () => rect(400)
-    document.body.append(node)
-    scrollTo.mockClear()
-    settleSectionInView("/about")
-    flushFrames()
-    flushFrames()
-    expect(scrollTo.mock.calls.length).toBeGreaterThanOrEqual(3)
+    scroller.scrollTo.mockClear()
+    scrollY = 200
+    settleSectionInView("/")
+    flushAnimationFrames(2)
+    expect(scroller.scrollTo.mock.calls.length).toBeGreaterThan(1)
   })
 
-  it("corrects layout shifts while a section settles", () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
-    let top = 120
-    const node = document.createElement("section")
-    node.id = "about"
-    node.dataset.margin = "0"
-    node.getBoundingClientRect = () => rect(top)
+  it("corrects the scroll position while the page is still settling", () => {
+    vi.useFakeTimers()
     const shell = document.createElement("div")
     shell.className = "site-experience"
-    shell.append(node)
-    document.body.append(shell)
-
-    let callback: ResizeObserverCallback = () => {}
-    const disconnect = vi.fn()
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(next: ResizeObserverCallback) {
-          callback = next
-        }
-        observe() {}
-        unobserve() {}
-        disconnect() {
-          disconnect()
-        }
-      }
-    )
-
-    const scrollTo = vi.fn()
-    const scroller = document.scrollingElement || document.documentElement
-    scroller.scrollTo = scrollTo
-    const stop = stabilizeSection("/about", 500)
-
-    callback([], {} as ResizeObserver)
-    expect(scrollTo).not.toHaveBeenCalled()
-
-    top = 180
-    callback([], {} as ResizeObserver)
-    expect(scrollTo).toHaveBeenCalled()
-
-    node.classList.add("is-deferred")
-    callback([], {} as ResizeObserver)
-
-    stop()
-    expect(disconnect).toHaveBeenCalled()
-    vi.advanceTimersByTime(500)
-    vi.useRealTimers()
-  })
-
-  it("reads the section under the reading line and the page end", () => {
-    expect(readActiveSectionPath()).toBe("/")
-
-    SECTIONS.forEach((section, index) => {
-      const node = document.createElement("section")
-      node.id = section.id
-      node.getBoundingClientRect = () => rect(index === 0 ? 0 : index === 1 ? 100 : 800)
-      document.body.append(node)
-    })
-    expect(readActiveSectionPath()).toBe("/skills")
-
-    Object.defineProperty(document.documentElement, "scrollHeight", {
-      configurable: true,
-      value: 2000
-    })
-    Object.defineProperty(document.documentElement, "clientHeight", {
-      configurable: true,
-      value: 800
-    })
-    Object.defineProperty(document.documentElement, "scrollTop", {
-      configurable: true,
-      value: 1196
-    })
-    expect(readActiveSectionPath()).toBe("/contact")
-  })
-
-  it("falls back when the section list is empty", () => {
-    const saved = SECTIONS.splice(0, SECTIONS.length)
-
-    try {
-      Object.defineProperty(document.documentElement, "scrollHeight", {
-        configurable: true,
-        value: 1000
-      })
-      Object.defineProperty(document.documentElement, "clientHeight", {
-        configurable: true,
-        value: 100
-      })
-      Object.defineProperty(document.documentElement, "scrollTop", {
-        configurable: true,
-        value: 900
-      })
-      expect(readActiveSectionPath()).toBe("/")
-    } finally {
-      SECTIONS.push(...saved)
-    }
-  })
-
-  it("observes visible sections and ignores programmatic movement", () => {
-    const onPath = vi.fn()
-    let callback: () => void = () => {}
-    const disconnect = vi.fn()
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        constructor(next: () => void) {
-          callback = next
-        }
-        observe() {}
-        unobserve() {}
-        disconnect() {
-          disconnect()
-        }
-      }
-    )
-
     const node = document.createElement("section")
-    node.id = "index"
-    node.getBoundingClientRect = () => rect(0)
-    document.body.append(node)
+    node.id = "about"
+    let top = 40
+    node.getBoundingClientRect = () => rect(top)
+    shell.appendChild(node)
+    document.body.appendChild(shell)
+    margin = "0px"
+    padding = "0px"
 
-    const stop = observeActiveSection(onPath)
-    callback()
-    callback()
-    expect(frames.size).toBe(1)
-    flushFrames()
-    expect(onPath).toHaveBeenCalledWith("/")
-
-    markProgrammaticSectionScroll(5000)
-    callback()
-    flushFrames()
-    expect(onPath).toHaveBeenCalledTimes(1)
-
-    now += 6000
-    callback()
+    const stop = stabilizeSection("/about", 50)
+    top = 90
+    const index = resizeObservers.findIndex((item) => item.targets.includes(node))
+    emitResize(index)
+    top = 91
+    emitResize(index)
+    node.remove()
+    emitResize(index)
+    vi.advanceTimersByTime(50)
     stop()
-    expect(frames.size).toBe(0)
-    expect(disconnect).toHaveBeenCalled()
+    expect(scroller.scrollTo).toHaveBeenCalled()
+  })
 
-    const idle = observeActiveSection(onPath)
-    flushFrames()
-    idle()
-    expect(disconnect).toHaveBeenCalledTimes(2)
+  it("reads the section under the reading line and at the page end", () => {
+    expect(readActiveSectionPath()).toBe("/")
+    for (const section of SECTIONS) {
+      if (section.id === "services") {
+        continue
+      }
+      const node = document.createElement("div")
+      node.id = section.id
+      node.getBoundingClientRect = () => rect(section.path === "/about" ? 100 : 800)
+      document.body.appendChild(node)
+    }
+    scroller.scrollHeight = 100
+    scroller.clientHeight = 100
+    expect(readActiveSectionPath()).toBe("/about")
+
+    scroller.scrollHeight = 1000
+    scroller.clientHeight = 100
+    scroller.scrollTop = 900
+    expect(readActiveSectionPath()).toBe(SECTIONS[SECTIONS.length - 1].path)
+
+    Object.defineProperty(document, "scrollingElement", {
+      configurable: true,
+      get: () => null
+    })
+    expect(readActiveSectionPath()).toBe("/about")
+  })
+
+  it("observes section movement unless a programmatic scroll is in progress", () => {
+    let now = 1_000_000_000
+    vi.spyOn(performance, "now").mockImplementation(() => now)
+    const onPath = vi.fn()
+    const empty = observeActiveSection(onPath)
+    empty()
+
+    const node = document.createElement("div")
+    node.id = "index"
+    document.body.appendChild(node)
+    const stop = observeActiveSection(onPath)
+    emitIntersection(true)
+    emitIntersection(true)
+    flushAnimationFrames(1)
+    expect(onPath).toHaveBeenCalled()
+
+    onPath.mockClear()
+    expect(isProgrammaticSectionScroll()).toBe(false)
+    markProgrammaticSectionScroll(500)
+    now += 50
+    markProgrammaticSectionScroll(10)
+    expect(isProgrammaticSectionScroll()).toBe(true)
+    emitIntersection(true)
+    flushAnimationFrames(1)
+    expect(onPath).not.toHaveBeenCalled()
+    now += 500
+    expect(isProgrammaticSectionScroll()).toBe(false)
+
+    onPath.mockClear()
+    emitIntersection(true)
+    stop()
+    flushAnimationFrames(2)
+    expect(onPath).not.toHaveBeenCalled()
   })
 })

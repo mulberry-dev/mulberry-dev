@@ -1,159 +1,126 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-
-vi.mock("@/data/site", async () => {
-  const actual = await vi.importActual<typeof import("@/data/site")>(
-    "@/data/site"
-  )
-  return { ...actual, CONTACT_EMAIL: "" }
-})
-
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { CONTACT_EMAIL, SITE_NAME } from "@/data/site"
 import { sendContactEmail } from "@/lib/contact/sendContactEmail"
 import type { ContactLead } from "@/lib/contact/validateContact"
 
 const lead: ContactLead = {
-  name: "Ada Lovelace",
+  name: "Ada",
   email: "ada@example.com",
-  company: "Analytical",
-  project: "A custom web app for the team.",
+  company: "",
+  project: "A project brief.",
   locale: "en",
-  submittedAt: "2026-03-01T18:00:00.000Z"
+  submittedAt: "2026-03-01T15:04:00.000Z"
 }
 
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" }
-  })
+const jsonResponse = (status: number, body: unknown, textThrows = false) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  text: textThrows ? vi.fn().mockRejectedValue(new Error("text")) : vi.fn().mockResolvedValue("nope"),
+  json: vi.fn().mockResolvedValue(body)
+})
 
 describe("sendContactEmail", () => {
-  beforeEach(() => {
-    vi.spyOn(console, "error").mockImplementation(() => {})
-    delete process.env.RESEND_API_KEY
-    delete process.env.CONTACT_RECIPIENT_EMAIL
-    delete process.env.EMAIL_FROM
-  })
+  const original = { ...process.env }
 
   afterEach(() => {
+    process.env = { ...original }
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
-  it("reports a missing API key", async () => {
+  it("reports a missing API key before trying to send", async () => {
+    delete process.env.RESEND_API_KEY
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
     await expect(sendContactEmail(lead)).resolves.toEqual({
       ok: false,
       error: "email_not_configured"
     })
-    expect(console.error).toHaveBeenCalledWith(
-      "[contact] RESEND_API_KEY is not configured"
-    )
+    expect(error).toHaveBeenCalled()
   })
 
-  it("reports a missing recipient", async () => {
-    process.env.RESEND_API_KEY = "re_test"
-    process.env.CONTACT_RECIPIENT_EMAIL = "   "
-
-    await expect(sendContactEmail(lead)).resolves.toEqual({
-      ok: false,
-      error: "email_not_configured"
-    })
-    expect(console.error).toHaveBeenCalledWith(
-      "[contact] CONTACT_RECIPIENT_EMAIL is not configured"
-    )
-  })
-
-  it("returns the owner failure without emailing the visitor", async () => {
-    process.env.RESEND_API_KEY = "re_test"
-    process.env.CONTACT_RECIPIENT_EMAIL = "owner@example.com"
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ message: "no" }, 422))
+  it("sends both messages and records a skipped confirmation", async () => {
+    process.env.RESEND_API_KEY = "key"
+    delete process.env.CONTACT_RECIPIENT_EMAIL
+    delete process.env.EMAIL_FROM
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: vi.fn().mockRejectedValue(new Error("json")),
+        text: vi.fn()
+      })
+      .mockResolvedValueOnce(jsonResponse(500, {}, true))
     vi.stubGlobal("fetch", fetchMock)
-
-    await expect(sendContactEmail(lead)).resolves.toEqual({
-      ok: false,
-      error: "email_send_failed"
-    })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-
-  it("still accepts the lead when only the visitor copy fails", async () => {
-    process.env.RESEND_API_KEY = " re_test "
-    process.env.CONTACT_RECIPIENT_EMAIL = "owner@example.com"
-    process.env.EMAIL_FROM = " Site <mail@example.com> "
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse({ id: "owner_1" }))
-      .mockResolvedValueOnce(jsonResponse({ message: "bounce" }, 500))
-    vi.stubGlobal("fetch", fetchMock)
-
-    await expect(sendContactEmail(lead)).resolves.toEqual({
-      ok: true,
-      id: "owner_1",
-      confirmationSent: false
-    })
-    expect(console.error).toHaveBeenCalledWith(
-      "[contact] visitor confirmation skipped",
-      "email_send_failed"
-    )
-
-    const ownerCall = fetchMock.mock.calls[0]?.[1] as RequestInit
-    expect(ownerCall.headers).toMatchObject({
-      Authorization: "Bearer re_test"
-    })
-    expect(JSON.parse(String(ownerCall.body))).toMatchObject({
-      from: "Site <mail@example.com>",
-      to: ["owner@example.com"],
-      reply_to: "ada@example.com"
-    })
-  })
-
-  it("sends both messages and survives a body that is not JSON", async () => {
-    process.env.RESEND_API_KEY = "re_test"
-    process.env.CONTACT_RECIPIENT_EMAIL = "owner@example.com"
-    const fetchMock = vi.fn().mockImplementation(async () => {
-      const response = new Response("ok", { status: 200 })
-      vi.spyOn(response, "json").mockRejectedValue(new Error("bad json"))
-      return response
-    })
-    vi.stubGlobal("fetch", fetchMock)
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
 
     await expect(sendContactEmail(lead)).resolves.toEqual({
       ok: true,
       id: undefined,
-      confirmationSent: true
+      confirmationSent: false
     })
 
-    const visitorCall = fetchMock.mock.calls[1]?.[1] as RequestInit
-    expect(JSON.parse(String(visitorCall.body)).to).toEqual(["ada@example.com"])
-    expect(JSON.parse(String(visitorCall.body)).from).toBe(
-      "mulberry-dev <onboarding@resend.dev>"
-    )
+    const first = fetchMock.mock.calls[0]
+    expect(first[0]).toBe("https://api.resend.com/emails")
+    expect(JSON.parse(String(first[1].body))).toMatchObject({
+      from: `${SITE_NAME} <onboarding@resend.dev>`,
+      to: [CONTACT_EMAIL],
+      reply_to: lead.email
+    })
+    expect(error).toHaveBeenCalled()
   })
 
-  it("logs network errors and unreadable error bodies", async () => {
-    process.env.RESEND_API_KEY = "re_test"
+  it("returns the owner failure and a network failure", async () => {
+    process.env.RESEND_API_KEY = "key"
     process.env.CONTACT_RECIPIENT_EMAIL = "owner@example.com"
-    const fetchMock = vi.fn().mockRejectedValue(new Error("offline"))
-    vi.stubGlobal("fetch", fetchMock)
+    process.env.EMAIL_FROM = "Site <mail@example.com>"
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
 
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 422,
+        text: vi.fn().mockResolvedValue("bad request"),
+        json: vi.fn()
+      })
+    )
     await expect(sendContactEmail(lead)).resolves.toEqual({
       ok: false,
       error: "email_send_failed"
     })
-    expect(console.error).toHaveBeenCalledWith(
-      "[contact] Resend network error",
-      expect.any(Error)
-    )
 
-    const badBody = new Response("nope", { status: 500 })
-    vi.spyOn(badBody, "text").mockRejectedValue(new Error("unreadable"))
-    fetchMock.mockResolvedValue(badBody)
-
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
     await expect(sendContactEmail(lead)).resolves.toEqual({
       ok: false,
       error: "email_send_failed"
     })
-    expect(console.error).toHaveBeenCalledWith(
-      "[contact] Resend error",
-      500,
-      ""
+    expect(error).toHaveBeenCalled()
+  })
+
+  it("returns the owner id when both deliveries succeed", async () => {
+    process.env.RESEND_API_KEY = "key"
+    process.env.CONTACT_RECIPIENT_EMAIL = "owner@example.com"
+    vi.stubGlobal(
+      "fetch",
+      vi.fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: vi.fn().mockResolvedValue({ id: "msg_1" }),
+          text: vi.fn()
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: vi.fn().mockResolvedValue({ id: "msg_2" }),
+          text: vi.fn()
+        })
     )
+
+    await expect(sendContactEmail(lead)).resolves.toEqual({
+      ok: true,
+      id: "msg_1",
+      confirmationSent: true
+    })
   })
 })

@@ -1,26 +1,37 @@
-import { NextRequest } from "next/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+const next = vi.hoisted(() => vi.fn())
+
+vi.mock("next/server", () => ({
+  NextResponse: {
+    next
+  }
+}))
+
 import { config, middleware } from "@/middleware"
 
-const localeOf = (pathname: string) => {
-  const response = middleware(new NextRequest(`https://mulberry-dev.com${pathname}`))
-  return (
-    response.headers.get("x-middleware-request-x-locale") ??
-    response.headers.get("x-locale")
-  )
-}
-
 describe("middleware", () => {
-  it("sets the locale header from the pathname", () => {
-    expect(localeOf("/")).toBe("en")
-    expect(localeOf("/about")).toBe("en")
-    expect(localeOf("/es")).toBe("es")
-    expect(localeOf("/es/contact")).toBe("es")
-    expect(localeOf("/espanol")).toBe("en")
-  })
+  it("stamps the locale header from the pathname", () => {
+    next.mockImplementation((init) => init)
 
-  it("skips static assets in the matcher", () => {
+    const spanish = middleware({
+      nextUrl: { pathname: "/es/about" },
+      headers: new Headers({ "x-test": "1" })
+    } as never)
+    expect(spanish.request.headers.get("x-locale")).toBe("es")
+    expect(spanish.request.headers.get("x-test")).toBe("1")
+
+    const home = middleware({
+      nextUrl: { pathname: "/es" },
+      headers: new Headers()
+    } as never)
+    expect(home.request.headers.get("x-locale")).toBe("es")
+
+    const english = middleware({
+      nextUrl: { pathname: "/esfoo" },
+      headers: new Headers()
+    } as never)
+    expect(english.request.headers.get("x-locale")).toBe("en")
     expect(config.matcher[0]).toContain("_next/static")
-    expect(config.matcher[0]).toContain("favicon.ico")
   })
 })

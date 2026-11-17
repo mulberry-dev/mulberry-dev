@@ -1,238 +1,209 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { GET } from "@/app/api/preview-status/route"
+import { data as projects } from "@/data/projects"
+import { hasLivePreview } from "@/lib/projects"
+import { GET, dynamic } from "@/app/api/preview-status/route"
 
-const TARGET = "https://fuente-de-vida-residencial.vercel.app/"
-const NORMALIZED = "https://fuente-de-vida-residencial.vercel.app"
+const liveUrl = projects.find(hasLivePreview)!.url.replace(/\/+$/, "")
 
-const requestFor = (url: string | null, origin?: string) => {
+const request = (url?: string | null, origin?: string) => {
   const params = new URLSearchParams()
-  if (url !== null) {
+  if (url) {
     params.set("url", url)
   }
   if (origin) {
     params.set("origin", origin)
   }
-  return new Request(
-    `https://mulberry-dev.com/api/preview-status?${params.toString()}`
+  return new Request(`https://mulberry-dev.com/api/preview-status?${params}`)
+}
+
+const headThen = (head: Response | Promise<Response>, get?: Response) => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_: string, init?: RequestInit) => {
+      if (init?.method === "HEAD") {
+        return Promise.resolve(head)
+      }
+      return Promise.resolve(get ?? new Response("ok", { status: 200 }))
+    })
   )
 }
 
-const reply = (
-  status: number,
-  headers: Record<string, string> = {},
-  finalUrl = NORMALIZED
-) => {
-  const response = new Response(status === 204 ? null : "ok", { status, headers })
-  Object.defineProperty(response, "url", { value: finalUrl })
-  return response
-}
-
-describe("preview status route", () => {
+describe("preview status", () => {
   afterEach(() => {
-    vi.unstubAllGlobals()
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
-  it("rejects urls that are not a known live preview", async () => {
-    expect((await GET(requestFor(null))).status).toBe(400)
-    expect((await GET(requestFor("https://evil.example"))).status).toBe(400)
-    await expect(GET(requestFor("https://evil.example")).then(res => res.json())).resolves.toEqual({
-      live: false
-    })
+  it("rejects unknown targets", async () => {
+    expect(dynamic).toBe("force-dynamic")
+    expect((await GET(request())).status).toBe(400)
+    expect((await GET(request("https://evil.example"))).status).toBe(400)
+    expect((await GET(request(`${liveUrl}/`))).status).not.toBe(400)
   })
 
-  it("reports a live, embeddable page", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        reply(200, { "x-vercel-error": "DEPLOYMENT_PAUSED" })
-      )
-    )
-
-    const response = await GET(requestFor(TARGET, "https://mulberry-dev.com"))
-    await expect(response.json()).resolves.toEqual({
+  it("probes with HEAD and falls back when HEAD is not allowed", async () => {
+    headThen(new Response(null, { status: 200, headers: { "x-vercel-error": "DEPLOYMENT_PAUSED" } }))
+    const live = await GET(request(liveUrl, "https://parent.example"))
+    await expect(live.json()).resolves.toMatchObject({
       live: true,
       paused: true,
       embeddable: true
     })
-    expect(response.headers.get("Cache-Control")).toBe("no-store")
-  })
+    expect(live.headers.get("Cache-Control")).toBe("no-store")
 
-  it("retries when HEAD is not allowed", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(reply(405))
-      .mockResolvedValueOnce(reply(200))
-      .mockResolvedValueOnce(reply(501))
-      .mockResolvedValueOnce(reply(204))
-    vi.stubGlobal("fetch", fetchMock)
-
-    await expect(GET(requestFor(TARGET)).then(res => res.json())).resolves.toMatchObject({
-      live: true
-    })
-    await expect(GET(requestFor(TARGET)).then(res => res.json())).resolves.toMatchObject({
+    headThen(new Response(null, { status: 405 }), new Response("ok", { status: 200 }))
+    await expect(GET(request(liveUrl)).then((response) => response.json())).resolves.toMatchObject({
       live: true
     })
 
-    const methods = fetchMock.mock.calls.map(call => call[1]?.method)
-    expect(methods).toEqual(["HEAD", "GET", "HEAD", "GET"])
-  })
-
-  it("marks a down site as offline and an aborted probe as uncertain", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(404)))
-    await expect(GET(requestFor(TARGET)).then(res => res.json())).resolves.toMatchObject({
+    headThen(new Response(null, { status: 501 }), new Response(null, { status: 404 }))
+    await expect(GET(request(liveUrl)).then((response) => response.json())).resolves.toMatchObject({
       live: false,
-      paused: false,
       embeddable: false
+    })
+  })
+
+  it("reports an uncertain result when the probe fails or times out", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")))
+    await expect(GET(request(liveUrl)).then((response) => response.json())).resolves.toEqual({
+      live: false,
+      uncertain: true
     })
 
     vi.useFakeTimers()
     vi.stubGlobal(
       "fetch",
-      vi.fn((_url: string, init?: RequestInit) => {
-        return new Promise((_resolve, reject) => {
+      vi.fn((_url: string, init?: RequestInit) =>
+        new Promise((_resolve, reject) => {
           init?.signal?.addEventListener("abort", () => {
-            reject(new Error("aborted"))
+            reject(new DOMException("Aborted", "AbortError"))
           })
         })
-      })
+      )
     )
-
-    const pending = GET(requestFor(NORMALIZED))
+    const pending = GET(request(liveUrl))
     await vi.advanceTimersByTimeAsync(4000)
-    await expect(pending.then(res => res.json())).resolves.toEqual({
-      live: false,
-      uncertain: true
-    })
+    await expect((await pending).json()).resolves.toEqual({ live: false, uncertain: true })
   })
 
-  it("uses the target url when the probe response has none", async () => {
-    const response = new Response("ok", { status: 200 })
-    Object.defineProperty(response, "url", { value: "" })
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response))
-
-    await expect(GET(requestFor(TARGET)).then(res => res.json())).resolves.toMatchObject({
-      live: true,
-      embeddable: true
-    })
-  })
-
-  it("honors frame-ancestors and X-Frame-Options", async () => {
-    const cases: Array<{
-      headers: Record<string, string>
-      origin?: string
-      embeddable: boolean
-    }> = [
-      { headers: { "x-frame-options": "DENY" }, embeddable: false },
-      { headers: { "x-frame-options": "SAMEORIGIN" }, embeddable: false },
-      {
-        headers: { "x-frame-options": "SAMEORIGIN" },
-        origin: NORMALIZED,
-        embeddable: true
-      },
-      { headers: { "x-frame-options": "ALLOWALL" }, embeddable: true },
+  it("honors frame ancestors and X-Frame-Options", async () => {
+    const cases: Array<{ headers: HeadersInit; origin?: string; embeddable: boolean; finalUrl?: string }> = [
+      { headers: { "content-security-policy": "frame-ancestors 'self'" }, origin: liveUrl, embeddable: true },
       {
         headers: { "content-security-policy": "frame-ancestors 'self'" },
+        origin: "https://parent.example",
         embeddable: false
-      },
-      {
-        headers: { "content-security-policy": "frame-ancestors 'self'" },
-        origin: NORMALIZED,
-        embeddable: true
       },
       { headers: { "content-security-policy": "frame-ancestors *" }, embeddable: true },
       {
         headers: { "content-security-policy": "frame-ancestors https:" },
+        origin: "https://parent.example",
         embeddable: true
       },
       {
-        headers: { "content-security-policy": "frame-ancestors http:" },
-        embeddable: true
-      },
-      {
-        headers: { "content-security-policy": "frame-ancestors ftp:" },
+        headers: { "content-security-policy": "frame-ancestors https:" },
+        origin: "http://parent.example",
         embeddable: false
       },
       {
-        headers: {
-          "content-security-policy": "frame-ancestors https://*.vercel.app"
-        },
+        headers: { "content-security-policy": "frame-ancestors http:" },
+        origin: "https://parent.example",
+        embeddable: true
+      },
+      { headers: { "content-security-policy": "frame-ancestors !!!" }, embeddable: false },
+      {
+        headers: { "content-security-policy": "frame-ancestors https://*.vercel.app" },
         origin: "https://demo.vercel.app",
         embeddable: true
       },
       {
-        headers: {
-          "content-security-policy": "frame-ancestors https://*.vercel.app"
-        },
+        headers: { "content-security-policy": "frame-ancestors https://*.vercel.app" },
+        origin: "https://example.com",
+        embeddable: false
+      },
+      {
+        headers: { "content-security-policy": "frame-ancestors https://evil.example" },
+        origin: "https://parent.example",
+        embeddable: false
+      },
+      {
+        headers: { "content-security-policy": "frame-ancestors https://parent.example" },
+        origin: "http://parent.example",
+        embeddable: false
+      },
+      {
+        headers: { "content-security-policy": "frame-ancestors *.vercel.app" },
+        origin: "https://demo.vercel.app",
+        embeddable: true
+      },
+      {
+        headers: { "content-security-policy": "frame-ancestors https://mulberry-dev.com:*" },
+        origin: "https://mulberry-dev.com:444",
+        embeddable: true
+      },
+      {
+        headers: { "content-security-policy": "frame-ancestors https://mulberry-dev.com:443" },
+        origin: "https://mulberry-dev.com",
+        embeddable: true
+      },
+      {
+        headers: { "content-security-policy": "frame-ancestors https://mulberry-dev.com:444" },
         origin: "https://mulberry-dev.com",
         embeddable: false
       },
       {
-        headers: { "content-security-policy": "frame-ancestors ftp://files.example" },
-        embeddable: false
-      },
-      {
-        headers: {
-          "content-security-policy": "frame-ancestors https://evil.example"
-        },
-        embeddable: false
-      },
-      {
-        headers: { "content-security-policy": "frame-ancestors https://*:*" },
+        headers: { "content-security-policy": "frame-ancestors https://*" },
+        origin: "https://parent.example",
         embeddable: true
       },
+      { headers: { "content-security-policy": "frame-ancestors" }, embeddable: false },
       {
         headers: {
-          "content-security-policy": "frame-ancestors https://mulberry-dev.com:443"
+          "content-security-policy": "frame-ancestors *, frame-ancestors 'none'"
         },
-        origin: "https://mulberry-dev.com",
+        embeddable: false
+      },
+      {
+        headers: { "content-security-policy": "default-src 'self', frame-ancestors *" },
         embeddable: true
       },
-      {
-        headers: {
-          "content-security-policy": "frame-ancestors https://mulberry-dev.com:8443"
-        },
-        origin: "https://mulberry-dev.com",
-        embeddable: false
-      },
-      {
-        headers: { "content-security-policy": "frame-ancestors not a source" },
-        embeddable: false
-      },
-      {
-        headers: { "content-security-policy": "frame-ancestors" },
-        embeddable: false
-      },
-      {
-        headers: {
-          "content-security-policy":
-            "frame-ancestors 'none', frame-ancestors *"
-        },
-        embeddable: false
-      },
-      {
-        headers: {
-          "content-security-policy": "default-src 'self'; frame-ancestors *"
-        },
-        embeddable: true
-      }
+      { headers: { "x-frame-options": "DENY" }, embeddable: false },
+      { headers: { "x-frame-options": "SAMEORIGIN" }, origin: liveUrl, embeddable: true },
+      { headers: { "x-frame-options": "SAMEORIGIN" }, origin: "https://parent.example", embeddable: false },
+      { headers: { "x-frame-options": "ALLOWALL" }, embeddable: true },
+      { headers: {}, embeddable: true, origin: "not a url" },
+      { headers: {}, embeddable: true, origin: "ftp://files.example" }
     ]
 
     for (const item of cases) {
-      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(200, item.headers)))
-      const body = await GET(requestFor(TARGET, item.origin)).then(res => res.json())
+      const response = new Response("ok", { status: 200, headers: item.headers })
+      if (item.finalUrl) {
+        Object.defineProperty(response, "url", { value: item.finalUrl })
+      }
+      headThen(response)
+      const body = await GET(request(liveUrl, item.origin)).then((result) => result.json())
       expect(body.embeddable, JSON.stringify(item)).toBe(item.embeddable)
     }
   })
 
-  it("ignores an origin that is not http(s)", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(200)))
-    const body = await GET(requestFor(TARGET, "notaurl")).then(res => res.json())
-    expect(body.embeddable).toBe(true)
+  it("uses the redirected url when the probe follows a redirect", async () => {
+    const response = new Response("ok", {
+      status: 200,
+      headers: { "content-security-policy": "frame-ancestors 'self'" }
+    })
+    Object.defineProperty(response, "url", { value: "https://landed.example/app" })
+    headThen(response)
 
-    const ftp = await GET(requestFor(TARGET, "ftp://files.example")).then(res =>
-      res.json()
-    )
-    expect(ftp.embeddable).toBe(true)
+    const denied = await GET(request(liveUrl, liveUrl)).then((result) => result.json())
+    expect(denied.embeddable).toBe(false)
+
+    const responseMatch = new Response("ok", {
+      status: 200,
+      headers: { "content-security-policy": "frame-ancestors 'self'" }
+    })
+    Object.defineProperty(responseMatch, "url", { value: `${liveUrl}/landed` })
+    headThen(responseMatch)
+    const allowed = await GET(request(liveUrl, liveUrl)).then((result) => result.json())
+    expect(allowed.embeddable).toBe(true)
   })
 })

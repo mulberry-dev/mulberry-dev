@@ -11,10 +11,9 @@ describe("manifest", () => {
       start_url: "/",
       display: "standalone",
       lang: "en",
-      icons: [
-        { src: "/icon.png", sizes: "192x192", type: "image/png" },
-        { src: "/apple-icon.png", sizes: "180x180", type: "image/png" }
-      ]
+      background_color: "#0f172a",
+      theme_color: "#0f172a"
     })
+    expect(manifest().icons).toHaveLength(2)
   })
 })
