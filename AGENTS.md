@@ -26,6 +26,7 @@ Before every push to `main` (or any PR that deploys):
 3. Keep Vitest-only files out of the Next typecheck graph: `tsconfig.json` must exclude `**/*.test.ts(x)`, `src/test`, and `vitest.config.mts`. Do **not** put production code inside `src/test/`.
 4. Polyfills in `src/test/setup.ts` must stay type-safe if that file is ever included again (avoid `private` fields pushed into public record arrays).
 5. Do not invent a second sticky/held scroll for section heroes. Reuse `HeldHeroScene` + `_held-hero.scss` (Home and Services already share it). Forking Services scroll CSS caused Safari mobile bounce.
+6. Mid-page held scenes (Services) are more sensitive than Home (top of page). Keep sticky height on **`svh` only** (never `dvh`), measure scroll in document space inside `ScrollScene`, and do not put heavy siblings inside the sticky track. Scope scene queries to `#services .held-hero-scene` so Home is never matched by mistake.
 
 If CI or Vercel fails after a push, fix the build locally with `npm run build`, then push again — do not “retry” a broken commit.
 

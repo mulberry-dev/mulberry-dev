@@ -19,7 +19,11 @@ type SceneGroup = {
 }
 
 const SCENE_GROUPS: Record<string, SceneGroup> = {
-  [SERVICES_PATH]: { scene: ".services-intro-scene", item: ".services-beat" },
+  // Scope to #services — a bare .held-hero-scene would match Home first.
+  [SERVICES_PATH]: {
+    scene: "#services .held-hero-scene",
+    item: "#services .held-hero-beat"
+  },
   [PROCESS_PATH]: { scene: ".process-scene", item: ".process-step" }
 }
 

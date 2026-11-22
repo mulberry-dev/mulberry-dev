@@ -556,7 +556,11 @@ const Services = () => {
       aria-label={t.skills.ariaLabel}
       tabIndex={-1}
     >
-      <HeldHeroScene frames={t.skills.capabilities.length}>
+      {/* Held hero is isolated like Home — no siblings inside the sticky track. */}
+      <HeldHeroScene
+        frames={t.skills.capabilities.length}
+        className="services-held-scene"
+      >
         {(activeFrame, _progress, held) => (
           <ServicesSceneFrame
             active={activeFrame}
@@ -569,7 +573,7 @@ const Services = () => {
         )}
       </HeldHeroScene>
 
-        <Container className="services-page">
+      <Container className="services-page services-page--delivery">
           <div className="services-terminal">
           <div
             ref={moreRef}

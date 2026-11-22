@@ -11,8 +11,13 @@
 
 .held-hero-scene.is-held .scroll-scene__sticky {
   top: 0;
-  height: 100dvh;
+  // svh only — dvh tracks the iOS toolbar and was bouncing Services mid-page.
+  height: 100svh;
   align-items: stretch;
+  overflow: hidden;
+  // Keep the pinned frame on its own compositor layer.
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .held-hero-scene.is-held .held-hero-page {
@@ -33,7 +38,6 @@
   place-items: center;
   width: min(100%, 56rem);
   min-height: calc(100svh - var(--nav-height) - var(--space-8));
-  min-height: calc(100dvh - var(--nav-height) - var(--space-8));
   margin-inline: auto;
   padding-block: var(--space-7) var(--space-8);
 }
@@ -183,13 +187,14 @@
 }
 
 @media (max-width: 767px) {
+  // Slightly shorter travel than desktop so mid-page Services spends less
+  // time fighting the iOS toolbar while still matching Home's held feel.
   .held-hero-scene.is-held {
-    height: calc(100svh + (var(--scene-frames) - 1) * 92vh);
+    height: calc(100svh + (var(--scene-frames) - 1) * 78vh);
   }
 
   .held-hero {
     min-height: calc(100svh - var(--nav-height) - var(--space-5));
-    min-height: calc(100dvh - var(--nav-height) - var(--space-5));
     padding-block: var(--space-5) var(--space-8);
   }
 

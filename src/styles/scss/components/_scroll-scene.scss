@@ -12,15 +12,7 @@
   position: sticky;
   top: var(--nav-height);
   height: calc(100svh - var(--nav-height));
-  height: calc(100dvh - var(--nav-height));
   overflow: hidden;
-}
-
-@media (max-width: 1023px), (pointer: coarse) {
-  .scroll-scene.is-held .scroll-scene__sticky {
-    // Prefer svh so Safari toolbar show/hide cannot resize the pinned stage.
-    height: calc(100svh - var(--nav-height));
-  }
 }
 
 .step-track {
