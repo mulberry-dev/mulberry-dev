@@ -2,8 +2,8 @@
 
 import Button from "@/components/ui/Button"
 import Container from "@/components/ui/Container"
+import HeldHeroScene from "@/components/ui/HeldHeroScene"
 import SceneProgress, { sceneBeatClass } from "@/components/ui/SceneProgress"
-import ScrollScene from "@/components/ui/ScrollScene"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import { useParticles } from "@/components/particles"
 import { links } from "@/data/navegation"
@@ -76,12 +76,12 @@ const HomeBeats = ({
   }
 
   return (
-    <div className="home-hero">
+    <div className="held-hero home-hero">
       <HomeOrbit />
 
-      <div className="home-hero__stage">
+      <div className="held-hero__stage home-hero__stage">
         <div
-          className={sceneBeatClass("home-beat", 0, active, stacked)}
+          className={sceneBeatClass("held-hero-beat home-beat", 0, active, stacked)}
           aria-hidden={!stacked && active !== 0 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--brand">
@@ -107,7 +107,7 @@ const HomeBeats = ({
         </div>
 
         <div
-          className={sceneBeatClass("home-beat", 1, active, stacked)}
+          className={sceneBeatClass("held-hero-beat home-beat", 1, active, stacked)}
           aria-hidden={!stacked && active !== 1 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--identity">
@@ -134,7 +134,7 @@ const HomeBeats = ({
         </div>
 
         <div
-          className={sceneBeatClass("home-beat", 2, active, stacked)}
+          className={sceneBeatClass("held-hero-beat home-beat", 2, active, stacked)}
           aria-hidden={!stacked && active !== 2 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--offer">
@@ -165,7 +165,7 @@ const HomeBeats = ({
         held={held}
         labels={beatLabels.slice(1, BEAT_COUNT + 1)}
         ariaLabel={beatLabels[0]}
-        className="home-progress"
+        className="held-hero-progress home-progress"
       />
 
       <Link
@@ -205,7 +205,7 @@ const HomeSceneFrame = ({
   }, [active, held, onFrame])
 
   return (
-    <Container className="home-page">
+    <Container className="held-hero-page home-page">
       <HomeBeats
         active={active}
         held={held}
@@ -366,7 +366,7 @@ const IndexPage = () => {
       tabIndex={-1}
     >
       {sequenceMode === "scene" ? (
-        <ScrollScene frames={BEAT_COUNT} holdFrom={0} className="home-intro-scene">
+        <HeldHeroScene frames={BEAT_COUNT} className="home-intro-scene">
           {(active, _progress, held) => (
             <HomeSceneFrame
               active={active}
@@ -376,9 +376,9 @@ const IndexPage = () => {
               onFrame={onFrame}
             />
           )}
-        </ScrollScene>
+        </HeldHeroScene>
       ) : (
-        <Container className="home-page">
+        <Container className="held-hero-page home-page">
           <HomeBeats
             active={sequenceMode === "static" ? BEAT_COUNT - 1 : 0}
             held={sequenceMode === "wait"}

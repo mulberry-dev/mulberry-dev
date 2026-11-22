@@ -64,9 +64,11 @@ export const emitIntersection = (
 }
 
 class ResizeObserverPolyfill {
+  callback: ResizeObserverCallback
   targets: Element[] = []
 
-  constructor(private callback: ResizeObserverCallback) {
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
     resizeObservers.push(this)
   }
 
@@ -84,15 +86,17 @@ class ResizeObserverPolyfill {
 }
 
 class IntersectionObserverPolyfill {
+  callback: IntersectionObserverCallback
   targets: Element[] = []
   root = null
   rootMargin = ""
   thresholds: number[] = []
 
   constructor(
-    private callback: IntersectionObserverCallback,
+    callback: IntersectionObserverCallback,
     options?: IntersectionObserverInit
   ) {
+    this.callback = callback
     this.rootMargin = options?.rootMargin ?? ""
     intersectionObservers.push(this)
   }

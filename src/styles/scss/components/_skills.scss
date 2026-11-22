@@ -2464,7 +2464,7 @@
     transition: none;
   }
 
-  .services-beat,
+  .held-hero-beat,
   .services-beat__title,
   .services-beat__icon,
   .services-beat__copy {
@@ -2487,64 +2487,11 @@
   }
 }
 
-.services-intro-scene {
-  width: 100%;
-}
-
-.services-intro-scene.is-held {
-  height: calc(100svh + (var(--scene-frames) - 1) * 88vh);
-}
-
-.services-intro-scene.is-held .scroll-scene__sticky {
-  top: 0;
-  height: 100dvh;
-  align-items: stretch;
-}
-
-.services-intro-scene.is-held .services-page {
-  height: 100%;
-  min-height: 100%;
-  padding-bottom: 0;
-}
-
-.services-intro-scene.is-held .services-hero {
-  height: 100%;
-  min-height: 100%;
-  padding-block: 0;
-}
-
-.services-hero {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 56rem);
-  min-height: calc(100svh - var(--nav-height) - var(--space-8));
-  min-height: calc(100dvh - var(--nav-height) - var(--space-8));
-  margin-inline: auto;
-  padding-block: var(--space-7) var(--space-8);
-}
-
 .services-hero__defs {
   position: absolute;
   width: 0;
   height: 0;
   overflow: hidden;
-}
-
-.services-hero__stage {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  width: min(100%, 46rem);
-  min-height: min(52vh, 28rem);
-}
-
-.services-beat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  text-align: center;
 }
 
 .services-beat__inner {
@@ -2573,64 +2520,6 @@
   );
   translate: -50% -50%;
   pointer-events: none;
-}
-
-.services-intro-scene .services-beat {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, 28px, 0) scale(0.985);
-  transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0s linear 0.65s;
-}
-
-.services-intro-scene .services-beat.is-on {
-  z-index: 3;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0s linear 0s;
-}
-
-.services-intro-scene .services-beat.is-past {
-  z-index: 2;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, -24px, 0) scale(0.985);
-}
-
-.services-intro-scene .services-beat.is-next {
-  z-index: 1;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, 28px, 0) scale(0.985);
-}
-
-.services-intro-scene.is-flat .services-hero__stage {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-7);
-  min-height: 0;
-}
-
-.services-intro-scene.is-flat .services-beat {
-  position: relative;
-  inset: auto;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: none;
 }
 
 .services-beat__eyebrow,
@@ -2688,141 +2577,7 @@
   text-wrap: balance;
 }
 
-.services-progress {
-  position: absolute;
-  left: 50%;
-  bottom: 3.6rem;
-  z-index: 4;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  width: min(calc(100% - 2rem), 22rem);
-  transform: translateX(-50%);
-}
-
-.services-progress.is-held {
-  display: flex;
-}
-
-.services-progress__meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.75rem;
-  max-width: 100%;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.services-progress__count {
-  flex-shrink: 0;
-  color: var(--brand-cyan);
-  font-variant-numeric: tabular-nums;
-}
-
-.services-progress__total {
-  color: var(--color-text-dim);
-}
-
-.services-progress__label {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  animation: servicesProgressLabelIn 0.45s var(--ease-out) both;
-}
-
-@keyframes servicesProgressLabelIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 1023px) {
-  .services-hero__stage {
-    min-height: min(48vh, 24rem);
-  }
-
-  // Safari toolbar show/hide changes dvh and makes the sticky stage bounce.
-  // Keep the held frame on the stable small viewport unit.
-  .services-intro-scene.is-held .scroll-scene__sticky {
-    height: 100svh;
-  }
-
-  .services-intro-scene.is-held .services-hero {
-    min-height: calc(100svh - var(--nav-height) - var(--space-5));
-  }
-
-  // Opacity-only beat crossfades — transform swaps fight rubber-band scroll.
-  .services-intro-scene .services-beat,
-  .services-intro-scene .services-beat.is-on,
-  .services-intro-scene .services-beat.is-past,
-  .services-intro-scene .services-beat.is-next {
-    transform: none;
-  }
-
-  .services-capability__stage,
-  .product-scene,
-  .arch-scene,
-  .modern-scene,
-  .connect-scene {
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  .product-scene__rail,
-  .product-scene__top,
-  .product-scene__metric,
-  .product-scene__chart,
-  .product-scene__activity,
-  .product-scene__layers,
-  .arch-scene__top,
-  .arch-scene__node,
-  .arch-scene__arrow,
-  .modern-scene__pane,
-  .modern-scene__bridge {
-    transform: none;
-  }
-
-  .modern-scene__arrow {
-    animation: none;
-    opacity: 0.85;
-  }
-
-  .connect-scene__pulse {
-    animation: none;
-    opacity: 0;
-  }
-}
-
 @media (max-width: 767px) {
-  .services-intro-scene.is-held {
-    height: calc(100svh + (var(--scene-frames) - 1) * 92vh);
-  }
-
-  .services-hero {
-    min-height: calc(100svh - var(--nav-height) - var(--space-5));
-    padding-block: var(--space-5) var(--space-8);
-  }
-
-  .services-hero__stage {
-    min-height: min(46vh, 22rem);
-  }
-
   .services-beat__inner {
     gap: var(--space-2);
   }
@@ -2833,10 +2588,5 @@
 
   .services-beat__copy {
     font-size: clamp(0.85rem, 3.8vw, 1rem);
-  }
-
-  .services-progress {
-    bottom: 3.3rem;
-    width: min(calc(100% - 2rem), 18rem);
   }
 }

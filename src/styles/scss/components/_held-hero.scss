@@ -1,0 +1,220 @@
+// Shared held-scroll hero shell (Home + Services). Keep one sticky/beat
+// implementation so mobile Safari behavior stays identical.
+
+.held-hero-scene {
+  width: 100%;
+}
+
+.held-hero-scene.is-held {
+  height: calc(100svh + (var(--scene-frames) - 1) * 88vh);
+}
+
+.held-hero-scene.is-held .scroll-scene__sticky {
+  top: 0;
+  height: 100dvh;
+  align-items: stretch;
+}
+
+.held-hero-scene.is-held .held-hero-page {
+  height: 100%;
+  min-height: 100%;
+  padding-bottom: 0;
+}
+
+.held-hero-scene.is-held .held-hero {
+  height: 100%;
+  min-height: 100%;
+  padding-block: 0;
+}
+
+.held-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 56rem);
+  min-height: calc(100svh - var(--nav-height) - var(--space-8));
+  min-height: calc(100dvh - var(--nav-height) - var(--space-8));
+  margin-inline: auto;
+  padding-block: var(--space-7) var(--space-8);
+}
+
+.held-hero__stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100%, 46rem);
+  min-height: min(52vh, 28rem);
+}
+
+.held-hero-beat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.held-hero-scene .held-hero-beat {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.65s;
+}
+
+.held-hero-scene .held-hero-beat.is-on {
+  z-index: 3;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+.held-hero-scene .held-hero-beat.is-past {
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -24px, 0) scale(0.985);
+}
+
+.held-hero-scene .held-hero-beat.is-next {
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 28px, 0) scale(0.985);
+}
+
+.held-hero-scene.is-flat .held-hero__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-7);
+  min-height: 0;
+}
+
+.held-hero-scene.is-flat .held-hero-beat {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.held-hero-progress {
+  position: absolute;
+  left: 50%;
+  bottom: 3.6rem;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(calc(100% - 2rem), 22rem);
+  transform: translateX(-50%);
+}
+
+.held-hero-progress.is-held {
+  display: flex;
+}
+
+.held-hero-progress__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.held-hero-progress__count {
+  flex-shrink: 0;
+  color: var(--brand-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.held-hero-progress__total {
+  color: var(--color-text-dim);
+}
+
+.held-hero-progress__label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: heldHeroProgressLabelIn 0.45s var(--ease-out) both;
+}
+
+@keyframes heldHeroProgressLabelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .held-hero__stage {
+    min-height: min(48vh, 24rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .held-hero-scene.is-held {
+    height: calc(100svh + (var(--scene-frames) - 1) * 92vh);
+  }
+
+  .held-hero {
+    min-height: calc(100svh - var(--nav-height) - var(--space-5));
+    min-height: calc(100dvh - var(--nav-height) - var(--space-5));
+    padding-block: var(--space-5) var(--space-8);
+  }
+
+  .held-hero__stage {
+    min-height: min(46vh, 22rem);
+  }
+
+  .held-hero-progress {
+    bottom: 3.3rem;
+    width: min(calc(100% - 2rem), 18rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .held-hero-scene .held-hero-beat,
+  .held-hero-scene .held-hero-beat.is-on,
+  .held-hero-scene .held-hero-beat.is-past,
+  .held-hero-scene .held-hero-beat.is-next {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    visibility: visible;
+  }
+
+  .held-hero-progress__label {
+    animation: none;
+  }
+}

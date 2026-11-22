@@ -21,57 +21,9 @@
   gap: var(--space-8);
 }
 
-.home-intro-scene {
-  width: 100%;
-}
-
-.home-intro-scene.is-held {
-  height: calc(100svh + (var(--scene-frames) - 1) * 88vh);
-}
-
-.home-intro-scene.is-held .scroll-scene__sticky {
-  top: 0;
-  height: 100dvh;
-  align-items: stretch;
-}
-
+// Held sticky/beat motion lives in `_held-hero.scss` (shared with Services).
 .home-intro-scene.is-held .home-page {
-  height: 100%;
-  min-height: 100%;
   justify-content: center;
-}
-
-.home-intro-scene.is-held .home-hero {
-  height: 100%;
-  min-height: 100%;
-  padding-block: 0;
-}
-
-.home-hero {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 56rem);
-  min-height: calc(100svh - var(--nav-height) - var(--space-8));
-  min-height: calc(100dvh - var(--nav-height) - var(--space-8));
-  margin-inline: auto;
-  padding-block: var(--space-7) var(--space-8);
-}
-
-.home-hero__stage {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  width: min(100%, 46rem);
-  min-height: min(52vh, 28rem);
-}
-
-.home-beat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  text-align: center;
 }
 
 .home-beat__inner {
@@ -115,51 +67,16 @@
   gap: var(--space-4);
 }
 
-.home-intro-scene .home-beat,
-.home-intro.is-reveal-wait .home-beat {
+.home-intro.is-reveal-wait .held-hero-beat {
   position: absolute;
   inset: 0;
   z-index: 1;
-  justify-content: center;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(0, 28px, 0) scale(0.985);
-  transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0s linear 0.65s;
 }
 
-.home-intro-scene .home-beat.is-on {
-  z-index: 3;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0s linear 0s;
-}
-
-.home-intro-scene .home-beat.is-past {
-  z-index: 2;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, -24px, 0) scale(0.985);
-}
-
-.home-intro-scene .home-beat.is-next {
-  z-index: 1;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, 28px, 0) scale(0.985);
-}
-
-.home-intro.is-static .home-hero__stage {
+.home-intro.is-static .held-hero__stage {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -167,7 +84,7 @@
   min-height: 0;
 }
 
-.home-intro.is-static .home-beat {
+.home-intro.is-static .held-hero-beat {
   position: relative;
   inset: auto;
   opacity: 1;
@@ -176,7 +93,7 @@
   transform: none;
 }
 
-.home-intro.is-static .home-hero {
+.home-intro.is-static .held-hero {
   min-height: 0;
   padding-block: var(--space-6);
 }
@@ -316,62 +233,6 @@
   justify-content: center;
   gap: var(--space-3);
   margin-top: var(--space-2);
-}
-
-.home-progress {
-  position: absolute;
-  left: 50%;
-  bottom: 3.6rem;
-  z-index: 2;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  width: min(calc(100% - 2rem), 22rem);
-  transform: translateX(-50%);
-}
-
-.home-progress.is-held {
-  display: flex;
-}
-
-.home-progress__meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.75rem;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.home-progress__count {
-  color: var(--brand-cyan);
-  font-variant-numeric: tabular-nums;
-}
-
-.home-progress__total {
-  color: var(--color-text-dim);
-}
-
-.home-progress__label {
-  color: var(--color-text-muted);
-  animation: homeProgressLabelIn 0.45s var(--ease-out) both;
-}
-
-@keyframes homeProgressLabelIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .home-scroll {
@@ -583,14 +444,14 @@
 }
 
 #index.home-intro.is-reveal-wait {
-  .home-hero__stage,
+  .held-hero__stage,
   .home-hero__visual,
-  .home-progress,
+  .held-hero-progress,
   .home-scroll {
     opacity: 0;
   }
 
-  .home-beat {
+  .held-hero-beat {
     transition: none;
   }
 }
@@ -641,7 +502,7 @@
     animation-delay: 1.3s;
   }
 
-  .home-progress,
+  .held-hero-progress,
   .home-scroll {
     animation: homeIntroChromeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.8s backwards;
   }
@@ -652,10 +513,10 @@
     animation: none;
   }
 
-  .home-intro-scene .home-beat,
-  .home-intro-scene .home-beat.is-on,
-  .home-intro-scene .home-beat.is-past,
-  .home-intro-scene .home-beat.is-next,
+  .held-hero-scene .held-hero-beat,
+  .held-hero-scene .held-hero-beat.is-on,
+  .held-hero-scene .held-hero-beat.is-past,
+  .held-hero-scene .held-hero-beat.is-next,
   #index.home-intro.is-reveal-ready .home-hero__visual {
     animation: none !important;
     transition: none !important;
@@ -670,7 +531,7 @@
     .home-orbit__node,
     .home-hero__wordmark-text,
     .home-hero__wordmark-caret,
-    .home-progress,
+    .held-hero-progress,
     .home-scroll {
       animation: none;
     }
@@ -692,42 +553,12 @@
     width: 428px;
     height: 428px;
   }
-
-  .home-hero__stage {
-    min-height: min(48vh, 24rem);
-  }
-}
-
-@media (max-width: 1023px), (pointer: coarse) {
-  .home-intro-scene.is-held .scroll-scene__sticky {
-    height: 100svh;
-  }
-
-  .home-intro-scene .home-beat,
-  .home-intro-scene .home-beat.is-on,
-  .home-intro-scene .home-beat.is-past,
-  .home-intro-scene .home-beat.is-next {
-    transform: none;
-  }
 }
 
 @media (max-width: 767px) {
   #index {
     gap: var(--space-4);
     padding-top: calc(var(--nav-height) + var(--space-3));
-  }
-
-  .home-intro-scene.is-held {
-    height: calc(100svh + (var(--scene-frames) - 1) * 92vh);
-  }
-
-  .home-hero {
-    min-height: calc(100svh - var(--nav-height) - var(--space-5));
-    padding-block: var(--space-5) var(--space-8);
-  }
-
-  .home-hero__stage {
-    min-height: min(46vh, 22rem);
   }
 
   .home-hero__logo--hero {
@@ -750,11 +581,6 @@
     margin-top: var(--space-3);
   }
 
-  .home-progress {
-    bottom: 3.3rem;
-    width: min(calc(100% - 2rem), 18rem);
-  }
-
   .home-hero__visual {
     width: min(100%, 320px);
     min-height: 320px;
@@ -770,7 +596,7 @@
     height: 348px;
   }
 
-  .home-intro.is-static .home-hero__stage {
+  .home-intro.is-static .held-hero__stage {
     gap: var(--space-6);
   }
 }

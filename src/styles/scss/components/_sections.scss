@@ -320,11 +320,8 @@ main > section {
 
 // The intro nav is hidden, so the held scene should fill the viewport
 // instead of sitting under an empty nav offset that clips the scroll cue.
-.site-experience > #index:has(.home-intro-scene.is-held) {
-  padding-top: 0;
-}
-
-.site-experience > #services:has(.services-intro-scene.is-held) {
+.site-experience > #index:has(.held-hero-scene.is-held),
+.site-experience > #services:has(.held-hero-scene.is-held) {
   scroll-margin-top: 0;
   padding-top: 0;
 }

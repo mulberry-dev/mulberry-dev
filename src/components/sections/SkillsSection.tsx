@@ -5,8 +5,8 @@ import LazyOnView from "@/components/LazyOnView"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import Container from "@/components/ui/Container"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
+import HeldHeroScene from "@/components/ui/HeldHeroScene"
 import SceneProgress, { sceneBeatClass } from "@/components/ui/SceneProgress"
-import ScrollScene from "@/components/ui/ScrollScene"
 import SiteIcon, { SiteIconName } from "@/components/ui/SiteIcon"
 import dynamic from "next/dynamic"
 import { useI18n } from "@/i18n/useI18n"
@@ -203,7 +203,7 @@ const ServicesBeats = ({
   headline: string
   progressLabel: string
 }) => (
-  <div className="services-hero">
+  <div className="held-hero services-hero">
     <svg
       className="services-hero__defs"
       aria-hidden="true"
@@ -225,11 +225,11 @@ const ServicesBeats = ({
       </defs>
     </svg>
 
-    <div className="services-hero__stage">
+    <div className="held-hero__stage">
       {items.map((item, index) => (
         <div
           key={item.title}
-          className={sceneBeatClass("services-beat", index, active, !held)}
+          className={sceneBeatClass("held-hero-beat", index, active, !held)}
           aria-hidden={held && index !== active ? true : undefined}
         >
           <div className="services-beat__inner">
@@ -250,7 +250,7 @@ const ServicesBeats = ({
       held={held}
       labels={items.map((item) => item.title)}
       ariaLabel={progressLabel}
-      className="services-progress"
+      className="held-hero-progress"
     />
   </div>
 )
@@ -270,7 +270,7 @@ const ServicesSceneFrame = ({
   headline: string
   progressLabel: string
 }) => (
-  <Container className="services-page">
+  <Container className="held-hero-page services-page">
     <ServicesBeats
       active={active}
       held={held}
@@ -556,11 +556,7 @@ const Services = () => {
       aria-label={t.skills.ariaLabel}
       tabIndex={-1}
     >
-      <ScrollScene
-        frames={t.skills.capabilities.length}
-        holdFrom={0}
-        className="services-intro-scene"
-      >
+      <HeldHeroScene frames={t.skills.capabilities.length}>
         {(activeFrame, _progress, held) => (
           <ServicesSceneFrame
             active={activeFrame}
@@ -571,7 +567,7 @@ const Services = () => {
             progressLabel={t.skills.proofProgress}
           />
         )}
-      </ScrollScene>
+      </HeldHeroScene>
 
         <Container className="services-page">
           <div className="services-terminal">

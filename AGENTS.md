@@ -10,9 +10,24 @@ Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 14 App Router, R
 
 ```bash
 npm run dev     # local server
-npm run build   # production build
+npm run build   # production build (required before every push to main)
 npm run lint    # next lint (core-web-vitals)
+npm test        # vitest unit suite
 ```
+
+## Deploy / CI (do not skip)
+
+GitHub Actions and Vercel both run `next build`. A green local `dev` server is **not** enough.
+
+Before every push to `main` (or any PR that deploys):
+
+1. Run `npm run build` and fix every error. Next typechecks the app; failures here fail CI and Vercel.
+2. Run `npm test` when you touch logic under `src/lib`, `src/test`, hooks, or API routes.
+3. Keep Vitest-only files out of the Next typecheck graph: `tsconfig.json` must exclude `**/*.test.ts(x)`, `src/test`, and `vitest.config.mts`. Do **not** put production code inside `src/test/`.
+4. Polyfills in `src/test/setup.ts` must stay type-safe if that file is ever included again (avoid `private` fields pushed into public record arrays).
+5. Do not invent a second sticky/held scroll for section heroes. Reuse `HeldHeroScene` + `_held-hero.scss` (Home and Services already share it). Forking Services scroll CSS caused Safari mobile bounce.
+
+If CI or Vercel fails after a push, fix the build locally with `npm run build`, then push again — do not “retry” a broken commit.
 
 ## Architecture (do not fight this)
 
@@ -45,6 +60,7 @@ Metadata: `sectionPageMetadata(path, locale)` and `projectPageMetadata(id, local
 ## UI and styles
 
 - Functional client components. Reuse `src/components/ui/*` and terminal/build chrome before inventing new primitives.
+- Held scroll heroes: `HeldHeroScene` (`src/components/ui/HeldHeroScene.tsx`) + `src/styles/scss/components/_held-hero.scss`. Home and Services must share this path; content classes stay section-specific.
 - Styling is Sass only (no Tailwind, no CSS-in-JS). Tokens live in `src/styles/scss/tokens/`.
 - `styles.scss` is first-paint chrome only. Section CSS goes in `src/styles/scss/sections/` or `components/_*.scss` and is imported from the section that needs it.
 - Prefer existing class names and tokens (`_colors`, `_spacing`, `_breakpoints`, `_typography`).
@@ -62,4 +78,5 @@ Metadata: `sectionPageMetadata(path, locale)` and `projectPageMetadata(id, local
 - Do not turn section `page.tsx` files into full page layouts. That breaks the shared `SiteExperience` and scroll/focus behavior.
 - Do not add a locale except by extending `LOCALES` and duplicating the `/es` route pattern.
 - Do not commit secrets or change `GOOGLE_SITE_VERIFICATION` / analytics IDs unless asked.
+- Do not ship to `main` without a passing `npm run build`.
 - After UI, layout, routing, or copy changes, verify in the browser: both locales, the section you touched, and at least one neighboring section plus a project detail page.
