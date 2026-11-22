@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest"
+import manifest from "@/app/manifest"
+import { SITE_DESCRIPTION, SITE_NAME } from "@/data/site"
+
+describe("manifest", () => {
+  it("describes the installed app", () => {
+    expect(manifest()).toMatchObject({
+      name: `Santiago Morera — ${SITE_NAME}`,
+      short_name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      start_url: "/",
+      display: "standalone",
+      lang: "en",
+      background_color: "#0f172a",
+      theme_color: "#0f172a"
+    })
+    expect(manifest().icons).toHaveLength(2)
+  })
+})

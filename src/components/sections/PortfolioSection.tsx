@@ -7,6 +7,7 @@ import ProjectFlags from "@/components/terminal/ProjectFlags"
 import ProjectType from "@/components/terminal/ProjectType"
 import WorkspaceHeader from "@/components/terminal/WorkspaceHeader"
 import Container from "@/components/ui/Container"
+import Button from "@/components/ui/Button"
 import FilterPills from "@/components/ui/FilterPills"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
 import { WORKSPACE } from "@/data/workspace"
@@ -15,8 +16,8 @@ import {
   archiveProjects,
   builtWithoutAi,
   categoryCounts,
-  extractYear,
   featuredProjects,
+  projectYear,
   localizeProject,
   padCount,
   techNames,
@@ -25,7 +26,9 @@ import {
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useMemo, useState, type MouseEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
+
+const ARCHIVE_PREVIEW_COUNT = 3
 
 const preloadedImages = new Set<string>()
 
@@ -84,7 +87,7 @@ const FeaturedCard = ({
 }) => {
   const { t } = useI18n()
   const { href, loading, prefetchProject, handleClick } = useProjectLink(project)
-  const year = extractYear(project.description)
+  const year = projectYear(project)
   const stack = techNames(project.tech).slice(0, 4)
   const copy = t.projects[String(project.id)]
   const problem = copy?.problem
@@ -160,9 +163,8 @@ const FeaturedCard = ({
           <Image
             src={project.img}
             alt={`${project.name} — ${project.teaser}`}
-            width={project.width || 1280}
-            height={project.height || 800}
-            sizes="(max-width: 1023px) 50vw, 33vw"
+            fill
+            sizes="(max-width: 767px) 100vw, (max-width: 1200px) 46vw, 560px"
             className="work-card__image"
             priority={index === 0}
             loading={index === 0 ? undefined : "lazy"}
@@ -177,6 +179,7 @@ const FeaturedCard = ({
 const ArchiveCard = ({ project }: { project: Project }) => {
   const { t } = useI18n()
   const { href, loading, prefetchProject, handleClick } = useProjectLink(project)
+  const year = projectYear(project)
   const stack = techNames(project.tech).slice(0, 3)
 
   return (
@@ -192,7 +195,17 @@ const ArchiveCard = ({ project }: { project: Project }) => {
       <article className="archive-card">
         <div className="archive-card__copy">
           <header className="archive-card__meta">
-            <ProjectType project={project} />
+            <div className="archive-card__lead">
+              <ProjectType project={project} />
+              {year ? (
+                <span className="archive-card__year">
+                  <span className="archive-card__year-label">
+                    <TypeCopy text={t.portfolio.year} caret={false} />
+                  </span>
+                  <span>{year}</span>
+                </span>
+              ) : null}
+            </div>
             <ProjectFlags project={project} />
           </header>
           <h3>{project.name}</h3>
@@ -230,7 +243,9 @@ const ArchiveCard = ({ project }: { project: Project }) => {
 
 const Portfolio = () => {
   const { t, locale } = useI18n()
+  const archiveListRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState("all")
+  const [archiveExpanded, setArchiveExpanded] = useState(false)
   const filters = [
     { id: "all", label: t.portfolio.filters.all },
     { id: "web", label: t.portfolio.filters.web },
@@ -254,6 +269,36 @@ const Portfolio = () => {
       ),
     [active]
   )
+
+  const archiveShown = archiveExpanded
+    ? archiveVisible
+    : archiveVisible.slice(0, ARCHIVE_PREVIEW_COUNT)
+  const archiveHiddenCount = Math.max(archiveVisible.length - ARCHIVE_PREVIEW_COUNT, 0)
+
+  const handleFilter = (id: string) => {
+    setActive(id)
+    setArchiveExpanded(false)
+  }
+
+  const toggleArchive = () => {
+    setArchiveExpanded(current => {
+      const next = !current
+
+      if (!next) {
+        const node = archiveListRef.current
+
+        if (node && node.getBoundingClientRect().top < 72) {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          node.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "start"
+          })
+        }
+      }
+
+      return next
+    })
+  }
 
   const filterOptions = filters.map(filter => ({
     ...filter,
@@ -283,7 +328,7 @@ const Portfolio = () => {
           <FilterPills
             options={filterOptions}
             active={active}
-            onChange={setActive}
+            onChange={handleFilter}
             variant="command"
           />
         </Reveal>
@@ -312,13 +357,29 @@ const Portfolio = () => {
               }`}
             />
           </p>
-          <RevealGroup className="archive-grid" mode="auto" stagger={48} key={active}>
-            {archiveVisible.map(project => (
-              <Reveal key={String(project.id)} type="image">
-                <ArchiveCard project={localizeProject(project, locale)} />
-              </Reveal>
-            ))}
-          </RevealGroup>
+          <div id="portfolio-archive-list" ref={archiveListRef}>
+            <RevealGroup className="archive-grid" mode="auto" stagger={48} key={active}>
+              {archiveShown.map(project => (
+                <Reveal key={String(project.id)} type="image">
+                  <ArchiveCard project={localizeProject(project, locale)} />
+                </Reveal>
+              ))}
+            </RevealGroup>
+          </div>
+          {archiveHiddenCount > 0 ? (
+            <div className="archive-more">
+              <Button
+                variant="terminal"
+                aria-expanded={archiveExpanded}
+                aria-controls="portfolio-archive-list"
+                onClick={toggleArchive}
+              >
+                {archiveExpanded
+                  ? t.portfolio.archiveLess
+                  : t.portfolio.archiveMore.replace("{count}", String(archiveHiddenCount))}
+              </Button>
+            </div>
+          ) : null}
         </div>
       </Container>
     </section>

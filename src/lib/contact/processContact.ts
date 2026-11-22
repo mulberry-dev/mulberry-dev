@@ -38,9 +38,7 @@ export const processContactSubmission = async (
     return {
       status: 429,
       body: { ok: false, error: "rate_limited" },
-      headers: rate.retryAfterSec
-        ? { "Retry-After": String(rate.retryAfterSec) }
-        : undefined
+      headers: { "Retry-After": String(rate.retryAfterSec) }
     }
   }
 

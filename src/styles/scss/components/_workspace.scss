@@ -91,11 +91,20 @@
   color: var(--brand-orange);
 }
 
+.term-status--pre-ai,
+.term-status--with-ai {
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+}
+
 .term-status--pre-ai {
   color: var(--color-text-secondary);
   border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  padding: 0.15rem 0.4rem;
+}
+
+.term-status--with-ai {
+  color: var(--brand-cyan);
+  border: 1px solid color-mix(in srgb, var(--brand-cyan) 32%, var(--border-subtle));
 }
 
 .project-flags {
@@ -297,6 +306,7 @@
 }
 
 .ui-filter-pills--command .ui-filter-pill {
+  gap: 0;
   border-radius: 4px;
   background: transparent;
   box-shadow: none;
@@ -304,6 +314,11 @@
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: lowercase;
+}
+
+.ui-filter-pills--command .ui-filter-pill svg {
+  width: 13px;
+  height: 13px;
 }
 
 .ui-filter-pills--command .ui-filter-pill.is-active {
@@ -344,16 +359,16 @@
 }
 
 @media (min-width: 768px) {
-  .skills-capabilities.capability-grid {
+  .services-capabilities.capability-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-4);
   }
 
-  .skills-capabilities.capability-grid > .reveal:nth-child(-n + 3) {
+  .services-capabilities.capability-grid > .reveal:nth-child(-n + 3) {
     grid-column: span 2;
   }
 
-  .skills-capabilities.capability-grid > .reveal:nth-child(n + 4) {
+  .services-capabilities.capability-grid > .reveal:nth-child(n + 4) {
     grid-column: span 3;
   }
 

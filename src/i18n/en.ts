@@ -19,51 +19,52 @@ export const en: Messages = {
   },
   language: {
     label: "Language",
-    en: "EN",
-    es: "ES"
+    en: "English",
+    es: "Español"
   },
   site: {
-    title: "Santiago Morera — Senior Full Stack Engineer in Mexico City",
+    title: "Santiago Morera | Custom Web Apps & Full-Stack Development",
     description:
-      "Senior Full Stack Engineer in Mexico City. Custom web apps, business sites, MVPs, and integrations — from architecture to launch. Available for new projects.",
+      "I design and build custom web apps, business sites, MVPs, and integrations for companies that need a senior full-stack partner — from architecture to launch.",
     keywords: [
       "Santiago Morera",
-      "Senior Full Stack Engineer",
+      "mulberry-dev",
       "custom web applications",
-      "web development services",
+      "business websites",
       "MVP development",
-      "React developer Mexico City",
-      "TypeScript",
+      "software integrations",
+      "full stack developer Mexico City",
+      "hire React developer",
       "Next.js",
+      "TypeScript",
       "Node.js",
       "Mexico City",
       "CDMX",
-      "hire full stack developer",
-      "mulberry-dev"
+      "web development for companies"
     ],
     role: "Senior Full Stack Engineer",
     location: "Mexico City, Mexico"
   },
   sections: {
     "/": {
-      title: "Santiago Morera — Senior Full Stack Engineer in Mexico City",
+      title: "Santiago Morera | Custom Web Apps & Full-Stack Development",
       description:
-        "Senior Full Stack Engineer in Mexico City. Custom web apps, business sites, MVPs, and integrations — from architecture to launch."
+        "I design and build custom web apps, business sites, MVPs, and integrations for companies that need a senior full-stack partner — from architecture to launch."
     },
     "/about": {
-      title: "About",
+      title: "About Santiago Morera",
       description:
-        "Why work with Santiago Morera: senior full-stack delivery, direct collaboration, and bilingual remote work from Mexico City."
+        "Santiago Morera is the senior full-stack engineer behind mulberry-dev. Design-to-code, bilingual EN/ES, and a partner for companies shipping React and Node.js products."
     },
     "/skills": {
-      title: "Services",
+      title: "Services & Method",
       description:
-        "Hire Santiago Morera for custom web applications, business sites, MVPs, systems and integrations, and full-stack delivery."
+        "Frontend, backend, data, integrations, and legacy modernization with React, TypeScript, Next.js, and Node.js. A clear method from discovery to launch for growing companies."
     },
     "/portfolio": {
-      title: "Work",
+      title: "Selected Work",
       description:
-        "Selected work by Santiago Morera: product UIs, APIs, e-commerce, and platform modernization for teams in Mexico and beyond."
+        "Selected work by Santiago Morera: product UIs, APIs, e-commerce, and platform modernization. See how mulberry-dev builds software companies can launch and grow."
     },
     "/process": {
       title: "Process",
@@ -73,12 +74,12 @@ export const en: Messages = {
     "/certifications": {
       title: "Credentials",
       description:
-        "Professional credentials: certificates in full stack development, React, JavaScript, cybersecurity, and English."
+        "Verified training in full-stack development, React, JavaScript, cybersecurity, and English. The foundation behind every product mulberry-dev ships for clients."
     },
     "/contact": {
-      title: "Start a project",
+      title: "Start a Project",
       description:
-        "Tell Santiago about your project. Senior Full Stack Engineer in Mexico City. Usually responds within 24 hours."
+        "Ready for a custom web app, business site, MVP, or integration? Contact Santiago Morera in Mexico City. Most project briefs get a reply within 24 hours."
     }
   },
   workspace: {
@@ -96,29 +97,15 @@ export const en: Messages = {
     name: "Santiago Morera",
     roleLead: "Senior Full Stack",
     roleTrail: "Engineer",
-    headline: "I build digital products that solve real business problems.",
-    body: "Custom web apps, business sites, MVPs, and integrations — designed, built, and delivered end to end.",
+    headline: "I build digital products that solve.",
     cta: "Start exploring",
     ctaSecondary: "View my work",
-    valueEyebrow: "What you get",
-    value: [
-      {
-        title: "Tailored solutions",
-        text: "Built around the problem and the business, not a generic template."
-      },
-      {
-        title: "Full-stack coverage",
-        text: "Frontend, backend, data, APIs, and infrastructure in one place."
-      },
-      {
-        title: "Business-first decisions",
-        text: "Technical choices tied to goals you can ship, measure, and keep."
-      },
-      {
-        title: "End-to-end collaboration",
-        text: "From definition and architecture through development and launch."
-      }
-    ]
+    scrollCue: "Scroll",
+    scrollContinue: "Continue",
+    beatProgress: "Welcome steps",
+    beatBrand: "Brand",
+    beatIdentity: "Name and role",
+    beatOffer: "What I build"
   },
   about: {
     ariaLabel: "About Me",
@@ -128,6 +115,7 @@ export const en: Messages = {
     body: [
       "I came to software through design.",
       "Senior Full Stack Engineer in Mexico City — React, TypeScript, Next.js, and Node.js.",
+      "I am pursuing an Engineering degree in Artificial Intelligence and Data Science.",
       "I work in English and Spanish. Available for new projects, remotely and internationally."
     ],
     whoami: "whoami",
@@ -181,27 +169,31 @@ export const en: Messages = {
     stackTitle: "Stack",
     stackLead: "The tools I use to deliver — evidence, not the pitch.",
     stackEvidence: "React · Next.js · Node.js · TypeScript · PostgreSQL · AWS",
-    viewMore: "View more",
-    viewLess: "View less",
+    deliveryKicker: "UNDER THE HOOD",
+    deliveryLead: "Four layers I build into every engagement. Pick one to see how it works.",
+    deliveryChapters: "Delivery layers",
+    viewMore: "Explore all {count} layers",
+    viewLess: "Hide the layers",
+    proofProgress: "Services progress",
     capabilities: [
       {
-        title: "Custom web applications",
+        title: "Custom Web Applications",
         text: "Products designed around a specific workflow, audience, and business constraint."
       },
       {
-        title: "Business websites",
+        title: "Business Websites",
         text: "Fast sites that explain the offer, build trust, and support commercial goals."
       },
       {
-        title: "MVP and product development",
+        title: "MVP and Product Development",
         text: "Turn an idea into a working product you can put in front of real users."
       },
       {
-        title: "Systems and integrations",
+        title: "Systems and Integrations",
         text: "APIs, databases, and third-party services connected into one reliable system."
       },
       {
-        title: "Full-stack delivery",
+        title: "Full-Stack Delivery",
         text: "Frontend, backend, and supporting infrastructure owned as one engagement."
       }
     ],
@@ -243,11 +235,10 @@ export const en: Messages = {
       ai: "AI"
     },
     rail: {
-      intro: "SOLUTIONS",
-      frontend: "INTERFACES",
-      backend: "SYSTEMS",
-      connected: "INTEGRATIONS",
-      modernize: "MODERNIZE"
+      frontend: "FRONTEND",
+      backend: "BACKEND",
+      connected: "DATA & INTEGRATIONS",
+      modernize: "MODERNIZATION"
     }
   },
   process: {
@@ -293,6 +284,8 @@ export const en: Messages = {
     meta: "{all} projects found · {featured} featured · {archive} archive",
     archiveMeta: "{count} projects in archive",
     archiveNoAi: " · {count} built without AI",
+    archiveMore: "View {count} more",
+    archiveLess: "View less",
     filters: {
       all: "all",
       web: "web",
@@ -313,7 +306,7 @@ export const en: Messages = {
     metrics: [
       { value: "6+", label: "Years shipping products" },
       { value: "17", label: "Projects in this portfolio" },
-      { value: "EN / ES", label: "Professional bilingual delivery" },
+      { value: "Bilingual", label: "Professional bilingual delivery" },
       { value: "Remote", label: "International collaboration" }
     ],
     filters: {
@@ -426,7 +419,7 @@ export const en: Messages = {
       },
       phone: {
         title: "Phone",
-        description: "+52 55-12-30-88-11",
+        description: "+52 55-15-61-46-45",
         cta: "Call"
       },
       linkedin: {
@@ -456,13 +449,15 @@ export const en: Messages = {
     github: "View on GitHub",
     year: "Year",
     type: "Type",
+    origin: "Built",
+    industry: "Industry",
     about: "Summary",
     challenge: "The challenge",
     solution: "The solution",
     role: "My role",
     outcome: "Result",
     features: "Technical approach",
-    technologies: "Technologies",
+    technologies: "Technologies used to build this project",
     previous: "Previous",
     next: "Next",
     navLabel: "Projects",
@@ -502,12 +497,47 @@ export const en: Messages = {
     private: "Private",
     offline: "Offline",
     noAi: "No AI",
-    noAiTitle: "Built without AI"
+    noAiTitle: "Built without AI",
+    withAi: "With AI",
+    withAiTitle: "Built with AI",
+    handmade: "By hand",
+    handmadeTitle: "Built by hand, without AI"
   },
   jsonLd: {
     jobTitle: "Senior Full Stack Engineer",
     description:
-      "Senior Full Stack Engineer in Mexico City. Builds custom web applications, business sites, MVPs, and integrations for teams that need senior delivery."
+      "Senior full-stack engineer in Mexico City who designs and builds custom web apps, business sites, MVPs, and integrations for companies.",
+    organizationDescription:
+      "mulberry-dev is a software studio led by Santiago Morera. Custom web applications, business sites, MVPs, and integrations — from architecture to launch.",
+    catalogName: "Software development services",
+    areaServed: "Mexico City",
+    services: [
+      {
+        name: "Custom web applications",
+        description:
+          "Product-grade web apps built with React, TypeScript, Next.js, and Node.js."
+      },
+      {
+        name: "Business websites",
+        description:
+          "Fast, conversion-focused sites that represent the company with clarity."
+      },
+      {
+        name: "MVPs",
+        description:
+          "Launch-ready products so teams can test the market without wasting a year."
+      },
+      {
+        name: "Integrations",
+        description:
+          "APIs, auth, data, and third-party services working as one system."
+      },
+      {
+        name: "Legacy modernization",
+        description:
+          "Evolve what exists without throwing away what already works."
+      }
+    ]
   },
   projects: {
     FuenteDeVidaResidencial: {
@@ -583,7 +613,9 @@ export const en: Messages = {
     },
     SsoSamlOkta: {
       teaser: "Custom SAML SSO API integrated with Okta.",
-      description: "Authentication and SAML SSO API built with Node.js and TypeScript. (2023)",
+      description:
+        "Authentication system for companies. SAML SSO API built with Node.js and TypeScript. (2023)",
+      industry: "Authentication system for companies",
       highlights: [
         { title: "Okta integration", text: "Identity through a leading platform" },
         { title: "Unified access", text: "One sign-on across multiple applications" },
@@ -636,7 +668,7 @@ export const en: Messages = {
     },
     TecnoShop: {
       teaser: "React computer store with cart and live stock.",
-      description: "React.js computer store with cart and live inventory.",
+      description: "React.js computer store with cart and live inventory. (2022)",
       highlights: [
         { title: "Category browsing", text: "Shop by product type" },
         { title: "Live stock", text: "Inventory decreases after each purchase" },
@@ -653,7 +685,7 @@ export const en: Messages = {
     },
     LiveChatApp: {
       teaser: "Realtime chat rooms built with Node.js.",
-      description: "Node.js chat app where you pick a room and talk in realtime. (2023)",
+      description: "Node.js chat app where you pick a room and talk in realtime. (2022)",
       highlights: [
         { title: "Message timestamps", text: "Every message shows when it was sent" },
         { title: "Easy exit", text: "Leave a room and return to home" },

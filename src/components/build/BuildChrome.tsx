@@ -1,7 +1,7 @@
 import { BUILD_HOST, BUILD_PATH, BUILD_STACK_PATH } from "@/data/whatIBuild"
 
 export const BuildCursor = () => (
-  <span className="skills-cursor" aria-hidden="true" />
+  <span className="services-cursor" aria-hidden="true" />
 )
 
 export const BuildPrompt = ({
@@ -11,8 +11,8 @@ export const BuildPrompt = ({
   command: string
   cursor?: boolean
 }) => (
-  <p className="skills-prompt">
-    <span className="skills-prompt__cash">$</span>
+  <p className="services-prompt">
+    <span className="services-prompt__cash">$</span>
     <span> {command}</span>
     {cursor ? <BuildCursor /> : null}
   </p>
@@ -25,11 +25,11 @@ export const BuildSession = ({
   path?: string
   cursor?: boolean
 }) => (
-  <p className="skills-session">
-    <span className="skills-session__host">{BUILD_HOST}</span>
-    <span className="skills-session__colon">:</span>
-    <span className="skills-session__path">{path}</span>
-    <span className="skills-session__cash">$</span>
+  <p className="services-session">
+    <span className="services-session__host">{BUILD_HOST}</span>
+    <span className="services-session__colon">:</span>
+    <span className="services-session__path">{path}</span>
+    <span className="services-session__cash">$</span>
     {cursor ? <BuildCursor /> : null}
   </p>
 )

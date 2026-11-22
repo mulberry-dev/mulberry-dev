@@ -72,11 +72,14 @@ export type Messages = {
     roleLead: string
     roleTrail: string
     headline: string
-    body: string
     cta: string
     ctaSecondary: string
-    valueEyebrow: string
-    value: { title: string; text: string }[]
+    scrollCue: string
+    scrollContinue: string
+    beatProgress: string
+    beatBrand: string
+    beatIdentity: string
+    beatOffer: string
   }
   about: {
     ariaLabel: string
@@ -104,8 +107,12 @@ export type Messages = {
     stackTitle: string
     stackLead: string
     stackEvidence: string
+    deliveryKicker: string
+    deliveryLead: string
+    deliveryChapters: string
     viewMore: string
     viewLess: string
+    proofProgress: string
     capabilities: { title: string; text: string }[]
     interfaces: {
       kicker: string
@@ -136,7 +143,6 @@ export type Messages = {
       ai: string
     }
     rail: {
-      intro: string
       frontend: string
       backend: string
       connected: string
@@ -165,6 +171,8 @@ export type Messages = {
     meta: string
     archiveMeta: string
     archiveNoAi: string
+    archiveMore: string
+    archiveLess: string
     filters: { all: string; web: string; landing: string; api: string; ecommerce: string }
   }
   certifications: {
@@ -277,6 +285,8 @@ export type Messages = {
     github: string
     year: string
     type: string
+    origin: string
+    industry: string
     about: string
     challenge: string
     solution: string
@@ -324,10 +334,18 @@ export type Messages = {
     offline: string
     noAi: string
     noAiTitle: string
+    withAi: string
+    withAiTitle: string
+    handmade: string
+    handmadeTitle: string
   }
   jsonLd: {
     jobTitle: string
     description: string
+    organizationDescription: string
+    catalogName: string
+    areaServed: string
+    services: { name: string; description: string }[]
   }
   projects: Record<string, ProjectCopy>
 }

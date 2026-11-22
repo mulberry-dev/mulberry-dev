@@ -121,7 +121,8 @@ export const data = [
     ],
     url: "https://thisissantidev.vercel.app/",
     thumbnail: "/images/thumbnails/thisissanti-original.webp",
-    github: null
+    github: null,
+    handmade: true
   },
   {
     id: "SaasProject",
@@ -130,7 +131,7 @@ export const data = [
     teaser: "Modernizing an all-in-one SaaS platform for salons and spas.",
     description:
       "Ongoing modernization of a SaaS platform for salon and spa operations. (2025–2026)",
-    img: "/images/Webp/salon-target.webp",
+    img: "/images/thumbnails/salon-target-dark.jpg",
     tech: [
       {
         tech: "React.js",
@@ -158,8 +159,11 @@ export const data = [
       }
     ],
     url: null,
-    thumbnail: "/images/thumbnails/salon-target.webp",
-    github: null
+    thumbnail: "/images/thumbnails/salon-target-dark.jpg",
+    width: 1024,
+    height: 640,
+    github: null,
+    handmade: true
   },
   {
     id: "SsoSamlOkta",
@@ -167,8 +171,8 @@ export const data = [
     category: "api",
     teaser: "Custom SAML SSO API integrated with Okta.",
     description:
-      "Authentication and SAML SSO API built with Node.js and TypeScript. (2023)",
-    img: "/images/thumbnails/sso-saml-okta.png",
+      "Authentication system for companies. SAML SSO API built with Node.js and TypeScript. (2023)",
+    img: "/images/thumbnails/sso-saml-okta-dark.jpg",
     tech: [
       {
         tech: "Node.js",
@@ -203,7 +207,7 @@ export const data = [
     teaser: "Public gateway to eight private AWS microservices.",
     description:
       "API that exposes eight private AWS microservices without a VPN. (2023)",
-    img: "/images/thumbnails/proxy-manager-aws.png",
+    img: "/images/thumbnails/proxy-manager-dark.jpg",
     tech: [
       {
         tech: "Node.js",
@@ -219,7 +223,7 @@ export const data = [
       }
     ],
     url: null,
-    thumbnail: "/images/thumbnails/proxy-manager-api.png",
+    thumbnail: "/images/thumbnails/proxy-manager-dark.jpg",
     width: 1024,
     height: 682
   },
@@ -271,7 +275,8 @@ export const data = [
     ],
     thumbnail: "/images/thumbnails/Thumbnail-PIFE.webp",
     url: null,
-    github: null
+    github: null,
+    handmade: true
   },
   {
     id: "MiBlog",
@@ -414,7 +419,7 @@ export const data = [
     category: "ecommerce",
     teaser: "React computer store with cart and live stock.",
     description:
-      "React.js computer store with cart and live inventory.",
+      "React.js computer store with cart and live inventory. (2022)",
     img: "/images/Webp/TecnoShop.webp",
     tech: [
       {
@@ -502,7 +507,7 @@ export const data = [
     img: "/images/Webp/LiveChatApp.webp",
     teaser: "Realtime chat rooms built with Node.js.",
     description:
-      "Node.js chat app where you pick a room and talk in realtime. (2023)",
+      "Node.js chat app where you pick a room and talk in realtime. (2022)",
     tech: [
       {
         tech: "Node.js",

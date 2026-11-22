@@ -87,6 +87,50 @@ section:has(.project-page) {
   width: 100%;
 }
 
+.project-hero__industry {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-cyan);
+}
+
+.project-hero__facts-wrap {
+  width: 100%;
+}
+
+.project-hero__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+  width: 100%;
+  margin: 0.15rem 0 0;
+}
+
+.project-hero__facts dt {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.project-hero__facts dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-hero__facts dd:has(.project-type) {
+  overflow: visible;
+  white-space: normal;
+}
+
 .project-hero__about,
 .project-hero__features {
   display: grid;
@@ -122,7 +166,7 @@ section:has(.project-page) {
 
 .project-nav__copy {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: row;
   align-items: baseline;
   gap: 0.4em;
@@ -142,8 +186,8 @@ section:has(.project-page) {
 
 .project-nav__name {
   display: block;
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -548,7 +592,11 @@ body:not(.dark) .project-preview__screen {
 }
 
 .project-page .project-stack__title {
+  max-width: 28rem;
   color: var(--color-text-dim);
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
 .project-tech {
@@ -609,6 +657,7 @@ body:not(.dark) .project-preview__screen {
   min-width: 0;
   flex: 1 1 0;
   max-width: 50%;
+  overflow: hidden;
   color: var(--color-text-dim);
   font-size: var(--text-caption);
   font-weight: 500;
@@ -697,7 +746,7 @@ body:not(.dark) .project-preview__screen {
   }
 
   section:has(.project-page) {
-    padding-bottom: var(--space-8);
+    padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
   }
 
   .project-nav-wrap {
@@ -707,7 +756,7 @@ body:not(.dark) .project-preview__screen {
     bottom: auto;
     z-index: auto;
     width: 100%;
-    padding: 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
     pointer-events: auto;
   }
 
@@ -768,6 +817,10 @@ body:not(.dark) .project-preview__screen {
 
   .project-hero__copy {
     gap: var(--space-5);
+  }
+
+  .project-hero__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .project-hero__title {

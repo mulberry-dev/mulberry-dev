@@ -2,6 +2,10 @@
 
 Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 14 App Router, React 18, TypeScript (strict), Sass. Node `24.x`. Path alias: `@/*` → `src/*`.
 
+## Agent chat
+
+- Responde **siempre en español** en el chat del agente (mensajes al usuario). No aplica al copy del sitio ni a los comentarios de código: esos siguen las reglas de i18n y de código del repo.
+
 ## Commands
 
 ```bash

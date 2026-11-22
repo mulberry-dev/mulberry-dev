@@ -2,16 +2,16 @@
 
 import Button from "@/components/ui/Button"
 import Container from "@/components/ui/Container"
-import SiteIcon, { type SiteIconName } from "@/components/ui/SiteIcon"
-import TerminalPrompt from "@/components/terminal/TerminalPrompt"
+import SceneProgress, { sceneBeatClass } from "@/components/ui/SceneProgress"
+import ScrollScene from "@/components/ui/ScrollScene"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import { useParticles } from "@/components/particles"
 import { links } from "@/data/navegation"
 import { SITE_LOGO, SITE_NAME } from "@/data/site"
-import { WORKSPACE } from "@/data/workspace"
 import { useI18n } from "@/i18n/useI18n"
 import { isHomePath } from "@/lib/locale"
 import Image from "next/image"
+import Link from "next/link"
 import { SECTION_CHANGE_EVENT } from "@/lib/sectionNav"
 import {
   didLeaveHome,
@@ -21,163 +21,96 @@ import {
   shouldRevealHomeChrome
 } from "@/lib/siteSession"
 import { usePathname } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 
 const ORBIT_HOVER_RATE = 0.35
-const INTRO_COMPLETE_MS = 1780
-const VALUE_ICONS: SiteIconName[] = ["ruler", "layers", "target", "route"]
+const BEAT_COUNT = 3
 const NEXT_SECTION_PATH = links.find((link) => link.path !== "/")?.path ?? "/skills"
 
 const setOrbitRate = (node: HTMLDivElement, rate: number) => {
   node.getAnimations().forEach((animation) => {
-    animation.playbackRate = rate
+    if ((animation as CSSAnimation).animationName === "orbitSpin") {
+      animation.playbackRate = rate
+    }
   })
 }
 
-const IndexPage = () => {
-  const pathname = usePathname()
+const HomeOrbit = () => (
+  <div className="home-hero__visual" aria-hidden="true">
+    <div
+      className="home-orbit"
+      onPointerEnter={(event) => setOrbitRate(event.currentTarget, ORBIT_HOVER_RATE)}
+      onPointerLeave={(event) => setOrbitRate(event.currentTarget, 1)}
+    >
+      <span className="home-orbit__node" />
+    </div>
+    <div
+      className="home-orbit home-orbit--inner"
+      onPointerEnter={(event) => setOrbitRate(event.currentTarget, ORBIT_HOVER_RATE)}
+      onPointerLeave={(event) => setOrbitRate(event.currentTarget, 1)}
+    >
+      <span className="home-orbit__node home-orbit__node--purple" />
+    </div>
+  </div>
+)
+
+const HomeBeats = ({
+  active,
+  held,
+  stacked = false,
+  introComplete,
+  beatLabels
+}: {
+  active: number
+  held: boolean
+  stacked?: boolean
+  introComplete: boolean
+  beatLabels: string[]
+}) => {
   const { t, href } = useI18n()
-  const { contentReady, reducedMotion } = useParticles()
-  const [isFirstHome] = useState(() => !didLeaveHome())
-  const [introComplete, setIntroComplete] = useState(false)
+  const offerVisible = stacked || active >= BEAT_COUNT - 1
+  const [typeHeadline, setTypeHeadline] = useState(offerVisible)
 
-  const revealChrome = useCallback(() => {
-    if (isHomeChromeRevealed()) {
-      return false
-    }
-
-    markHomeChromeRevealed()
-    window.dispatchEvent(new Event(HOME_CHROME_REVEALED_EVENT))
-    return true
-  }, [])
-
-  useEffect(() => {
-    if (!contentReady) {
-      return
-    }
-
-    if (reducedMotion) {
-      setIntroComplete(true)
-      return
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setIntroComplete(true)
-    }, isFirstHome ? INTRO_COMPLETE_MS : 720)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [contentReady, isFirstHome, reducedMotion])
-
-  useEffect(() => {
-    const onSectionChange = (event: Event) => {
-      const path = (event as CustomEvent<{ path?: string }>).detail?.path
-
-      if (path && path !== "/") {
-        revealChrome()
-      }
-    }
-
-    window.addEventListener(SECTION_CHANGE_EVENT, onSectionChange)
-    return () => window.removeEventListener(SECTION_CHANGE_EVENT, onSectionChange)
-  }, [revealChrome])
-
-  useEffect(() => {
-    if (!isHomePath(pathname) || shouldRevealHomeChrome() || window.scrollY > 1) {
-      revealChrome()
-      return
-    }
-
-    let armed = false
-    const armId = window.requestAnimationFrame(() => {
-      armed = true
-    })
-
-    const onFirstScroll = (event: Event) => {
-      if (!armed || !event.isTrusted) {
-        return
-      }
-
-      revealAndDetach()
-    }
-
-    const onFirstKeyScroll = (event: KeyboardEvent) => {
-      if (!armed || !event.isTrusted) {
-        return
-      }
-
-      if (
-        event.key === "ArrowDown" ||
-        event.key === "ArrowUp" ||
-        event.key === "PageDown" ||
-        event.key === "PageUp" ||
-        event.key === "Home" ||
-        event.key === "End" ||
-        event.key === " "
-      ) {
-        revealAndDetach()
-      }
-    }
-
-    const revealAndDetach = () => {
-      if (!revealChrome()) {
-        return
-      }
-
-      window.removeEventListener("wheel", onFirstScroll)
-      window.removeEventListener("touchmove", onFirstScroll)
-      window.removeEventListener("scroll", onFirstScroll)
-      window.removeEventListener("keydown", onFirstKeyScroll)
-    }
-
-    const scrollListener: AddEventListenerOptions = { passive: true }
-    window.addEventListener("wheel", onFirstScroll, scrollListener)
-    window.addEventListener("touchmove", onFirstScroll, scrollListener)
-    window.addEventListener("scroll", onFirstScroll, scrollListener)
-    window.addEventListener("keydown", onFirstKeyScroll)
-
-    return () => {
-      window.cancelAnimationFrame(armId)
-      window.removeEventListener("wheel", onFirstScroll)
-      window.removeEventListener("touchmove", onFirstScroll)
-      window.removeEventListener("scroll", onFirstScroll)
-      window.removeEventListener("keydown", onFirstKeyScroll)
-    }
-  }, [pathname, revealChrome])
-
-  const introClass = [
-    "home-intro",
-    isFirstHome ? "" : "is-return",
-    contentReady ? "is-reveal-ready" : "is-reveal-wait",
-    introComplete ? "is-complete" : ""
-  ]
-    .filter(Boolean)
-    .join(" ")
+  if (offerVisible && !typeHeadline) {
+    setTypeHeadline(true)
+  }
 
   return (
-    <section
-      id="index"
-      className={introClass || undefined}
-      data-section-path="/"
-      aria-label={t.home.ariaLabel}
-      tabIndex={-1}
-    >
-      <Container className="home-page">
-        <div className="home-hero">
-          <div className="home-hero__copy">
-            <TerminalPrompt path={WORKSPACE.home.path} className="home-hero__prompt" />
-            <div className="home-hero__brand">
-              <Image
-                className="home-hero__logo site-logo"
-                src={SITE_LOGO}
-                width={127}
-                height={88}
-                alt=""
-                sizes="88px"
-                quality={70}
-                loading="eager"
-              />
-              <p className="home-hero__brand-name gradient-text">{SITE_NAME}</p>
-            </div>
+    <div className="home-hero">
+      <HomeOrbit />
+
+      <div className="home-hero__stage">
+        <div
+          className={sceneBeatClass("home-beat", 0, active, stacked)}
+          aria-hidden={!stacked && active !== 0 ? true : undefined}
+        >
+          <div className="home-beat__inner home-beat__inner--brand">
+            <Image
+              className="home-hero__logo home-hero__logo--hero site-logo"
+              src={SITE_LOGO}
+              width={254}
+              height={176}
+              alt={SITE_NAME}
+              sizes="(max-width: 767px) 42vw, 220px"
+              quality={80}
+              priority
+            />
+            <p
+              className="home-hero__wordmark"
+              aria-hidden="true"
+              style={{ "--wordmark-chars": SITE_NAME.length } as CSSProperties}
+            >
+              <span className="home-hero__wordmark-text">{SITE_NAME}</span>
+              <span className="home-hero__wordmark-caret" />
+            </p>
+          </div>
+        </div>
+
+        <div
+          className={sceneBeatClass("home-beat", 1, active, stacked)}
+          aria-hidden={!stacked && active !== 1 ? true : undefined}
+        >
+          <div className="home-beat__inner home-beat__inner--identity">
             <p className="home-hero__hello">
               <TypeCopy
                 parts={[
@@ -197,15 +130,24 @@ const IndexPage = () => {
               />{" "}
               <span className="home-hero__bracket">/ &gt;</span>
             </p>
+          </div>
+        </div>
+
+        <div
+          className={sceneBeatClass("home-beat", 2, active, stacked)}
+          aria-hidden={!stacked && active !== 2 ? true : undefined}
+        >
+          <div className="home-beat__inner home-beat__inner--offer">
             <h1 className="home-hero__headline">
-              <TypeCopy text={t.home.headline} />
+              {typeHeadline ? (
+                <TypeCopy
+                  text={t.home.headline}
+                  block
+                  typeOnMount
+                  initialDelay={180}
+                />
+              ) : null}
             </h1>
-            <p className="home-hero__body">
-              <TypeCopy text={t.home.body} />
-              <span className="home-hero__caret" aria-hidden="true">
-                _
-              </span>
-            </p>
             <div className="home-hero__actions">
               <Button href={href(NEXT_SECTION_PATH)} variant="terminal">
                 <TypeCopy text={t.home.cta} />
@@ -215,50 +157,237 @@ const IndexPage = () => {
               </Button>
             </div>
           </div>
-
-          <div className="home-hero__visual" aria-hidden="true">
-            <div
-              className="home-orbit"
-              onPointerEnter={(event) =>
-                setOrbitRate(event.currentTarget, ORBIT_HOVER_RATE)
-              }
-              onPointerLeave={(event) => setOrbitRate(event.currentTarget, 1)}
-            >
-              <span className="home-orbit__node" />
-            </div>
-            <div
-              className="home-orbit home-orbit--inner"
-              onPointerEnter={(event) =>
-                setOrbitRate(event.currentTarget, ORBIT_HOVER_RATE)
-              }
-              onPointerLeave={(event) => setOrbitRate(event.currentTarget, 1)}
-            >
-              <span className="home-orbit__node home-orbit__node--purple" />
-            </div>
-          </div>
         </div>
+      </div>
 
-        <div className="home-value">
-          <p className="home-value__eyebrow">
-            <TypeCopy text={t.home.valueEyebrow} />
-          </p>
-          <ul className="home-value__grid">
-            {t.home.value.map((item, index) => (
-              <li key={item.title} className="home-value__item">
-                <span className="home-value__icon" aria-hidden="true">
-                  <SiteIcon name={VALUE_ICONS[index] ?? "puzzle"} />
-                </span>
-                <h2>
-                  <TypeCopy text={item.title} />
-                </h2>
-                <p>
-                  <TypeCopy text={item.text} />
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Container>
+      <SceneProgress
+        active={active}
+        held={held}
+        labels={beatLabels.slice(1, BEAT_COUNT + 1)}
+        ariaLabel={beatLabels[0]}
+        className="home-progress"
+      />
+
+      <Link
+        href={href(NEXT_SECTION_PATH)}
+        scroll={false}
+        className={
+          introComplete || (held && active >= BEAT_COUNT - 1)
+            ? "home-scroll is-ready"
+            : held
+              ? "home-scroll is-ready is-continue"
+              : "home-scroll"
+        }
+      >
+        <span>
+          {held && active < BEAT_COUNT - 1 ? t.home.scrollContinue : t.home.scrollCue}
+        </span>
+      </Link>
+    </div>
+  )
+}
+
+const HomeSceneFrame = ({
+  active,
+  held,
+  introComplete,
+  beatLabels,
+  onFrame
+}: {
+  active: number
+  held: boolean
+  introComplete: boolean
+  beatLabels: string[]
+  onFrame: (active: number, held: boolean) => void
+}) => {
+  useEffect(() => {
+    onFrame(active, held)
+  }, [active, held, onFrame])
+
+  return (
+    <Container className="home-page">
+      <HomeBeats
+        active={active}
+        held={held}
+        introComplete={introComplete}
+        beatLabels={beatLabels}
+      />
+    </Container>
+  )
+}
+
+const IndexPage = () => {
+  const pathname = usePathname()
+  const { t } = useI18n()
+  const { contentReady, reducedMotion } = useParticles()
+  const [sequenceMode, setSequenceMode] = useState<"wait" | "scene" | "static">("wait")
+  const [introComplete, setIntroComplete] = useState(false)
+  const [introPlay, setIntroPlay] = useState(false)
+  // Returning to a session that already left the opening frame keeps the scene,
+  // but skips replaying the entrance so scroll position drives the beats.
+  const [resumeScene, setResumeScene] = useState(false)
+  const chromeRevealedRef = useRef(false)
+  const seenHeldRef = useRef(false)
+
+  const revealChrome = useCallback(() => {
+    if (isHomeChromeRevealed()) {
+      chromeRevealedRef.current = true
+      return false
+    }
+
+    markHomeChromeRevealed()
+    chromeRevealedRef.current = true
+    window.dispatchEvent(new Event(HOME_CHROME_REVEALED_EVENT))
+    return true
+  }, [])
+
+  const onFrame = useCallback(
+    (active: number, held: boolean) => {
+      // ScrollScene mounts with held=false until the first measure; ignore that flash.
+      if (held) {
+        seenHeldRef.current = true
+
+        if (active >= 1 && !chromeRevealedRef.current) {
+          revealChrome()
+        }
+
+        if (active >= BEAT_COUNT - 1) {
+          setIntroComplete(true)
+        }
+
+        return
+      }
+
+      if (!seenHeldRef.current) {
+        return
+      }
+
+      setIntroComplete(true)
+      revealChrome()
+    },
+    [revealChrome]
+  )
+
+  useEffect(() => {
+    const reduced =
+      reducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    // Reduced motion shows every beat at once. Otherwise the scroll scene stays
+    // mounted so scrolling back up reverses the same beats instead of stacking them.
+    if (reduced) {
+      setResumeScene(false)
+      setSequenceMode("static")
+      setIntroComplete(true)
+      revealChrome()
+      return
+    }
+
+    const resume =
+      didLeaveHome() ||
+      shouldRevealHomeChrome() ||
+      isHomeChromeRevealed() ||
+      window.scrollY > 1
+
+    setResumeScene(resume)
+    setSequenceMode("scene")
+
+    if (resume) {
+      setIntroComplete(true)
+      revealChrome()
+    }
+  }, [reducedMotion, revealChrome])
+
+  // Wait two frames so the held scene settles while hidden before the intro plays.
+  useEffect(() => {
+    if (sequenceMode !== "scene") {
+      return
+    }
+
+    let inner = 0
+    const outer = window.requestAnimationFrame(() => {
+      inner = window.requestAnimationFrame(() => setIntroPlay(true))
+    })
+
+    return () => {
+      window.cancelAnimationFrame(outer)
+      window.cancelAnimationFrame(inner)
+    }
+  }, [sequenceMode])
+
+  useEffect(() => {
+    const onSectionChange = (event: Event) => {
+      const path = (event as CustomEvent<{ path?: string }>).detail?.path
+
+      if (path && path !== "/") {
+        revealChrome()
+        setIntroComplete(true)
+      }
+    }
+
+    window.addEventListener(SECTION_CHANGE_EVENT, onSectionChange)
+    return () => window.removeEventListener(SECTION_CHANGE_EVENT, onSectionChange)
+  }, [revealChrome])
+
+  useEffect(() => {
+    if (!isHomePath(pathname)) {
+      setIntroComplete(true)
+      revealChrome()
+    }
+  }, [pathname, revealChrome])
+
+  const beatLabels = [
+    t.home.beatProgress,
+    t.home.beatBrand,
+    t.home.beatIdentity,
+    t.home.beatOffer
+  ]
+
+  const revealReady =
+    contentReady &&
+    (sequenceMode === "static" || (sequenceMode === "scene" && introPlay))
+
+  const introClass = [
+    "home-intro",
+    revealReady ? "is-reveal-ready" : "is-reveal-wait",
+    revealReady && sequenceMode === "scene" && !resumeScene ? "is-intro-play" : "",
+    introComplete ? "is-complete" : "",
+    sequenceMode === "static" ? "is-static" : ""
+  ]
+    .filter(Boolean)
+    .join(" ")
+
+  return (
+    <section
+      id="index"
+      className={introClass || undefined}
+      data-section-path="/"
+      aria-label={t.home.ariaLabel}
+      tabIndex={-1}
+    >
+      {sequenceMode === "scene" ? (
+        <ScrollScene frames={BEAT_COUNT} holdFrom={0} className="home-intro-scene">
+          {(active, _progress, held) => (
+            <HomeSceneFrame
+              active={active}
+              held={held}
+              introComplete={introComplete}
+              beatLabels={beatLabels}
+              onFrame={onFrame}
+            />
+          )}
+        </ScrollScene>
+      ) : (
+        <Container className="home-page">
+          <HomeBeats
+            active={sequenceMode === "static" ? BEAT_COUNT - 1 : 0}
+            held={sequenceMode === "wait"}
+            stacked={sequenceMode === "static"}
+            introComplete={introComplete}
+            beatLabels={beatLabels}
+          />
+        </Container>
+      )}
     </section>
   )
 }

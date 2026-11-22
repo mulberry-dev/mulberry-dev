@@ -19,51 +19,52 @@ export const es: Messages = {
   },
   language: {
     label: "Idioma",
-    en: "EN",
-    es: "ES"
+    en: "English",
+    es: "Español"
   },
   site: {
-    title: "Santiago Morera — Ingeniero Full Stack Senior en Ciudad de México",
+    title: "Santiago Morera | Apps web a medida y desarrollo full stack",
     description:
-      "Ingeniero Full Stack Senior en Ciudad de México. Aplicaciones web a medida, sitios para negocios, MVPs e integraciones — de la arquitectura al lanzamiento. Disponible para nuevos proyectos.",
+      "Diseño y construyo apps web a medida, sitios de negocio, MVPs e integraciones para empresas que necesitan un socio full stack senior — de la arquitectura al lanzamiento.",
     keywords: [
       "Santiago Morera",
-      "Ingeniero Full Stack Senior",
+      "mulberry-dev",
       "aplicaciones web a medida",
-      "servicios de desarrollo web",
+      "sitios para negocios",
       "desarrollo de MVP",
-      "Desarrollador React Ciudad de México",
-      "TypeScript",
+      "integraciones de software",
+      "desarrollador full stack Ciudad de México",
+      "contratar desarrollador React",
       "Next.js",
+      "TypeScript",
       "Node.js",
       "Ciudad de México",
       "CDMX",
-      "contratar desarrollador full stack",
-      "mulberry-dev"
+      "desarrollo web para empresas"
     ],
     role: "Ingeniero Full Stack Senior",
     location: "Ciudad de México, México"
   },
   sections: {
     "/": {
-      title: "Santiago Morera — Ingeniero Full Stack Senior en Ciudad de México",
+      title: "Santiago Morera | Apps web a medida y desarrollo full stack",
       description:
-        "Ingeniero Full Stack Senior en Ciudad de México. Aplicaciones web a medida, sitios para negocios, MVPs e integraciones — de la arquitectura al lanzamiento."
+        "Diseño y construyo apps web a medida, sitios de negocio, MVPs e integraciones para empresas que necesitan un socio full stack senior — de la arquitectura al lanzamiento."
     },
     "/about": {
-      title: "Sobre mí",
+      title: "Sobre Santiago Morera",
       description:
-        "Por qué trabajar con Santiago Morera: entrega senior full stack, colaboración directa y trabajo remoto bilingüe desde Ciudad de México."
+        "Santiago Morera es el ingeniero full stack senior detrás de mulberry-dev. De diseño a código, bilingüe ES/EN y socio para empresas que lanzan productos en React y Node.js."
     },
     "/skills": {
-      title: "Servicios",
+      title: "Servicios y método",
       description:
-        "Contrata a Santiago Morera para aplicaciones web a medida, sitios para negocios, MVPs, sistemas e integraciones, y desarrollo full stack."
+        "Frontend, backend, datos, integraciones y modernización de sistemas legacy con React, TypeScript, Next.js y Node.js. Un método claro, del descubrimiento al lanzamiento."
     },
     "/portfolio": {
-      title: "Trabajo",
+      title: "Trabajos seleccionados",
       description:
-        "Proyectos seleccionados de Santiago Morera: interfaces de producto, APIs, e-commerce y modernización de plataformas en México y más allá."
+        "Trabajo seleccionado de Santiago Morera: interfaces de producto, APIs, e-commerce y modernización. Así construye mulberry-dev software que las empresas pueden lanzar y hacer crecer."
     },
     "/process": {
       title: "Proceso",
@@ -73,12 +74,12 @@ export const es: Messages = {
     "/certifications": {
       title: "Credenciales",
       description:
-        "Credenciales profesionales: certificados en desarrollo full stack, React, JavaScript, ciberseguridad e inglés."
+        "Formación verificada en desarrollo full stack, React, JavaScript, ciberseguridad e inglés. La base de cada producto que mulberry-dev entrega a sus clientes."
     },
     "/contact": {
-      title: "Iniciar un proyecto",
+      title: "Empezar un proyecto",
       description:
-        "Cuéntale a Santiago sobre tu proyecto. Ingeniero Full Stack Senior en Ciudad de México. Suelo responder en 24 horas."
+        "¿Listo para una app web a medida, un sitio de negocio, un MVP o una integración? Contacta a Santiago Morera en CDMX. La mayoría de briefs reciben respuesta en 24 horas."
     }
   },
   workspace: {
@@ -96,29 +97,15 @@ export const es: Messages = {
     name: "Santiago Morera",
     roleLead: "Ingeniero Full Stack",
     roleTrail: "Senior",
-    headline: "Construyo productos digitales que resuelven problemas reales de negocio.",
-    body: "Aplicaciones web a medida, sitios para negocios, MVPs e integraciones — diseñados, construidos y entregados de punta a punta.",
+    headline: "Construyo productos digitales que resuelven.",
     cta: "Comenzar a explorar",
     ctaSecondary: "Ver mi trabajo",
-    valueEyebrow: "Qué obtienes",
-    value: [
-      {
-        title: "Soluciones a medida",
-        text: "Desarrollo alrededor del problema y del negocio, no de una plantilla genérica."
-      },
-      {
-        title: "Cobertura full stack",
-        text: "Frontend, backend, datos, APIs e infraestructura en un solo lugar."
-      },
-      {
-        title: "Decisiones orientadas al negocio",
-        text: "Elecciones técnicas ligadas a objetivos que se pueden lanzar, medir y sostener."
-      },
-      {
-        title: "Colaboración de punta a punta",
-        text: "Desde la definición y la arquitectura hasta el desarrollo y el lanzamiento."
-      }
-    ]
+    scrollCue: "Desplázate",
+    scrollContinue: "Continuar",
+    beatProgress: "Pasos de bienvenida",
+    beatBrand: "Marca",
+    beatIdentity: "Nombre y rol",
+    beatOffer: "Lo que construyo"
   },
   about: {
     ariaLabel: "Sobre mí",
@@ -128,6 +115,7 @@ export const es: Messages = {
     body: [
       "Llegué al software desde el diseño.",
       "Ingeniero Full Stack Senior en Ciudad de México — React, TypeScript, Next.js y Node.js.",
+      "Tengo una Ingeniería en Inteligencia Artificial y Ciencias de Datos en curso.",
       "Trabajo en español e inglés. Disponible para nuevos proyectos, de forma remota e internacional."
     ],
     whoami: "whoami",
@@ -181,27 +169,31 @@ export const es: Messages = {
     stackTitle: "Stack",
     stackLead: "Las herramientas con las que entrego — evidencia, no el mensaje principal.",
     stackEvidence: "React · Next.js · Node.js · TypeScript · PostgreSQL · AWS",
-    viewMore: "Ver más",
-    viewLess: "Ver menos",
+    deliveryKicker: "DETRÁS DE CÁMARAS",
+    deliveryLead: "Cuatro capas que construyo en cada proyecto. Elige una para ver cómo funciona.",
+    deliveryChapters: "Capas de entrega",
+    viewMore: "Explorar las {count} capas",
+    viewLess: "Ocultar las capas",
+    proofProgress: "Progreso de servicios",
     capabilities: [
       {
-        title: "Aplicaciones web a medida",
+        title: "Aplicaciones Web a Medida",
         text: "Productos diseñados alrededor de un flujo, una audiencia y una restricción de negocio concretos."
       },
       {
-        title: "Sitios web para negocios",
+        title: "Sitios Web Para Negocios",
         text: "Sitios rápidos que comunican la oferta, generan confianza y apoyan objetivos comerciales."
       },
       {
-        title: "MVP y desarrollo de producto",
+        title: "MVP y Desarrollo De Producto",
         text: "Convertir una idea en un producto funcional para probarlo con usuarios reales."
       },
       {
-        title: "Sistemas e integraciones",
+        title: "Sistemas e Integraciones",
         text: "APIs, bases de datos y servicios de terceros conectados en una solución confiable."
       },
       {
-        title: "Desarrollo full stack",
+        title: "Desarrollo Full Stack",
         text: "Frontend, backend e infraestructura de soporte en un solo engagement."
       }
     ],
@@ -243,16 +235,15 @@ export const es: Messages = {
       ai: "IA"
     },
     rail: {
-      intro: "SOLUCIONES",
-      frontend: "INTERFACES",
-      backend: "SISTEMAS",
-      connected: "INTEGRACIONES",
-      modernize: "MODERNIZAR"
+      frontend: "FRONTEND",
+      backend: "BACKEND",
+      connected: "DATOS E INTEGRACIONES",
+      modernize: "MODERNIZACIÓN"
     }
   },
   process: {
     ariaLabel: "Proceso",
-    headline: "Cómo trabajamos juntos.",
+    headline: "¿ Cómo trabajamos juntos ?",
     lead: "Un camino claro desde la primera conversación hasta un producto que se puede usar — y seguir mejorando.",
     steps: [
       {
@@ -293,6 +284,8 @@ export const es: Messages = {
     meta: "{all} proyectos encontrados · {featured} destacados · {archive} archivo",
     archiveMeta: "{count} proyectos en archivo",
     archiveNoAi: " · {count} hechos sin IA",
+    archiveMore: "Ver {count} más",
+    archiveLess: "Ver menos",
     filters: {
       all: "todos",
       web: "web",
@@ -311,9 +304,9 @@ export const es: Messages = {
     previous: "Certificado anterior",
     next: "Certificado siguiente",
     metrics: [
-      { value: "6+", label: "Años lanzando productos" },
+      { value: "5+", label: "Años lanzando productos" },
       { value: "17", label: "Proyectos en este portafolio" },
-      { value: "ES / EN", label: "Entrega profesional bilingüe" },
+      { value: "Bilingüe", label: "Entrega profesional bilingüe" },
       { value: "Remoto", label: "Colaboración internacional" }
     ],
     filters: {
@@ -343,7 +336,7 @@ export const es: Messages = {
   },
   contact: {
     ariaLabel: "Contacto",
-    command: "./start-conversation",
+    command: "Start conversation",
     checking: "comprobando disponibilidad...",
     statusPrefix: "estado:",
     availability: "Disponible para nuevas oportunidades",
@@ -426,7 +419,7 @@ export const es: Messages = {
       },
       phone: {
         title: "Teléfono",
-        description: "+52 55-12-30-88-11",
+        description: "+52 55-15-61-46-45",
         cta: "Llamar"
       },
       linkedin: {
@@ -456,13 +449,15 @@ export const es: Messages = {
     github: "Ver en GitHub",
     year: "Año",
     type: "Tipo",
+    origin: "Hecho",
+    industry: "Industria",
     about: "Resumen",
     challenge: "El reto",
     solution: "La solución",
     role: "Mi rol",
     outcome: "Resultado",
     features: "Enfoque técnico",
-    technologies: "Tecnologías",
+    technologies: "Tecnologías usadas para construir este proyecto",
     previous: "Anterior",
     next: "Siguiente",
     navLabel: "Proyectos",
@@ -502,12 +497,47 @@ export const es: Messages = {
     private: "Privado",
     offline: "Offline",
     noAi: "Sin IA",
-    noAiTitle: "Hecho sin IA"
+    noAiTitle: "Hecho sin IA",
+    withAi: "Con IA",
+    withAiTitle: "Hecho con IA",
+    handmade: "A mano",
+    handmadeTitle: "Hecho a mano, sin IA"
   },
   jsonLd: {
     jobTitle: "Ingeniero Full Stack Senior",
     description:
-      "Ingeniero Full Stack Senior en Ciudad de México. Construye aplicaciones web a medida, sitios para negocios, MVPs e integraciones para equipos que necesitan entrega senior."
+      "Ingeniero full stack senior en Ciudad de México que diseña y construye apps web a medida, sitios de negocio, MVPs e integraciones para empresas.",
+    organizationDescription:
+      "mulberry-dev es un estudio de software dirigido por Santiago Morera. Aplicaciones web a medida, sitios de negocio, MVPs e integraciones — de la arquitectura al lanzamiento.",
+    catalogName: "Servicios de desarrollo de software",
+    areaServed: "Ciudad de México",
+    services: [
+      {
+        name: "Aplicaciones web a medida",
+        description:
+          "Apps de producto con React, TypeScript, Next.js y Node.js."
+      },
+      {
+        name: "Sitios para negocios",
+        description:
+          "Sitios rápidos, orientados a conversión, que representan a la empresa con claridad."
+      },
+      {
+        name: "MVPs",
+        description:
+          "Productos listos para lanzar y probar el mercado sin perder un año."
+      },
+      {
+        name: "Integraciones",
+        description:
+          "APIs, autenticación, datos y servicios de terceros funcionando como un solo sistema."
+      },
+      {
+        name: "Modernización de legacy",
+        description:
+          "Evolucionar lo que ya existe sin tirar lo que ya funciona."
+      }
+    ]
   },
   projects: {
     FuenteDeVidaResidencial: {
@@ -588,7 +618,9 @@ export const es: Messages = {
     },
     SsoSamlOkta: {
       teaser: "API SSO SAML a medida integrada con Okta.",
-      description: "API de autenticación y SSO SAML con Node.js y TypeScript. (2023)",
+      description:
+        "Sistema de autenticación para empresas. API de SSO SAML con Node.js y TypeScript. (2023)",
+      industry: "Sistema de autenticación para empresas",
       highlights: [
         { title: "Integración Okta", text: "Identidad a través de una plataforma líder" },
         { title: "Acceso unificado", text: "Un solo inicio de sesión en varias aplicaciones" },
@@ -642,7 +674,7 @@ export const es: Messages = {
     },
     TecnoShop: {
       teaser: "Tienda de cómputo en React con carrito y stock en vivo.",
-      description: "Tienda de cómputo en React.js con carrito e inventario en vivo.",
+      description: "Tienda de cómputo en React.js con carrito e inventario en vivo. (2022)",
       highlights: [
         { title: "Navegación por categoría", text: "Comprar por tipo de producto" },
         { title: "Stock en vivo", text: "El inventario baja después de cada compra" },
@@ -660,7 +692,7 @@ export const es: Messages = {
     LiveChatApp: {
       teaser: "Salas de chat en tiempo real con Node.js.",
       description:
-        "App de chat en Node.js donde eliges una sala y hablas en tiempo real. (2023)",
+        "App de chat en Node.js donde eliges una sala y hablas en tiempo real. (2022)",
       highlights: [
         { title: "Marca de tiempo", text: "Cada mensaje muestra cuándo se envió" },
         { title: "Salida fácil", text: "Dejar una sala y volver al inicio" },

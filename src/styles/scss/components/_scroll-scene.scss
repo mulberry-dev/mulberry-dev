@@ -1,0 +1,133 @@
+.scroll-scene.is-held {
+  height: calc(100dvh + (var(--scene-frames) - 1) * 46vh);
+}
+
+.scroll-scene__sticky {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.scroll-scene.is-held .scroll-scene__sticky {
+  position: sticky;
+  top: var(--nav-height);
+  height: calc(100svh - var(--nav-height));
+  height: calc(100dvh - var(--nav-height));
+  overflow: hidden;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .scroll-scene.is-held .scroll-scene__sticky {
+    // Prefer svh so Safari toolbar show/hide cannot resize the pinned stage.
+    height: calc(100svh - var(--nav-height));
+  }
+}
+
+.step-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.step-track__step {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  transition: flex-grow 0.45s var(--ease-out);
+}
+
+.step-track__step.is-active {
+  flex-grow: 2.4;
+}
+
+.step-track__bar {
+  position: relative;
+  width: 100%;
+  height: 0.28rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-dim) 28%, transparent);
+  transition:
+    height 0.35s var(--ease-out),
+    background 0.35s var(--ease-out);
+}
+
+.step-track__step.is-active .step-track__bar {
+  height: 0.34rem;
+  background: color-mix(in srgb, var(--color-text-dim) 38%, transparent);
+}
+
+.step-track__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gradient-brand);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.18s linear;
+}
+
+.step-track__step.is-active .step-track__fill {
+  transform: scaleX(1);
+  box-shadow: var(--glow-teal);
+}
+
+.step-track__step.is-done .step-track__fill {
+  transform: scaleX(1);
+  opacity: 0.6;
+}
+
+// Held scenes expose --scene-progress, so each segment fills as its frame is scrolled through.
+.scroll-scene.is-held .step-track__step:not(.is-done) .step-track__fill {
+  transform: scaleX(
+    clamp(0, calc(var(--scene-progress, 0) * var(--scene-frames, 1) - var(--step-index, 0)), 1)
+  );
+}
+
+.step-track--interactive .step-track__step {
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.step-track--interactive .step-track__step:not(.is-active):hover .step-track__bar {
+  background: color-mix(in srgb, var(--brand-cyan) 40%, transparent);
+}
+
+.step-track--interactive .step-track__step:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (max-width: 1023px) {
+  .step-track--interactive {
+    gap: 0.25rem;
+  }
+
+  .step-track--interactive .step-track__step {
+    height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-track__step,
+  .step-track__bar,
+  .step-track__fill {
+    transition: none;
+  }
+
+  .scroll-scene.is-held {
+    height: auto;
+  }
+
+  .scroll-scene.is-held .scroll-scene__sticky {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+}

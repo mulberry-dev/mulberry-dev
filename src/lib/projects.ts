@@ -1,5 +1,5 @@
 import { getMessages } from "@/i18n"
-import { FEATURED_PROJECT_IDS } from "@/data/workspace"
+import { ARCHIVE_LEAD_IDS, FEATURED_PROJECT_IDS } from "@/data/workspace"
 import { data as projects } from "@/data/projects"
 import type { Locale } from "@/lib/locale"
 
@@ -19,16 +19,32 @@ export const extractYear = (description: string) => {
   return match?.[1]
 }
 
+export const projectYear = (project: Pick<Project, "id" | "description">) => {
+  const source = projects.find(item => String(item.id) === String(project.id)) ?? project
+  return extractYear(source.description)
+}
+
 export const extractStartYear = (description: string) => {
   const year = extractYear(description)
   const start = year?.match(/^\d{4}/)?.[0]
   return start ? Number(start) : undefined
 }
 
+const isMarkedHandmade = (project: Project) =>
+  (project as { handmade?: boolean }).handmade === true
+
 export const builtWithoutAi = (project: Project) => {
   const source = projects.find(item => String(item.id) === String(project.id)) ?? project
+  if (isMarkedHandmade(source)) return true
   const year = extractStartYear(source.description)
   return year !== undefined && year <= 2023
+}
+
+export const builtWithAi = (project: Project) => {
+  const source = projects.find(item => String(item.id) === String(project.id)) ?? project
+  if (isMarkedHandmade(source)) return false
+  const year = extractStartYear(source.description)
+  return year !== undefined && year > 2023
 }
 
 export const projectSlug = (id: string | number) =>
@@ -82,10 +98,17 @@ export const featuredProjects = FEATURED_PROJECT_IDS.map(id =>
 
 const featuredIdSet = new Set<string>(FEATURED_PROJECT_IDS)
 
+const archiveLeadRank = new Map<string, number>(
+  ARCHIVE_LEAD_IDS.map((id, index) => [id, index])
+)
+
+const archiveRank = (id: string | number) =>
+  archiveLeadRank.get(String(id)) ?? ARCHIVE_LEAD_IDS.length
+
 export const archiveProjects = projects
   .filter(project => !featuredIdSet.has(String(project.id)))
   .slice()
-  .sort((left, right) => Number(right.category === "api") - Number(left.category === "api"))
+  .sort((left, right) => archiveRank(left.id) - archiveRank(right.id))
 
 export const categoryCounts = projects.reduce<Record<string, number>>(
   (counts, project) => {

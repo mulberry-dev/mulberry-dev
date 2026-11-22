@@ -72,8 +72,7 @@ export const holdActiveSection = (pathname: string, durationMs = 2000) => {
     return page ? holdElementAnchor(page, durationMs) : () => {}
   }
 
-  const section = getSectionByPath(pathname)
-  const node = section ? document.getElementById(section.id) : null
+  const node = document.getElementById(getSectionByPath(pathname)!.id)
 
   if (!(node instanceof HTMLElement)) {
     return () => {}
