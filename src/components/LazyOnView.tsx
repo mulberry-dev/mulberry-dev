@@ -43,8 +43,11 @@ const LazyOnView = ({
     return () => observer.disconnect()
   }, [rootMargin, visible])
 
-  const style: CSSProperties | undefined =
-    visible || !minHeight ? undefined : { minHeight }
+  // Keep minHeight after mount so lazy content cannot collapse/expand the
+  // page mid-scroll (Safari rubber-band / bounce feeling).
+  const style: CSSProperties | undefined = minHeight
+    ? { minHeight }
+    : undefined
 
   return (
     <div ref={ref} className={className} style={style}>

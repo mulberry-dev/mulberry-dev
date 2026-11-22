@@ -14,7 +14,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: clip;
+  // overflow:clip + transform children flickers hard on Safari iOS while scrolling
+  overflow-x: clip;
+  overflow-y: visible;
   border: 1px solid var(--skills-line);
   background: color-mix(in srgb, var(--color-canvas-deep) 42%, transparent);
   font-family: var(--font-sans);
@@ -148,6 +150,12 @@
   overflow: hidden;
 }
 
+// After expand, drop the clip. overflow:hidden + transform children
+// flickers on Safari iOS while the page scrolls through services.
+.skills-more.is-open .skills-more__clip {
+  overflow: visible;
+}
+
 .skills-more__body {
   opacity: 0;
   transform: translateY(-0.7rem);
@@ -273,6 +281,7 @@
 .skills-capability__stage.reveal.is-visible {
   transform: none;
 }
+
 
 .skills-copy__index {
   display: flex;
@@ -475,6 +484,11 @@
 .connect-scene,
 .approach-scene {
   width: 100%;
+  // Promote scene layers once; avoid Safari recompositing on every scroll frame.
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .skills-scene-fallback {
@@ -1747,6 +1761,48 @@
 
   .approach-scene__text {
     font-size: 0.58rem;
+  }
+}
+
+// Touch / coarse pointer: opacity-only reveals in Services — transform+clip
+// during rubber-band scroll is a common Safari iOS flicker source.
+@media (hover: none), (pointer: coarse) {
+  .skills-terminal .reveal,
+  .skills-terminal .reveal.is-armed,
+  .skills-terminal .reveal.is-visible {
+    --reveal-y: 0px;
+    --reveal-scale: 1;
+    transform: none;
+  }
+
+  .skills-terminal .reveal--heading,
+  .skills-terminal .reveal--decorative {
+    clip-path: none;
+  }
+
+  .product-scene__rail,
+  .product-scene__top,
+  .product-scene__metric,
+  .product-scene__chart,
+  .product-scene__activity,
+  .product-scene__layers,
+  .arch-scene__top,
+  .arch-scene__node,
+  .arch-scene__arrow,
+  .modern-scene__pane,
+  .modern-scene__bridge,
+  .approach-scene__stage {
+    transform: none;
+  }
+
+  .modern-scene__arrow {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .connect-scene__pulse {
+    animation: none;
+    opacity: 0;
   }
 }
 

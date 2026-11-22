@@ -155,20 +155,22 @@ const Skills = () => {
       const skills = document.getElementById("skills")
 
       if (skills && skills.getBoundingClientRect().top >= -24) {
-        setActive(BUILD_SECTIONS[0].id)
+        setActive((current) =>
+          current === BUILD_SECTIONS[0].id ? current : BUILD_SECTIONS[0].id
+        )
         return
       }
 
       const marker = window.innerHeight * 0.34
-      let current = nodes[0].id
+      let next = nodes[0].id
 
       for (const node of nodes) {
         if (node.getBoundingClientRect().top <= marker) {
-          current = node.id
+          next = node.id
         }
       }
 
-      setActive(current)
+      setActive((current) => (current === next ? current : next))
     }
 
     let frame = 0
@@ -205,9 +207,39 @@ const Skills = () => {
   }, [open])
 
   useEffect(() => {
-    const id = window.location.hash.replace("#", "")
-    if (id && BUILD_SECTIONS.some((section) => section.id === id && section.id !== "build-intro")) {
+    let timer = 0
+
+    const syncHash = () => {
+      const id = window.location.hash.replace("#", "")
+      if (
+        !id ||
+        !BUILD_SECTIONS.some(
+          (section) => section.id === id && section.id !== "build-intro"
+        )
+      ) {
+        return
+      }
+
       setOpen(true)
+      window.clearTimeout(timer)
+      // Wait for the expand animation before scrolling — otherwise the target
+      // sits in a 0fr grid row and Safari lands on the wrong offset.
+      timer = window.setTimeout(() => {
+        const node = document.getElementById(id)
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        node?.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "start"
+        })
+        setActive(id)
+      }, 680)
+    }
+
+    syncHash()
+    window.addEventListener("hashchange", syncHash)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("hashchange", syncHash)
     }
   }, [])
 
