@@ -2,6 +2,7 @@
 
 import "@/styles/scss/sections/skills.scss"
 import LazyOnView from "@/components/LazyOnView"
+import TerminalPrompt from "@/components/terminal/TerminalPrompt"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import Container from "@/components/ui/Container"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
@@ -18,9 +19,9 @@ import {
   BUILD_SYSTEMS,
   type BuildAccent
 } from "@/data/whatIBuild"
+import { WORKSPACE } from "@/data/workspace"
 import { markProgrammaticSectionScroll } from "@/lib/sectionNav"
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -33,48 +34,6 @@ const PROOF_ICONS: SiteIconName[] = ["app", "globe", "rocket", "connect", "layer
 const SceneFallback = () => (
   <div className="services-scene-fallback" aria-hidden="true" />
 )
-
-// Desktop lays the four layers in rows. Cards in one row share a top edge,
-// so a "last top past the marker" spy always skips the left card.
-const activeLayerId = (nodes: HTMLElement[]) => {
-  const marker = window.innerHeight * 0.34
-  const rows: { top: number; bottom: number; ids: string[] }[] = []
-
-  for (const node of nodes) {
-    const rect = node.getBoundingClientRect()
-    const row = rows[rows.length - 1]
-
-    if (row && Math.abs(rect.top - row.top) < 16) {
-      row.ids.push(node.id)
-      row.bottom = Math.max(row.bottom, rect.bottom)
-      continue
-    }
-
-    rows.push({ top: rect.top, bottom: rect.bottom, ids: [node.id] })
-  }
-
-  const first = rows[0]
-
-  if (!first || first.top > marker) {
-    return nodes[0].id
-  }
-
-  let rowIndex = 0
-
-  for (let index = 0; index < rows.length; index += 1) {
-    if (rows[index].top <= marker) {
-      rowIndex = index
-    }
-  }
-
-  const row = rows[rowIndex]
-  const nextTop = rows[rowIndex + 1]?.top ?? row.bottom
-  const span = Math.max(nextTop - row.top, 1)
-  const through = Math.min(Math.max((marker - row.top) / span, 0), 0.999)
-  const column = Math.min(row.ids.length - 1, Math.floor(through * row.ids.length))
-
-  return row.ids[column]
-}
 
 const ProductScene = dynamic(() => import("@/components/build/ProductScene"), {
   loading: SceneFallback
@@ -103,20 +62,22 @@ const CopyBlock = ({
   items,
   tech
 }: {
-  index: string
-  title: string
+  index?: string
+  title?: string
   kicker?: string
   copy?: readonly string[]
   items?: readonly { icon: SiteIconName; label: string }[]
   tech?: readonly string[]
 }) => (
   <div className="services-copy">
-    <Reveal type="eyebrow">
-      <h3 className="services-copy__index">
-        <span>{index}</span>
-        <span> / {title}</span>
-      </h3>
-    </Reveal>
+    {index && title ? (
+      <Reveal type="eyebrow">
+        <h3 className="services-copy__index">
+          <span>{index}</span>
+          <span> / {title}</span>
+        </h3>
+      </Reveal>
+    ) : null}
     {kicker ? (
       <Reveal type="text" as="p" className="services-copy__kicker">
         <TypeCopy text={kicker} />
@@ -150,29 +111,23 @@ const CopyBlock = ({
 )
 
 const Capability = ({
-  id,
   children,
   stage,
-  accent,
-  selected
+  accent
 }: {
-  id: string
   children: ReactNode
   stage: ReactNode
   accent?: BuildAccent
-  selected?: boolean
 }) => (
   <RevealGroup
-    id={id}
     className={[
       "services-capability",
-      accent ? `services-capability--${accent}` : "",
-      selected ? "is-active" : ""
+      accent ? `services-capability--${accent}` : ""
     ]
       .filter(Boolean)
       .join(" ")}
-    mode="scroll"
-    stagger={56}
+    mode="auto"
+    stagger={40}
   >
     <div className="services-capability__copy">
       {children}
@@ -282,27 +237,57 @@ const ServicesSceneFrame = ({
   </Container>
 )
 
+const LayerPanel = ({
+  open,
+  id,
+  labelledBy,
+  children
+}: {
+  open: boolean
+  id: string
+  labelledBy: string
+  children: ReactNode
+}) => {
+  const ref = useRef<HTMLDivElement>(null)
+
+  // React 18 drops a boolean `inert` prop, so set the attribute directly.
+  useEffect(() => {
+    ref.current?.toggleAttribute("inert", !open)
+  }, [open])
+
+  return (
+    <div
+      ref={ref}
+      id={id}
+      className="services-layer__panel"
+      role="region"
+      aria-labelledby={labelledBy}
+      aria-hidden={!open}
+    >
+      <div className="services-layer__clip">
+        <div className="services-layer__body">{children}</div>
+      </div>
+    </div>
+  )
+}
+
 const Services = () => {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-  const [active, setActive] = useState<string>(BUILD_SECTIONS[0].id)
+  const [openIds, setOpenIds] = useState<string[]>([])
   const [armed, setArmed] = useState(false)
   const [moreSeen, setMoreSeen] = useState(false)
-  const [pendingBlock, setPendingBlock] = useState<string | null>(null)
-  const selectionRef = useRef<{ id: string | null; hold: boolean }>({
-    id: null,
-    hold: false
-  })
-  const wasOpenRef = useRef(false)
   const moreRef = useRef<HTMLDivElement>(null)
-  const teaserRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLElement>(null)
-  const settleRef = useRef(0)
   const railLabels = [
     t.skills.rail.frontend,
     t.skills.rail.backend,
     t.skills.rail.connected,
     t.skills.rail.modernize
+  ]
+  const chapterIcons: SiteIconName[] = [
+    "frontend",
+    "systems",
+    "connect",
+    "modernize"
   ]
   const chapterKickers = [
     t.skills.interfaces.kicker,
@@ -310,111 +295,25 @@ const Services = () => {
     t.skills.connected.kicker,
     t.skills.modernization.kicker
   ]
+  const allOpen = BUILD_SECTIONS.every((section) => openIds.includes(section.id))
 
-  const goToBlock = useCallback((id: string, focus = false) => {
-    const node = document.getElementById(id)
-    selectionRef.current = { id, hold: true }
-    setActive(id)
-
-    if (!node) {
-      selectionRef.current.hold = false
-      return
-    }
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const behavior: ScrollBehavior = reduced ? "auto" : "smooth"
-    markProgrammaticSectionScroll(reduced ? 400 : 1600)
-
-    if (focus) {
-      if (!node.hasAttribute("tabindex")) {
-        node.setAttribute("tabindex", "-1")
-      }
-      node.focus({ preventScroll: true })
-    }
-
-    node.scrollIntoView({ behavior, block: "start" })
-    node.classList.remove("is-targeted")
-    void node.offsetWidth
-    node.classList.add("is-targeted")
-
-    // Lazy scenes above the target can grow mid-scroll and push it down.
-    window.clearTimeout(settleRef.current)
-    settleRef.current = window.setTimeout(() => {
-      const margin = Number.parseFloat(getComputedStyle(node).scrollMarginTop) || 0
-
-      if (Math.abs(node.getBoundingClientRect().top - margin) > 40) {
-        markProgrammaticSectionScroll(reduced ? 400 : 1100)
-        node.scrollIntoView({ behavior, block: "start" })
-      }
-
-      window.setTimeout(() => {
-        if (selectionRef.current.id === id) {
-          selectionRef.current.hold = false
-        }
-      }, reduced ? 80 : 480)
-    }, reduced ? 160 : 1100)
-  }, [])
-
-  useEffect(() => () => window.clearTimeout(settleRef.current), [])
-
-  const openToBlock = (id: string) => {
-    selectionRef.current = { id, hold: true }
-    setActive(id)
-
-    if (open) {
-      goToBlock(id, true)
-      return
-    }
-
-    setPendingBlock(id)
-    setOpen(true)
+  const toggleLayer = (id: string) => {
+    setOpenIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+    )
   }
 
-  // React 18 drops a boolean `inert` prop, so set the attribute directly.
+  const toggleAll = () => {
+    setOpenIds((current) =>
+      BUILD_SECTIONS.every((section) => current.includes(section.id))
+        ? []
+        : BUILD_SECTIONS.map((section) => section.id)
+    )
+  }
+
   useEffect(() => {
-    panelRef.current?.toggleAttribute("inert", !open)
-    teaserRef.current?.toggleAttribute("inert", open)
-  }, [open])
-
-  // Scroll only after the panel has expanded, otherwise the target offset is stale.
-  useEffect(() => {
-    if (!open || !pendingBlock) {
-      return
-    }
-
-    const panel = document.getElementById("services-more-panel")
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let done = false
-
-    const run = () => {
-      if (done) {
-        return
-      }
-
-      done = true
-      goToBlock(pendingBlock, true)
-      setPendingBlock(null)
-    }
-
-    if (reduced || !panel) {
-      run()
-      return
-    }
-
-    const onEnd = (event: TransitionEvent) => {
-      if (event.target === panel && event.propertyName === "grid-template-rows") {
-        run()
-      }
-    }
-
-    panel.addEventListener("transitionend", onEnd)
-    const timer = window.setTimeout(run, 900)
-
-    return () => {
-      panel.removeEventListener("transitionend", onEnd)
-      window.clearTimeout(timer)
-    }
-  }, [open, pendingBlock, goToBlock])
+    setArmed(true)
+  }, [])
 
   useEffect(() => {
     const node = moreRef.current
@@ -438,115 +337,107 @@ const Services = () => {
   }, [])
 
   useEffect(() => {
-    if (!open) {
-      return
-    }
-
-    const nodes = BUILD_SECTIONS.map((section) =>
-      document.getElementById(section.id)
-    ).filter((node): node is HTMLElement => Boolean(node))
-
-    if (!nodes.length) {
-      return
-    }
-
-    const select = (id: string) => {
-      setActive((current) => (current === id ? current : id))
-    }
-
-    const update = () => {
-      const pinned = selectionRef.current
-
-      if (pinned.id && pinned.hold) {
-        select(pinned.id)
-        return
-      }
-
-      if (pinned.id) {
-        const chosen = document.getElementById(pinned.id)
-
-        if (chosen) {
-          const rect = chosen.getBoundingClientRect()
-          const stillShown =
-            rect.bottom > window.innerHeight * 0.18 &&
-            rect.top < window.innerHeight * 0.82
-
-          if (stillShown) {
-            select(pinned.id)
-            return
-          }
-        }
-
-        selectionRef.current = { id: null, hold: false }
-      }
-
-      const services = document.getElementById("services")
-
-      if (services && services.getBoundingClientRect().top >= -24) {
-        select(BUILD_SECTIONS[0].id)
-        return
-      }
-
-      select(activeLayerId(nodes))
-    }
-
-    let frame = 0
-    const schedule = () => {
-      if (frame) {
-        return
-      }
-
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        update()
-      })
-    }
-
-    update()
-
-    const observer = new IntersectionObserver(schedule, {
-      root: null,
-      rootMargin: "-22% 0px -52% 0px",
-      threshold: [0, 0.25, 0.5, 0.75, 1]
-    })
-
-    nodes.forEach((node) => observer.observe(node))
-    window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-
-      if (frame) {
-        window.cancelAnimationFrame(frame)
-      }
-    }
-  }, [open])
-
-  useEffect(() => {
-    setArmed(true)
-  }, [])
-
-  useEffect(() => {
-    if (wasOpenRef.current && !open) {
-      selectionRef.current = { id: null, hold: false }
-    }
-
-    wasOpenRef.current = open
-  }, [open])
-
-  useEffect(() => {
     const id = window.location.hash.replace("#", "")
 
-    if (id && BUILD_SECTIONS.some((section) => section.id === id)) {
-      selectionRef.current = { id, hold: true }
-      setActive(id)
-      setPendingBlock(id)
-      setOpen(true)
+    if (!BUILD_SECTIONS.some((section) => section.id === id)) {
+      return
     }
+
+    setOpenIds((current) => (current.includes(id) ? current : [...current, id]))
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    markProgrammaticSectionScroll(reduced ? 400 : 900)
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start"
+      })
+    }, reduced ? 0 : 80)
+
+    return () => window.clearTimeout(timer)
   }, [])
+
+  const layerDetail = (id: string) => {
+    if (id === "build-interfaces") {
+      return (
+        <Capability
+          accent={BUILD_INTERFACES.accent}
+          stage={
+            <LazyOnView minHeight="11rem">
+              <ProductScene />
+            </LazyOnView>
+          }
+        >
+          <CopyBlock
+            items={BUILD_INTERFACES.items.map((item, index) => ({
+              ...item,
+              label: t.skills.interfaces.items[index] ?? item.label
+            }))}
+            tech={BUILD_INTERFACES.tech}
+          />
+        </Capability>
+      )
+    }
+
+    if (id === "build-systems") {
+      return (
+        <Capability
+          accent={BUILD_SYSTEMS.accent}
+          stage={
+            <LazyOnView minHeight="11rem">
+              <ArchitectureScene />
+            </LazyOnView>
+          }
+        >
+          <CopyBlock
+            items={BUILD_SYSTEMS.items.map((item, index) => ({
+              ...item,
+              label: t.skills.systems.items[index] ?? item.label
+            }))}
+            tech={BUILD_SYSTEMS.tech}
+          />
+        </Capability>
+      )
+    }
+
+    if (id === "build-connected") {
+      return (
+        <Capability
+          accent={BUILD_CONNECTED.accent}
+          stage={
+            <LazyOnView minHeight="11rem">
+              <ConnectedScene />
+            </LazyOnView>
+          }
+        >
+          <CopyBlock
+            items={BUILD_CONNECTED.items.map((item, index) => ({
+              ...item,
+              label: t.skills.connected.items[index] ?? item.label
+            }))}
+            tech={BUILD_CONNECTED.tech}
+          />
+        </Capability>
+      )
+    }
+
+    if (id === "build-modernize") {
+      return (
+        <Capability
+          accent={BUILD_MODERNIZATION.accent}
+          stage={
+            <LazyOnView minHeight="11rem">
+              <ModernizeScene />
+            </LazyOnView>
+          }
+        >
+          <CopyBlock copy={t.skills.modernization.copy} />
+        </Capability>
+      )
+    }
+
+    return null
+  }
 
   return (
     <section
@@ -579,7 +470,7 @@ const Services = () => {
             ref={moreRef}
             className={[
               "services-more",
-              open ? "is-open" : "",
+              allOpen ? "is-open" : "",
               armed ? "is-armed" : "",
               moreSeen ? "is-seen" : ""
             ]
@@ -587,233 +478,103 @@ const Services = () => {
               .join(" ")}
           >
             <div className="services-more__intro">
-              <p className="services-more__kicker">
-                <span aria-hidden="true">{"// "}</span>
-                {t.skills.deliveryKicker}
-              </p>
+              <div className="services-more__kicker">
+                <span className="workspace-header__index" aria-hidden="true">
+                  {WORKSPACE.skills.index}.
+                </span>
+                <TerminalPrompt path={WORKSPACE.skills.path} />
+              </div>
               <p className="services-more__lead">
                 <TypeCopy text={t.skills.deliveryLead} />
               </p>
+              {/* Help text guiding user to click layers to see how they work */}
+              <p className="services-more__help">
+                <TypeCopy text={t.skills.deliveryHelp} />
+              </p>
             </div>
             <div
-              ref={teaserRef}
-              className="services-more__teaser"
-              aria-hidden={open || undefined}
+              className="services-layers"
+              role="list"
+              aria-label={t.skills.deliveryChapters}
             >
-              <div className="services-more__teaser-clip">
-                <nav
-                  className="services-more__chapters"
-                  aria-label={t.skills.deliveryChapters}
-                >
-                  {BUILD_SECTIONS.map((section, sectionIndex) => (
-                    <button
-                      key={`chapter-${section.id}`}
-                      type="button"
-                      className={[
-                        "services-more__chapter",
-                        `services-more__chapter--${section.accent}`,
-                        (open || pendingBlock) && active === section.id ? "is-active" : ""
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                      style={{ "--chapter-i": sectionIndex } as CSSProperties}
-                      aria-controls="services-more-panel"
-                      aria-expanded={open}
-                      aria-current={
-                        (open || pendingBlock) && active === section.id ? "true" : undefined
-                      }
-                      onClick={() => openToBlock(section.id)}
-                    >
-                      <span className="services-more__chapter-head">
-                        <span className="services-more__chapter-index" aria-hidden="true">
-                          {section.index}
+              {BUILD_SECTIONS.map((section, sectionIndex) => {
+                const open = openIds.includes(section.id)
+                const toggleId = `${section.id}-toggle`
+                const panelId = `${section.id}-panel`
+
+                return (
+                  <article
+                    key={section.id}
+                    id={section.id}
+                    className={[
+                      "services-layer",
+                      `services-layer--${section.accent}`,
+                      open ? "is-open" : ""
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    style={{ "--chapter-i": sectionIndex } as CSSProperties}
+                    role="listitem"
+                  >
+                    <h3 className="services-layer__heading">
+                      <button
+                        type="button"
+                        id={toggleId}
+                        className="services-layer__toggle"
+                        aria-expanded={open}
+                        aria-controls={panelId}
+                        onClick={() => toggleLayer(section.id)}
+                      >
+                        <span className="services-layer__head">
+                          <span className="services-layer__index" aria-hidden="true">
+                            {section.index}
+                            <span className="services-layer__head-icon" aria-hidden="true">
+                              <SiteIcon name={chapterIcons[sectionIndex]} />
+                            </span>
+                          </span>
+                          <span className="services-layer__go" aria-hidden="true" />
                         </span>
-                        <span className="services-more__chapter-go" aria-hidden="true" />
-                      </span>
-                      <span className="services-more__chapter-label">
-                        {railLabels[sectionIndex] ?? section.label}
-                      </span>
-                      <span className="services-more__chapter-kicker">
-                        {chapterKickers[sectionIndex]}
-                      </span>
-                    </button>
-                  ))}
-                </nav>
-              </div>
+                        <span className="services-layer__label">
+                          {railLabels[sectionIndex] ?? section.label}
+                        </span>
+                        <span className="services-layer__kicker">
+                          {chapterKickers[sectionIndex]}
+                        </span>
+                      </button>
+                    </h3>
+                    <LayerPanel open={open} id={panelId} labelledBy={toggleId}>
+                      {layerDetail(section.id)}
+                    </LayerPanel>
+                  </article>
+                )
+              })}
             </div>
             <div className="services-more__bar">
               <button
                 type="button"
                 id="services-more-toggle"
                 className="services-more__toggle"
-                aria-expanded={open}
-                aria-controls="services-more-panel"
-                onClick={() => setOpen((current) => !current)}
+                aria-expanded={allOpen}
+                aria-controls={BUILD_SECTIONS.map((section) => `${section.id}-panel`).join(" ")}
+                onClick={toggleAll}
               >
                 <span className="services-more__toggle-label">
-                  {open
+                  {allOpen
                     ? t.skills.viewLess
                     : t.skills.viewMore.replace("{count}", String(BUILD_SECTIONS.length))}
                 </span>
                 <span className="services-more__caret" aria-hidden="true" />
               </button>
             </div>
-            <section
-              ref={panelRef}
-              className="services-more__panel"
-              id="services-more-panel"
-              aria-labelledby="services-more-toggle"
-              aria-hidden={!open}
-            >
-              <div className="services-more__clip">
-                <div className="services-more__body">
-                  <nav className="services-rail" aria-label={t.nav.onThisPage}>
-                    {BUILD_SECTIONS.map((section, sectionIndex) => (
-                      <button
-                        key={section.id}
-                        type="button"
-                        className={[
-                          "services-rail__item",
-                          "accent" in section
-                            ? `services-rail__item--${section.accent}`
-                            : "",
-                          active === section.id ? "is-active" : ""
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        onClick={() => goToBlock(section.id)}
-                        aria-current={active === section.id ? "true" : undefined}
-                      >
-                        <span className="services-rail__index">{section.index}</span>
-                        <span className="services-rail__label">
-                          <TypeCopy
-                            text={railLabels[sectionIndex] ?? section.label}
-                            caret={false}
-                          />
-                        </span>
-                      </button>
-                    ))}
-                  </nav>
-
-                  <nav className="services-jump" aria-label={t.nav.onThisPage}>
-                    {BUILD_SECTIONS.map((section, sectionIndex) => (
-                      <button
-                        key={`jump-${section.id}`}
-                        type="button"
-                        className={[
-                          "services-jump__item",
-                          "accent" in section
-                            ? `services-jump__item--${section.accent}`
-                            : "",
-                          active === section.id ? "is-active" : ""
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        onClick={() => goToBlock(section.id)}
-                        aria-current={active === section.id ? "true" : undefined}
-                      >
-                        <span aria-hidden="true">{section.index}</span>
-                        {railLabels[sectionIndex] ?? section.label}
-                      </button>
-                    ))}
-                  </nav>
-
-                  <div className="services-capability-board">
-                    <Capability
-                      id="build-interfaces"
-                      accent={BUILD_INTERFACES.accent}
-                      selected={open && active === "build-interfaces"}
-                      stage={
-                        <LazyOnView minHeight="18.25rem">
-                          <ProductScene />
-                        </LazyOnView>
-                      }
-                    >
-                      <CopyBlock
-                        index={BUILD_INTERFACES.index}
-                        title={BUILD_INTERFACES.title}
-                        kicker={t.skills.interfaces.kicker}
-                        items={BUILD_INTERFACES.items.map((item, index) => ({
-                          ...item,
-                          label: t.skills.interfaces.items[index] ?? item.label
-                        }))}
-                        tech={BUILD_INTERFACES.tech}
-                      />
-                    </Capability>
-
-                    <Capability
-                      id="build-systems"
-                      accent={BUILD_SYSTEMS.accent}
-                      selected={open && active === "build-systems"}
-                      stage={
-                        <LazyOnView minHeight="18.25rem">
-                          <ArchitectureScene />
-                        </LazyOnView>
-                      }
-                    >
-                      <CopyBlock
-                        index={BUILD_SYSTEMS.index}
-                        title={BUILD_SYSTEMS.title}
-                        kicker={t.skills.systems.kicker}
-                        items={BUILD_SYSTEMS.items.map((item, index) => ({
-                          ...item,
-                          label: t.skills.systems.items[index] ?? item.label
-                        }))}
-                        tech={BUILD_SYSTEMS.tech}
-                      />
-                    </Capability>
-
-                    <Capability
-                      id="build-connected"
-                      accent={BUILD_CONNECTED.accent}
-                      selected={open && active === "build-connected"}
-                      stage={
-                        <LazyOnView minHeight="18.25rem">
-                          <ConnectedScene />
-                        </LazyOnView>
-                      }
-                    >
-                      <CopyBlock
-                        index={BUILD_CONNECTED.index}
-                        title={BUILD_CONNECTED.title}
-                        kicker={t.skills.connected.kicker}
-                        items={BUILD_CONNECTED.items.map((item, index) => ({
-                          ...item,
-                          label: t.skills.connected.items[index] ?? item.label
-                        }))}
-                      />
-                    </Capability>
-
-                    <Capability
-                      id="build-modernize"
-                      accent={BUILD_MODERNIZATION.accent}
-                      selected={open && active === "build-modernize"}
-                      stage={
-                        <LazyOnView minHeight="18.25rem">
-                          <ModernizeScene />
-                        </LazyOnView>
-                      }
-                    >
-                      <CopyBlock
-                        index={BUILD_MODERNIZATION.index}
-                        title={BUILD_MODERNIZATION.title}
-                        kicker={t.skills.modernization.kicker}
-                        copy={t.skills.modernization.copy}
-                      />
-                    </Capability>
-                  </div>
-
-                  <footer className="services-foot">
-                    <p className="services-foot__evidence">
-                      <TypeCopy text={t.skills.stackEvidence} />
-                    </p>
-                    <LazyOnView minHeight="12rem">
-                      <StackTerminal />
-                    </LazyOnView>
-                  </footer>
-                </div>
+            <div className="services-stack-reveal">
+              <div className="services-layer__clip">
+                <footer className="services-foot">
+                  <LazyOnView minHeight="12rem">
+                    <StackTerminal />
+                  </LazyOnView>
+                </footer>
               </div>
-            </section>
+            </div>
           </div>
         </div>
       </Container>

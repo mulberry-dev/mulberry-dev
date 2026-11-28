@@ -95,7 +95,6 @@ export type Messages = {
     whyEyebrow: string
     hook: string
     hookLead: string
-    whyHeadline: string
     why: { title: string; text: string }[]
     footerQuestion: string
     footerAction: string
@@ -107,8 +106,8 @@ export type Messages = {
     stackTitle: string
     stackLead: string
     stackEvidence: string
-    deliveryKicker: string
     deliveryLead: string
+    deliveryHelp: string
     deliveryChapters: string
     viewMore: string
     viewLess: string
@@ -159,8 +158,6 @@ export type Messages = {
   }
   portfolio: {
     ariaLabel: string
-    command: string
-    archiveCommand: string
     featured: string
     year: string
     type: string

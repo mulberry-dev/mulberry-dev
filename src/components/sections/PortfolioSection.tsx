@@ -1,7 +1,6 @@
 "use client"
 
 import "@/styles/scss/sections/portfolio.scss"
-import CommandLine from "@/components/terminal/CommandLine"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import ProjectFlags from "@/components/terminal/ProjectFlags"
 import ProjectType from "@/components/terminal/ProjectType"
@@ -317,7 +316,6 @@ const Portfolio = () => {
           index={WORKSPACE.work.index}
           path={WORKSPACE.work.path}
           title={t.workspace.work}
-          command={t.portfolio.command}
           meta={t.portfolio.meta
             .replace("{all}", padCount(categoryCounts.all))
             .replace("{featured}", padCount(featuredProjects.length))
@@ -344,7 +342,6 @@ const Portfolio = () => {
         ) : null}
 
         <div className="work-archive">
-          <CommandLine command={t.portfolio.archiveCommand} />
           <p className="workspace-header__meta">
             <TypeCopy
               text={`${t.portfolio.archiveMeta.replace("{count}", padCount(archiveVisible.length))}${

@@ -69,6 +69,7 @@ export const BUILD_CONNECTED = {
   title: "DATA & INTEGRATIONS",
   accent: "indigo" as const,
   kicker: "EVERYTHING WORKS TOGETHER",
+  tech: ["PostgreSQL", "Stripe", "Auth0"],
   items: [
     { icon: "lock" as const, label: "Identity" },
     { icon: "payment" as const, label: "Payments" },

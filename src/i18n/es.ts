@@ -138,7 +138,6 @@ export const es: Messages = {
     hook: "Conoce al desarrollador detrás del código.",
     hookLead:
       "Cada commit tiene a alguien detrás. Quédate un momento: así pienso, decido y entrego.",
-    whyHeadline: "Colaboración senior directa, no un handoff a una caja negra.",
     why: [
       {
         title: "Entrega senior",
@@ -169,8 +168,8 @@ export const es: Messages = {
     stackTitle: "Stack",
     stackLead: "Las herramientas con las que entrego — evidencia, no el mensaje principal.",
     stackEvidence: "React · Next.js · Node.js · TypeScript · PostgreSQL · AWS",
-    deliveryKicker: "DETRÁS DE CÁMARAS",
-    deliveryLead: "Cuatro capas que construyo en cada proyecto. Elige una para ver cómo funciona.",
+    deliveryLead: "Cuatro capas que construyo en cada proyecto.",
+    deliveryHelp: "Elige una para ver cómo funciona.",
     deliveryChapters: "Capas de entrega",
     viewMore: "Explorar las {count} capas",
     viewLess: "Ocultar las capas",
@@ -272,8 +271,6 @@ export const es: Messages = {
   },
   portfolio: {
     ariaLabel: "Trabajo seleccionado",
-    command: "ls ./selected-projects --sort=impact",
-    archiveCommand: "ls ./archive",
     featured: "Destacado",
     year: "Año",
     type: "Tipo",
@@ -296,7 +293,7 @@ export const es: Messages = {
   },
   certifications: {
     ariaLabel: "Credenciales",
-    kicker: "PRUEBA, NO LA PROPUESTA",
+    kicker: "La prueba, no la propuesta",
     headline: "Credenciales detrás del trabajo.",
     meta: "{count} certificados en seguridad, inglés y desarrollo.",
     view: "Ver {title} a pantalla completa",

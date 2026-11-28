@@ -138,7 +138,6 @@ export const en: Messages = {
     hook: "Meet the developer behind the code.",
     hookLead:
       "Every commit has a person behind it. Stay a moment — this is how I think, decide, and ship.",
-    whyHeadline: "Direct senior collaboration, not a handoff into a black box.",
     why: [
       {
         title: "Senior delivery",
@@ -169,8 +168,8 @@ export const en: Messages = {
     stackTitle: "Stack",
     stackLead: "The tools I use to deliver — evidence, not the pitch.",
     stackEvidence: "React · Next.js · Node.js · TypeScript · PostgreSQL · AWS",
-    deliveryKicker: "UNDER THE HOOD",
-    deliveryLead: "Four layers I build into every engagement. Pick one to see how it works.",
+    deliveryLead: "Four layers I build into every engagement.",
+    deliveryHelp: "Pick one to see how it works.",
     deliveryChapters: "Delivery layers",
     viewMore: "Explore all {count} layers",
     viewLess: "Hide the layers",
@@ -272,8 +271,6 @@ export const en: Messages = {
   },
   portfolio: {
     ariaLabel: "Selected Work",
-    command: "ls ./selected-projects --sort=impact",
-    archiveCommand: "ls ./archive",
     featured: "Featured",
     year: "Year",
     type: "Type",
@@ -296,7 +293,7 @@ export const en: Messages = {
   },
   certifications: {
     ariaLabel: "Credentials",
-    kicker: "PROOF, NOT THE PITCH",
+    kicker: "The proof, not the pitch",
     headline: "Credentials behind the work.",
     meta: "{count} certificates in security, English, and development.",
     view: "View {title} fullscreen",

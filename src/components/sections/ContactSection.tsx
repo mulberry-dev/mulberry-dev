@@ -2,6 +2,7 @@
 
 import "@/styles/scss/sections/contact.scss"
 import Button from "@/components/ui/Button"
+import FitLine from "@/components/ui/FitLine"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import Container from "@/components/ui/Container"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
@@ -215,7 +216,7 @@ const Contact = () => {
         <div className="contact-workspace">
           <RevealGroup className="contact-lead" mode="auto" stagger={40}>
             <Reveal type="heading" as="h2" className="contact-headline">
-              <TypeCopy text={t.contact.headline} />
+              <FitLine text={t.contact.headline} max="2rem" />
             </Reveal>
             <form className="contact-form" onSubmit={onSubmit} noValidate>
               <div className="contact-hp" aria-hidden="true">

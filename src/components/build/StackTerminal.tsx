@@ -25,6 +25,9 @@ const StackTerminal = () => {
         <h3 className="services-stack__title">
           <TypeCopy text={t.skills.stackTitle} />
         </h3>
+        <p className="services-stack__evidence">
+          <TypeCopy text={t.skills.stackEvidence} block caret={false} />
+        </p>
         <p className="services-stack__lead">
           <TypeCopy text={t.skills.stackLead} />
         </p>

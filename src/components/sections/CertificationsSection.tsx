@@ -14,11 +14,99 @@ import { useI18n } from "@/i18n/useI18n"
 import type { LightboxOrigin } from "@/components/ui/Lightbox"
 import dynamic from "next/dynamic"
 import Image from "next/image"
-import { MouseEvent, useCallback, useMemo, useRef, useState } from "react"
+import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 const Lightbox = dynamic(() => import("@/components/ui/Lightbox"), {
   ssr: false
 })
+
+const useCountUp = (targetValue: string, active: boolean) => {
+  const [current, setCurrent] = useState(0)
+  const [hasAnimated, setHasAnimated] = useState(false)
+
+  // Parse target number and suffix (like '+' or similar)
+  const match = targetValue.match(/^(\d+)(.*)$/)
+  const targetNumber = match ? parseInt(match[1], 10) : null
+  const suffix = match ? match[2] : ""
+
+  useEffect(() => {
+    if (!active || hasAnimated || targetNumber === null) {
+      return
+    }
+
+    setHasAnimated(true)
+    let startTimestamp: number | null = null
+    const duration = 1500 // ms
+
+    const step = (timestamp: number) => {
+      if (!startTimestamp) startTimestamp = timestamp
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1)
+      
+      // Easing function: easeOutExpo
+      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress)
+      
+      setCurrent(Math.floor(easeProgress * targetNumber))
+
+      if (progress < 1) {
+        window.requestAnimationFrame(step)
+      } else {
+        setCurrent(targetNumber)
+      }
+    }
+
+    window.requestAnimationFrame(step)
+  }, [active, hasAnimated, targetNumber])
+
+  if (targetNumber === null) {
+    return targetValue
+  }
+
+  return `${current}${suffix}`
+}
+
+const MetricCard = ({
+  value,
+  label,
+  index
+}: {
+  value: string
+  label: string
+  index: number
+}) => {
+  const ref = useRef<HTMLLIElement | null>(null)
+  const [isIntersecting, setIsIntersecting] = useState(false)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsIntersecting(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  const displayValue = useCountUp(value, isIntersecting)
+
+  return (
+    <li
+      ref={ref}
+      className={isIntersecting ? "animate-shine" : ""}
+      style={{ "--metric-index": index } as React.CSSProperties}
+    >
+      <strong>{displayValue}</strong>
+      <span>{label}</span>
+    </li>
+  )
+}
 
 const categoryOrder = ["mobile", "security", "english", "development"]
 
@@ -140,21 +228,24 @@ const Certifications = () => {
             index={WORKSPACE.certifications.index}
             path={WORKSPACE.certifications.path}
             title={t.workspace.certifications}
-            meta={t.certifications.meta.replace("{count}", String(certificates.length))}
           />
           <Reveal type="text" className="certs-trust">
             <p className="certs-trust__kicker">
               {t.certifications.kicker}
             </p>
-            <h2 className="certs-trust__headline">{t.certifications.headline}</h2>
             <ul className="certs-metrics">
-              {t.certifications.metrics.map((metric) => (
-                <li key={metric.label}>
-                  <strong>{metric.value}</strong>
-                  <span>{metric.label}</span>
-                </li>
+              {t.certifications.metrics.map((metric, index) => (
+                <MetricCard
+                  key={metric.label}
+                  value={metric.value}
+                  label={metric.label}
+                  index={index}
+                />
               ))}
             </ul>
+            <p className="certs-trust__meta">
+              <TypeCopy text={t.certifications.meta.replace("{count}", String(certificates.length))} caret={false} />
+            </p>
           </Reveal>
           <Reveal type="nav">
             <FilterPills options={filters} active={active} onChange={setActive} />

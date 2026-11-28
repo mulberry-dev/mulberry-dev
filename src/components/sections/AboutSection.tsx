@@ -10,22 +10,22 @@ import dynamic from "next/dynamic"
 import { WORKSPACE } from "@/data/workspace"
 import {
   ABOUT_FOOTER,
-  ABOUT_HOST,
   ABOUT_INITIALS,
   ABOUT_LOCATION_SHORT,
   ABOUT_NAME,
-  ABOUT_ORIGIN,
   ABOUT_PASSIONS,
-  ABOUT_PATH,
   ABOUT_HISTORY,
   ABOUT_SECTIONS,
   ABOUT_WHY
 } from "@/data/about"
 import { useI18n } from "@/i18n/useI18n"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 
 const AboutPortrait = dynamic(() => import("@/components/about/AboutPortrait"))
+
+const fitLine = (text: string) =>
+  ({ "--about-chars": text.length }) as CSSProperties
 
 const Prompt = ({
   command,
@@ -40,16 +40,6 @@ const Prompt = ({
       {" "}
       <TypeCopy text={command} />
     </span>
-    {cursor ? <span className="about-cursor" aria-hidden="true" /> : null}
-  </p>
-)
-
-const SessionPrompt = ({ cursor = false }: { cursor?: boolean }) => (
-  <p className="about-session">
-    <span className="about-session__host">{ABOUT_HOST}</span>
-    <span className="about-session__colon">:</span>
-    <span className="about-session__path">{ABOUT_PATH}</span>
-    <span className="about-session__cash">$</span>
     {cursor ? <span className="about-cursor" aria-hidden="true" /> : null}
   </p>
 )
@@ -190,7 +180,6 @@ const About = () => {
           </nav>
 
           <header className="about-chrome">
-            <SessionPrompt />
             <p className="about-chrome__place">
               <span className="about-chrome__dot" aria-hidden="true" />
               {ABOUT_LOCATION_SHORT}
@@ -202,14 +191,15 @@ const About = () => {
               <Reveal type="eyebrow">
                 <Prompt command={t.about.whyEyebrow} />
               </Reveal>
-              <Reveal type="heading" as="h2" className="about-why__hook">
-                <TypeCopy text={t.about.hook} />
+              <Reveal type="heading" as="h2" className="about-why__headline">
+                <span className="about-why__fit" style={fitLine(t.about.hook)}>
+                  <TypeCopy text={t.about.hook} block />
+                </span>
               </Reveal>
               <Reveal type="text" as="p" className="about-why__lead">
-                <TypeCopy text={t.about.hookLead} />
-              </Reveal>
-              <Reveal type="heading" as="h3" className="about-why__headline">
-                <TypeCopy text={t.about.whyHeadline} />
+                <span className="about-why__fit" style={fitLine(t.about.hookLead)}>
+                  <TypeCopy text={t.about.hookLead} block />
+                </span>
               </Reveal>
               <ul className="about-why__list">
                 {ABOUT_WHY.map((item, index) => (
@@ -268,10 +258,6 @@ const About = () => {
                 </Reveal>
                 <Reveal type="text" as="p" className="about-whoami__name">
                   {ABOUT_NAME}
-                </Reveal>
-                <Reveal type="text" as="p" className="about-whoami__origin">
-                  <span>{ABOUT_ORIGIN.code}</span>
-                  <span>{ABOUT_ORIGIN.coords}</span>
                 </Reveal>
               </div>
 

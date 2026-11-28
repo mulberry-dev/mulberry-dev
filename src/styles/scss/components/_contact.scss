@@ -15,11 +15,21 @@
 }
 
 .contact-headline {
+  width: 100%;
+  max-width: none;
   margin: 0 0 var(--space-5);
   font-family: var(--font-display);
   font-size: var(--text-h2);
   letter-spacing: var(--tracking-tight);
-  text-wrap: balance;
+  text-wrap: wrap;
+}
+
+.contact-headline .type-copy,
+.contact-headline .type-copy__slot,
+.contact-headline .type-copy__ghost,
+.contact-headline .type-copy__live {
+  width: 100%;
+  max-width: 100%;
 }
 
 .contact-form {

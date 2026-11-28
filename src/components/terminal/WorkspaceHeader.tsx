@@ -1,4 +1,5 @@
 import CommandLine from "@/components/terminal/CommandLine"
+import FitLine from "@/components/ui/FitLine"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import Reveal, { RevealGroup } from "@/components/ui/Reveal"
 import TerminalPrompt from "@/components/terminal/TerminalPrompt"
@@ -29,7 +30,7 @@ const WorkspaceHeader = ({
         <TerminalPrompt path={path} />
       </Reveal>
       <Reveal type="heading" as={Heading} className="workspace-header__title">
-        <TypeCopy text={title} />
+        <FitLine text={title} max="3rem" />
       </Reveal>
       {command ? (
         <Reveal type="text">

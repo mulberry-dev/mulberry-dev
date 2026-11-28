@@ -1,20 +1,55 @@
 "use client"
 
 import "@/styles/scss/sections/process.scss"
-import { BuildSession } from "@/components/build/BuildChrome"
+import FitLine from "@/components/ui/FitLine"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import WorkspaceHeader from "@/components/terminal/WorkspaceHeader"
 import Button from "@/components/ui/Button"
 import Container from "@/components/ui/Container"
-import Reveal, { RevealGroup } from "@/components/ui/Reveal"
 import ScrollScene from "@/components/ui/ScrollScene"
 import SiteIcon from "@/components/ui/SiteIcon"
-import { PROCESS_PATH, PROCESS_STEPS } from "@/data/process"
+import { PROCESS_STEPS } from "@/data/process"
 import { WORKSPACE } from "@/data/workspace"
 import { useI18n } from "@/i18n/useI18n"
+import { useEffect, useRef, useState } from "react"
 
 const Process = () => {
   const { t, href } = useI18n()
+  const introRef = useRef<HTMLDivElement>(null)
+  const [introIn, setIntroIn] = useState(false)
+
+  useEffect(() => {
+    const node = introRef.current
+
+    if (!node) {
+      return
+    }
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+    if (motion.matches) {
+      setIntroIn(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+          setIntroIn(true)
+          return
+        }
+
+        if (entry.intersectionRatio === 0) {
+          setIntroIn(false)
+        }
+      },
+      { threshold: [0, 0.45] }
+    )
+
+    observer.observe(node)
+
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <section
@@ -32,20 +67,20 @@ const Process = () => {
               title={t.workspace.process}
             />
             <div className="process-terminal">
-              <header className="process-chrome">
-                <BuildSession path={PROCESS_PATH} />
-              </header>
+              <div className="process-stage">
+                <div
+                  ref={introRef}
+                  className={introIn ? "process-intro is-in" : "process-intro"}
+                >
+                  <h2 className="process-headline">
+                    <FitLine text={t.process.headline} max="2.7rem" />
+                  </h2>
+                  <p className="process-lead">
+                    <FitLine text={t.process.lead} max="1.55rem" />
+                  </p>
+                </div>
 
-              <RevealGroup className="process-intro" mode="auto" stagger={70}>
-                <Reveal type="heading" as="h2" className="process-headline">
-                  <TypeCopy text={t.process.headline} block />
-                </Reveal>
-                <Reveal type="text" as="p" className="process-lead">
-                  <TypeCopy text={t.process.lead} block />
-                </Reveal>
-              </RevealGroup>
-
-              <ol className="process-steps">
+                <ol className="process-steps">
                 {PROCESS_STEPS.map((step, index) => {
                   const copy = t.process.steps[index]
 
@@ -77,7 +112,8 @@ const Process = () => {
                     </li>
                   )
                 })}
-              </ol>
+                </ol>
+              </div>
 
               <footer className="process-foot">
                 <p>

@@ -7,7 +7,7 @@ import SceneProgress, { sceneBeatClass } from "@/components/ui/SceneProgress"
 import TypeCopy from "@/components/terminal/TypeCopy"
 import { useParticles } from "@/components/particles"
 import { links } from "@/data/navegation"
-import { SITE_LOGO, SITE_NAME } from "@/data/site"
+import { SITE_LOGO } from "@/data/site"
 import { useI18n } from "@/i18n/useI18n"
 import { isHomePath } from "@/lib/locale"
 import Image from "next/image"
@@ -90,7 +90,7 @@ const HomeBeats = ({
               src={SITE_LOGO}
               width={254}
               height={176}
-              alt={SITE_NAME}
+              alt="Mulberry Dev"
               sizes="(max-width: 767px) 42vw, 220px"
               quality={80}
               priority
@@ -98,9 +98,9 @@ const HomeBeats = ({
             <p
               className="home-hero__wordmark"
               aria-hidden="true"
-              style={{ "--wordmark-chars": SITE_NAME.length } as CSSProperties}
+              style={{ "--wordmark-chars": "Mulberry Dev".length } as CSSProperties}
             >
-              <span className="home-hero__wordmark-text">{SITE_NAME}</span>
+              <span className="home-hero__wordmark-text">Mulberry Dev</span>
               <span className="home-hero__wordmark-caret" />
             </p>
           </div>
