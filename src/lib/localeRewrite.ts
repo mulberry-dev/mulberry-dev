@@ -57,12 +57,15 @@ export const holdElementAnchor = (node: HTMLElement, durationMs = 2000) => {
 
   loop()
 
+  let timer = 0
+
   const stop = () => {
+    window.clearTimeout(timer)
     window.cancelAnimationFrame(frame)
     observer.disconnect()
   }
 
-  window.setTimeout(stop, durationMs + 32)
+  timer = window.setTimeout(stop, durationMs + 32)
   return stop
 }
 

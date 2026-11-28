@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { CONTACT_EMAIL } from "@/data/site"
+import { getMessages } from "@/i18n"
 import { contactMailtoHref, sendContactMails, type ContactPayload } from "@/lib/contactMail"
 
 const payload: ContactPayload = {
@@ -84,13 +85,15 @@ describe("contactMail", () => {
   it("builds a mailto link and drops a blank company line", () => {
     const withCompany = contactMailtoHref(payload)
     expect(withCompany.startsWith(`mailto:${CONTACT_EMAIL}?`)).toBe(true)
-    expect(decodeURIComponent(withCompany)).toContain("Company: Analytical")
+    const english = getMessages("en").contact.mail.fields
+    expect(decodeURIComponent(withCompany)).toContain(`${english.company}: Analytical`)
     expect(decodeURIComponent(withCompany)).toContain("New project inquiry from Ada & Co")
 
     const withoutCompany = decodeURIComponent(
       contactMailtoHref({ ...payload, company: "", locale: "es" })
     )
-    expect(withoutCompany).not.toContain("Company:")
+    const spanish = getMessages("es").contact.mail.fields
+    expect(withoutCompany).not.toContain(`${spanish.company}:`)
     expect(withoutCompany).toContain("A short brief.")
   })
 })
