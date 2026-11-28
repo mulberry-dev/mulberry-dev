@@ -550,10 +550,25 @@ body:not(.dark) .about-portrait__img {
   font-size: 0.95rem;
 }
 
-.about-why__list li span:last-child {
+.about-why__list strong .type-copy,
+.about-why__list strong .type-copy__slot,
+.about-why__list strong .type-copy__ghost,
+.about-why__list strong .type-copy__live {
+  color: var(--brand-cyan);
+  -webkit-text-fill-color: currentcolor;
+}
+
+.about-why__list li > span:last-child > .type-copy {
   color: var(--color-text-muted);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  -webkit-text-fill-color: currentcolor;
+}
+
+.about-why__list li > span:last-child > .type-copy .type-copy__slot,
+.about-why__list li > span:last-child > .type-copy .type-copy__ghost,
+.about-why__list li > span:last-child > .type-copy .type-copy__live {
+  -webkit-text-fill-color: currentcolor;
 }
 
 @media (min-width: 768px) {
