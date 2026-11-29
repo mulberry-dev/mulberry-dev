@@ -1,5 +1,6 @@
 "use client"
 
+import { stripLocale } from "@/lib/locale"
 import { ParticlesEngine, type ParticlePhase } from "@/lib/particlesEngine"
 import { usePathname } from "next/navigation"
 import {
@@ -88,8 +89,10 @@ export const ParticlesProvider = ({ children }: { children: ReactNode }) => {
     releaseContent()
   }, [pathname, releaseContent])
 
+  const onAdmin = stripLocale(pathname).startsWith("/admin")
+
   useLayoutEffect(() => {
-    if (!layerMounted) {
+    if (!layerMounted || onAdmin) {
       return
     }
 
@@ -129,7 +132,7 @@ export const ParticlesProvider = ({ children }: { children: ReactNode }) => {
       engine.setContentRevealListener(null)
       engine.unmount()
     }
-  }, [layerMounted, reducedMotion, releaseContent])
+  }, [layerMounted, onAdmin, reducedMotion, releaseContent])
 
   const beginRouteTransition = useCallback(
     () => engineRef.current?.beginRouteTransition() ?? Promise.resolve(),
@@ -175,7 +178,7 @@ export const ParticlesProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <ParticlesContext.Provider value={value}>
-      {layerMounted ? (
+      {layerMounted && !onAdmin ? (
         <div
           className="particles-layer"
           data-phase={phase}

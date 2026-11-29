@@ -14,7 +14,7 @@
     "sweetalert2": "^11.26.26",
     "typescript": "6.0.3"
   },
-  "name": "this-is-santi-dev-frontend",
+  "name": "fe-mulberry",
   "private": true,
   "scripts": {
     "build": "next build",

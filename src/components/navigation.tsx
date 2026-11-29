@@ -471,6 +471,10 @@ const Navigation = () => {
     }
   }
 
+  if (stripLocale(pathname).startsWith("/admin")) {
+    return null
+  }
+
   return (
     <>
       <svg className="site-nav__filters" aria-hidden="true" focusable="false">

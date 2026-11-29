@@ -1,6 +1,7 @@
 import { isHoneypotTriggered, isTooFastSubmission } from "@/lib/contact/antiSpam"
 import { checkRateLimit } from "@/lib/contact/rateLimit"
 import { sendContactEmail } from "@/lib/contact/sendContactEmail"
+import { storeContactMessage } from "@/lib/contact/storeContact"
 import { validateContact } from "@/lib/contact/validateContact"
 
 export type ProcessResult = {
@@ -14,7 +15,7 @@ export type ProcessResult = {
  */
 export const processContactSubmission = async (
   body: unknown,
-  options: { clientKey?: string } = {}
+  options: { clientKey?: string; userAgent?: string } = {}
 ): Promise<ProcessResult> => {
   // Honeypot stays silent so bots get no signal. Instant submits used to
   // return a fake 200 (form said success, no email). They now return 429.
@@ -47,6 +48,17 @@ export const processContactSubmission = async (
     return {
       status: 400,
       body: { ok: false, error: validated.error }
+    }
+  }
+
+  const stored = await storeContactMessage(validated.data, {
+    ip: options.clientKey && options.clientKey !== "anonymous" ? options.clientKey : "",
+    userAgent: options.userAgent ?? ""
+  })
+  if (stored.duplicate) {
+    return {
+      status: 200,
+      body: { ok: true, confirmationSent: false }
     }
   }
 

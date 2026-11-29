@@ -1,4 +1,5 @@
 import DeferredAnalytics from "@/components/DeferredAnalytics"
+import VisitTracker from "@/components/VisitTracker"
 import Navigation from "@/components/navigation"
 import SiteShell from "@/components/SiteShell"
 import { ParticlesProvider } from "@/components/particles"
@@ -137,6 +138,7 @@ gtag('js', new Date());`
           }}
         />
         <LocaleJsonLd />
+        <VisitTracker />
         <a className="skip-link" href="#site-main">
           {messages.skipToContent}
         </a>

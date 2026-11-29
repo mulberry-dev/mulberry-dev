@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
 
 const next = vi.hoisted(() => vi.fn())
+const redirect = vi.hoisted(() => vi.fn((url: URL) => ({ redirected: url.pathname })))
 
 vi.mock("next/server", () => ({
   NextResponse: {
-    next
+    next,
+    redirect
   }
 }))
 
@@ -33,5 +35,19 @@ describe("proxy", () => {
     } as never)
     expect(english.request.headers.get("x-locale")).toBe("en")
     expect(config.matcher[0]).toContain("_next/static")
+  })
+
+  it("sends the Spanish admin url back to the real admin page", () => {
+    const url = new URL("http://localhost:3000/es/admin/login?error=google")
+    const nextUrl = Object.assign(url, { clone: () => url })
+    const result = proxy({
+      nextUrl,
+      headers: new Headers()
+    } as never)
+
+    expect(redirect).toHaveBeenCalled()
+    expect(result).toEqual({ redirected: "/admin/login" })
+    expect(url.pathname).toBe("/admin/login")
+    expect(url.search).toBe("?error=google")
   })
 })

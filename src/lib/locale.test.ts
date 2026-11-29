@@ -161,6 +161,12 @@ describe("locale helpers", () => {
     const already = runBootstrap({ pathname: "/es/about", stored: "es" })
     expect(already.location.replace).not.toHaveBeenCalled()
     expect(already.document.documentElement.lang).toBe("es")
+
+    const admin = runBootstrap({ pathname: "/admin/login", stored: "es" })
+    expect(admin.location.replace).not.toHaveBeenCalled()
+
+    const prefixed = runBootstrap({ pathname: "/es/admin/login", stored: "es" })
+    expect(prefixed.location.replace).toHaveBeenCalledWith("/admin/login")
   })
 
   it("keeps a stored english page on the unprefixed url", () => {

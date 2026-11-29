@@ -58,7 +58,10 @@ describe("contact route", () => {
     )
 
     expect(getClientKey).toHaveBeenCalled()
-    expect(processContactSubmission).toHaveBeenCalledWith({ name: "Ada" }, { clientKey: "203.0.113.4" })
+    expect(processContactSubmission).toHaveBeenCalledWith(
+      { name: "Ada" },
+      { clientKey: "203.0.113.4", userAgent: "" }
+    )
     expect(response.status).toBe(429)
     expect(response.headers.get("Retry-After")).toBe("12")
     expect(response.headers.get("Cache-Control")).toBe("no-store")
