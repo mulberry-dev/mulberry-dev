@@ -8,26 +8,26 @@ vi.mock("next/server", () => ({
   }
 }))
 
-import { config, middleware } from "@/middleware"
+import { config, proxy } from "@/proxy"
 
-describe("middleware", () => {
+describe("proxy", () => {
   it("stamps the locale header from the pathname", () => {
     next.mockImplementation((init) => init)
 
-    const spanish = middleware({
+    const spanish = proxy({
       nextUrl: { pathname: "/es/about" },
       headers: new Headers({ "x-test": "1" })
     } as never)
     expect(spanish.request.headers.get("x-locale")).toBe("es")
     expect(spanish.request.headers.get("x-test")).toBe("1")
 
-    const home = middleware({
+    const home = proxy({
       nextUrl: { pathname: "/es" },
       headers: new Headers()
     } as never)
     expect(home.request.headers.get("x-locale")).toBe("es")
 
-    const english = middleware({
+    const english = proxy({
       nextUrl: { pathname: "/esfoo" },
       headers: new Headers()
     } as never)

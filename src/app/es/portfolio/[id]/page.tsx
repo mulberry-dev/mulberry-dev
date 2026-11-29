@@ -8,19 +8,24 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 type PageProps = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
+
+export const dynamic = "force-static"
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return projects.map(project => ({ id: String(project.id) }))
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  return projectPageMetadata(params.id, "es")
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params
+  return projectPageMetadata(id, "es")
 }
 
-const Page = ({ params }: PageProps) => {
-  const project = projects.find(item => String(item.id) === params.id)
+const Page = async ({ params }: PageProps) => {
+  const { id } = await params
+  const project = projects.find(item => String(item.id) === id)
 
   if (!project) {
     notFound()
@@ -32,18 +37,18 @@ const Page = ({ params }: PageProps) => {
     <>
       <JsonLd
         data={[
-          projectJsonLd(params.id, "es"),
+          projectJsonLd(id, "es"),
           breadcrumbJsonLd(
             [
               { name: messages.nav.home, path: "/" },
               { name: messages.nav.portfolio, path: "/portfolio" },
-              { name: messages.projects[params.id]?.name ?? project.name, path: `/portfolio/${params.id}` }
+              { name: messages.projects[id]?.name ?? project.name, path: `/portfolio/${id}` }
             ],
             "es"
           )
         ]}
       />
-      <ProjectDetails id={params.id} />
+      <ProjectDetails id={id} />
     </>
   )
 }

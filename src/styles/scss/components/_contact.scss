@@ -323,6 +323,7 @@ body:not(.dark) .contact-channel__icon {
 }
 
 .contact-channel__whatsapp {
+  position: relative;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -330,22 +331,26 @@ body:not(.dark) .contact-channel__icon {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  border: 1px solid var(--border-subtle);
+  border: 0;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--brand-cyan) 8%, transparent);
-  color: var(--color-text);
+  background: transparent;
+  color: inherit;
   text-decoration: none;
 }
 
 .contact-channel__whatsapp svg {
-  width: 18px;
-  height: 18px;
+  width: 34px;
+  height: 34px;
+  filter: brightness(0.8) drop-shadow(0 1px 1.5px rgb(0 0 0 / 32%));
+  transition:
+    transform 0.28s var(--ease-out),
+    filter 0.28s var(--ease-out);
 }
 
-.contact-channel__whatsapp:hover,
-.contact-channel__whatsapp:focus-visible {
-  border-color: var(--brand-cyan);
-  color: var(--brand-cyan);
+.contact-channel__whatsapp:hover svg,
+.contact-channel__whatsapp:focus-visible svg {
+  filter: brightness(1) drop-shadow(0 1px 1.5px rgb(0 0 0 / 32%));
+  transform: scale(1.06);
 }
 
 .contact-channel__whatsapp:focus-visible {
@@ -354,6 +359,7 @@ body:not(.dark) .contact-channel__icon {
 }
 
 .contact-channel__copy-btn {
+  position: relative;
   grid-column: 4;
   grid-row: 1;
   align-self: center;
@@ -386,6 +392,39 @@ body:not(.dark) .contact-channel__icon {
 .contact-channel__copy-btn:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+.contact-channel__tooltip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  z-index: 2;
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface-glass) 94%, transparent);
+  @include glass-blur;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-transform: none;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%) translateX(4px);
+  transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out),
+    visibility 0.16s;
+}
+
+.contact-channel__copy-btn:focus-visible .contact-channel__tooltip,
+.contact-channel__whatsapp:focus-visible .contact-channel__tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
 }
 
 .contact-channel:hover,
@@ -435,5 +474,14 @@ body:not(.dark) .contact-channel__icon {
 
   .contact-channel__meta {
     flex-wrap: wrap;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-channel__copy-btn:hover .contact-channel__tooltip,
+  .contact-channel__whatsapp:hover .contact-channel__tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%);
   }
 }

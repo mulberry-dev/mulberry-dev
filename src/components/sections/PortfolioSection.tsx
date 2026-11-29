@@ -225,7 +225,7 @@ const ArchiveCard = ({ project }: { project: Project }) => {
         </div>
         <div className="archive-card__media">
           <Image
-            src={project.thumbnail}
+            src={project.img}
             alt={`${project.name} — ${project.teaser}`}
             width={400}
             height={220}

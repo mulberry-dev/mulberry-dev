@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 14 App Router, React 18, TypeScript (strict), Sass. Node `24.x`. Path alias: `@/*` → `src/*`.
+Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 16 App Router, React 19, TypeScript (strict), Sass. Node `24.x`. Path alias: `@/*` → `src/*`.
 
 ## Agent chat
 
@@ -11,7 +11,7 @@ Personal site for Santiago Morera (`mulberry-dev.com`). Next.js 14 App Router, R
 ```bash
 npm run dev     # local server
 npm run build   # production build (required before every push to main)
-npm run lint    # next lint (core-web-vitals)
+npm run lint    # eslint (core-web-vitals)
 npm test        # vitest unit suite
 ```
 
@@ -21,12 +21,13 @@ GitHub Actions and Vercel both run `next build`. A green local `dev` server is *
 
 Before every push to `main` (or any PR that deploys):
 
-1. Run `npm run build` and fix every error. Next typechecks the app; failures here fail CI and Vercel.
-2. Run `npm test` when you touch logic under `src/lib`, `src/test`, hooks, or API routes.
-3. Keep Vitest-only files out of the Next typecheck graph: `tsconfig.json` must exclude `**/*.test.ts(x)`, `src/test`, and `vitest.config.mts`. Do **not** put production code inside `src/test/`.
-4. Polyfills in `src/test/setup.ts` must stay type-safe if that file is ever included again (avoid `private` fields pushed into public record arrays).
-5. Do not invent a second sticky/held scroll for section heroes. Reuse `HeldHeroScene` + `_held-hero.scss` (Home and Services already share it). Forking Services scroll CSS caused Safari mobile bounce.
-6. Mid-page held scenes (Services) are more sensitive than Home (top of page). Keep sticky height on **`svh` only** (never `dvh`), measure scroll in document space inside `ScrollScene`, and do not put heavy siblings inside the sticky track. Scope scene queries to `#services .held-hero-scene` so Home is never matched by mistake.
+1. Run `npm run build` and fix every error. Next typechecks the app; failures here fail CI and Vercel. GitHub Actions runs this as `npm ci` then `npm run build --if-present` in job `build (24.x)` (`.github/workflows/node.js.yml`). `npm ci` can pass while that build step exits 1. The Actions summary only shows "Process completed with exit code 1" — that line means the production build failed. Open the failed step log if you can; otherwise reproduce it with a local `npm run build`. Do not push again until that command is green.
+2. Check the same workflow for the Node 20 actions warning before pushing. `actions/checkout@v4` and `actions/setup-node@v4` still target Node.js 20. Runners no longer ship Node 20 (removed 23 September 2026) and force those actions onto Node 24, which annotates every run: "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4." That warning does not by itself fail the job, but it must be gone before a push to `main`. Use a Node 24 major of both actions (`@v5` or newer). Keep the app on Node `24.x` via `node-version` in the matrix; this check is the actions' runtime, not `engines.node`.
+3. Run `npm test` when you touch logic under `src/lib`, `src/test`, hooks, or API routes.
+4. Keep Vitest-only files out of the Next typecheck graph: `tsconfig.json` must exclude `**/*.test.ts(x)`, `src/test`, and `vitest.config.mts`. Do **not** put production code inside `src/test/`.
+5. Polyfills in `src/test/setup.ts` must stay type-safe if that file is ever included again (avoid `private` fields pushed into public record arrays).
+6. Do not invent a second sticky/held scroll for section heroes. Reuse `HeldHeroScene` + `_held-hero.scss` (Home and Services already share it). Forking Services scroll CSS caused Safari mobile bounce.
+7. Mid-page held scenes (Services) are more sensitive than Home (top of page). Keep sticky height on **`svh` only** (never `dvh`), measure scroll in document space inside `ScrollScene`, and do not put heavy siblings inside the sticky track. Scope scene queries to `#services .held-hero-scene` so Home is never matched by mistake.
 
 If CI or Vercel fails after a push, fix the build locally with `npm run build`, then push again — do not “retry” a broken commit.
 
@@ -38,7 +39,7 @@ Section routes (`/`, `/skills`, `/portfolio`, `/process`, `/about`, `/certificat
 - `SiteExperience` renders `HomeSection` plus lazy sections and scrolls to the active one via `src/lib/sectionNav.ts`.
 - Project detail (`/portfolio/[id]`) is a real page that renders `ProjectDetails`.
 
-English is the default locale (no prefix). Spanish lives under `/es` (see `src/lib/locale.ts`). Every section and project page exists twice: `src/app/...` and `src/app/es/...`. Middleware only sets `x-locale`. The selected locale is stored in `localStorage` (`mulberry-locale`) and restored on every visit by `LOCALE_BOOTSTRAP_SCRIPT` in `src/app/layout.tsx`. `LanguageSwitch` writes the preference when the user toggles language.
+English is the default locale (no prefix). Spanish lives under `/es` (see `src/lib/locale.ts`). Every section and project page exists twice: `src/app/...` and `src/app/es/...`. `src/proxy.ts` only sets `x-locale` (Next.js 16 proxy; do not add `middleware.ts` back). The selected locale is stored in `localStorage` (`mulberry-locale`) and restored on every visit by `LOCALE_BOOTSTRAP_SCRIPT` in `src/app/layout.tsx`. `LanguageSwitch` writes the preference when the user toggles language.
 
 When adding a section or route, update **both** locale trees, `src/data/navegation.ts` (`sections` for scroll/SEO, `links` for primary nav), `src/i18n/types.ts`, `src/i18n/en.ts`, `src/i18n/es.ts`, `src/lib/sectionNav.ts`, `SiteExperience`, and `src/app/sitemap.ts`. `/certifications` stays a section URL but is not in primary nav.
 
@@ -81,3 +82,13 @@ Metadata: `sectionPageMetadata(path, locale)` and `projectPageMetadata(id, local
 - Do not commit secrets or change `GOOGLE_SITE_VERIFICATION` / analytics IDs unless asked.
 - Do not ship to `main` without a passing `npm run build`.
 - After UI, layout, routing, or copy changes, verify in the browser: both locales, the section you touched, and at least one neighboring section plus a project detail page.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

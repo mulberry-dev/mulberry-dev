@@ -614,6 +614,9 @@ const Contact = () => {
                           aria-label={`${t.contact.whatsapp} ${t.contact.opensTab}`}
                         >
                           <SiteIcon name="whatsapp" />
+                          <span className="contact-channel__tooltip" aria-hidden="true">
+                            {t.contact.whatsapp}
+                          </span>
                         </a>
                       ) : null}
                     </div>
@@ -624,6 +627,9 @@ const Contact = () => {
                       onClick={() => copyChannel(option.id, value)}
                     >
                       <SiteIcon name={copied ? "check" : "copy"} />
+                      <span className="contact-channel__tooltip" aria-hidden="true">
+                        {copied ? t.contact.copied : `${t.contact.copy} ${copy.title}`}
+                      </span>
                     </button>
                   </li>
                   )
