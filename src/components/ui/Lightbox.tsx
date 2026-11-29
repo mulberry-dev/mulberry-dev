@@ -57,9 +57,10 @@ const invertFromOrigin = (origin: LightboxOrigin, dest: DOMRect) => {
 }
 
 const fitFrame = (withNav: boolean) => {
-  const sideGutter = withNav ? 120 : 32
+  const narrow = window.innerWidth < 768
+  const sideGutter = withNav ? (narrow ? 52 : 112) : 24
   const maxW = Math.min(window.innerWidth - sideGutter * 2, 1120)
-  const maxH = Math.min(window.innerHeight * 0.74, 820)
+  const maxH = Math.min(window.innerHeight * (narrow ? 0.68 : 0.74), 820)
   let width = Math.max(maxW, 160)
   let height = width / CERT_ASPECT
 
