@@ -300,6 +300,8 @@ export const en: Messages = {
     close: "Close fullscreen certificate",
     previous: "Previous certificate",
     next: "Next certificate",
+    previousTip: "Previous",
+    nextTip: "Next",
     metrics: [
       { value: "6+", label: "Years shipping products" },
       { value: "17", label: "Projects in this portfolio" },
@@ -342,11 +344,27 @@ export const en: Messages = {
     startConversation: "start a project",
     selectChannel: "Or reach me directly",
     opensTab: "(opens in a new tab)",
+    copy: "Copy",
+    copied: "Copied",
+    whatsapp: "WhatsApp",
     form: {
       name: "Name",
       email: "Email",
       company: "Company / business",
       companyOptional: "optional",
+      interest: "Product or service",
+      interestPlaceholder: "What are you interested in?",
+      interests: {
+        "web-app": "Custom web application",
+        website: "Business website",
+        mvp: "MVP and product development",
+        integrations: "Systems and integrations",
+        fullstack: "Full-stack delivery",
+        modernization: "Legacy modernization",
+        other: "Other"
+      },
+      interestOther: "Which one?",
+      interestOtherPlaceholder: "The product or service you need",
       project: "Tell me about your project",
       submit: "Send",
       sending: "Sending…",
@@ -364,6 +382,11 @@ export const en: Messages = {
         emailInvalid: "That email does not look valid.",
         emailLong: "That email is too long.",
         companyLong: "That company name is too long.",
+        interestRequired: "Select the product or service you are interested in.",
+        interestInvalid: "That option is not valid.",
+        interestOtherRequired: "Tell me which product or service you need.",
+        interestOtherShort: "Add a little more detail.",
+        interestOtherLong: "That text is too long.",
         projectRequired: "Please tell me a bit about the project.",
         projectShort: "Add a little more detail (at least 12 characters).",
         projectLong: "That message is too long."
@@ -379,6 +402,7 @@ export const en: Messages = {
         name: "Name",
         email: "Email",
         company: "Company / business",
+        interest: "Product or service",
         project: "Project brief"
       },
       visitor: {
@@ -416,7 +440,7 @@ export const en: Messages = {
       },
       phone: {
         title: "Phone",
-        description: "+52 55-15-61-46-45",
+        description: "Call or write on WhatsApp.",
         cta: "Call"
       },
       linkedin: {

@@ -16,7 +16,6 @@ type LightboxProps = {
   alt: string
   origin: LightboxOrigin
   getOrigin?: () => LightboxOrigin | null
-  aspectRatio?: number
   onClose: () => void
   onPrevious?: () => void
   onNext?: () => void
@@ -26,12 +25,25 @@ type LightboxProps = {
   closeLabel?: string
   previousLabel?: string
   nextLabel?: string
+  previousTooltip?: string
+  nextTooltip?: string
+}
+
+type SlideDirection = -1 | 0 | 1
+
+type Slide = {
+  src: string
+  alt: string
+  dir: SlideDirection
 }
 
 const OPEN_MS = 540
 const CLOSE_MS = 620
+const SLIDE_MS = 480
 const OPEN_EASE = "cubic-bezier(0.4, 0, 0.2, 1)"
 const CLOSE_EASE = "cubic-bezier(0.45, 0.02, 0.1, 1)"
+// Most certificates share this canvas. One frame keeps navigation from resizing.
+const CERT_ASPECT = 1620 / 1260
 
 const invertFromOrigin = (origin: LightboxOrigin, dest: DOMRect) => {
   const originX = origin.left + origin.width / 2
@@ -44,16 +56,16 @@ const invertFromOrigin = (origin: LightboxOrigin, dest: DOMRect) => {
   return `translate(${originX - destX}px, ${originY - destY}px) scale(${scaleX}, ${scaleY})`
 }
 
-const fitFrame = (aspect: number, withNav: boolean) => {
+const fitFrame = (withNav: boolean) => {
   const sideGutter = withNav ? 120 : 32
-  const maxW = Math.min(window.innerWidth - sideGutter * 2, 1280)
-  const maxH = Math.min(window.innerHeight * 0.78, 860)
+  const maxW = Math.min(window.innerWidth - sideGutter * 2, 1120)
+  const maxH = Math.min(window.innerHeight * 0.74, 820)
   let width = Math.max(maxW, 160)
-  let height = width / aspect
+  let height = width / CERT_ASPECT
 
   if (height > maxH) {
     height = maxH
-    width = height * aspect
+    width = height * CERT_ASPECT
   }
 
   return { width, height }
@@ -84,7 +96,6 @@ const Lightbox = ({
   alt,
   origin,
   getOrigin,
-  aspectRatio = 1.5,
   onClose,
   onPrevious,
   onNext,
@@ -93,21 +104,46 @@ const Lightbox = ({
   counter,
   closeLabel = "Close fullscreen certificate",
   previousLabel = "Previous certificate",
-  nextLabel = "Next certificate"
+  nextLabel = "Next certificate",
+  previousTooltip = "Previous",
+  nextTooltip = "Next"
 }: LightboxProps) => {
   const closeRef = useRef<HTMLButtonElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const closingRef = useRef(false)
   const openedRef = useRef(false)
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
+  const directionRef = useRef<1 | -1>(1)
   const [ready, setReady] = useState(false)
   const [closing, setClosing] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [current, setCurrent] = useState<Slide>({ src, alt, dir: 0 })
+  const [outgoing, setOutgoing] = useState<Slide | null>(null)
   const canNavigate = Boolean((hasPrevious && onPrevious) || (hasNext && onNext))
+
+  if (src !== current.src) {
+    setOutgoing({
+      src: current.src,
+      alt: current.alt,
+      dir: directionRef.current
+    })
+    setCurrent({ src, alt, dir: directionRef.current })
+  } else if (alt !== current.alt) {
+    setCurrent(slide => ({ ...slide, alt }))
+  }
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  useEffect(() => {
+    if (!outgoing) {
+      return
+    }
+
+    const timeout = window.setTimeout(() => setOutgoing(null), SLIDE_MS)
+    return () => window.clearTimeout(timeout)
+  }, [outgoing])
 
   const reduceMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -139,7 +175,7 @@ const Lightbox = ({
       return
     }
 
-    const size = fitFrame(aspectRatio, canNavigate)
+    const size = fitFrame(canNavigate)
     frame.style.width = `${size.width}px`
     frame.style.height = `${size.height}px`
 
@@ -147,9 +183,6 @@ const Lightbox = ({
     const reduced = reduceMotion()
 
     if (openedRef.current) {
-      if (!reduced) {
-        frame.style.transition = `width 280ms ${OPEN_EASE}, height 280ms ${OPEN_EASE}`
-      }
       return
     }
 
@@ -172,7 +205,27 @@ const Lightbox = ({
     })
 
     return () => window.cancelAnimationFrame(openId)
-  }, [aspectRatio, canNavigate, mounted, origin])
+  }, [canNavigate, mounted, origin])
+
+  useEffect(() => {
+    if (!mounted) {
+      return
+    }
+
+    const onResize = () => {
+      const frame = frameRef.current
+      if (!frame || !openedRef.current || closingRef.current) {
+        return
+      }
+
+      const size = fitFrame(canNavigate)
+      frame.style.width = `${size.width}px`
+      frame.style.height = `${size.height}px`
+    }
+
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [canNavigate, mounted])
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
@@ -190,11 +243,13 @@ const Lightbox = ({
 
       if (event.key === "ArrowLeft" && hasPrevious) {
         event.preventDefault()
+        directionRef.current = -1
         onPrevious?.()
       }
 
       if (event.key === "ArrowRight" && hasNext) {
         event.preventDefault()
+        directionRef.current = 1
         onNext?.()
       }
     }
@@ -213,10 +268,33 @@ const Lightbox = ({
 
   const stateClass = [
     ready ? "is-ready" : "",
-    closing ? "is-closing" : ""
+    closing ? "is-closing" : "",
+    current.dir !== 0 ? "is-sliding" : ""
   ]
     .filter(Boolean)
     .join(" ")
+
+  const slideClass = (dir: SlideDirection, role: "entering" | "leaving") => {
+    if (dir === 0) {
+      return "certs-lightbox__slide"
+    }
+
+    const motion = dir > 0 ? "is-forward" : "is-back"
+    return `certs-lightbox__slide is-${role} ${motion}`
+  }
+
+  const go = (dir: 1 | -1) => {
+    if (closingRef.current || !ready) {
+      return
+    }
+
+    directionRef.current = dir
+    if (dir < 0) {
+      onPrevious?.()
+    } else {
+      onNext?.()
+    }
+  }
 
   return createPortal(
     <div
@@ -244,22 +322,28 @@ const Lightbox = ({
         <button
           type="button"
           className="certs-lightbox__nav certs-lightbox__nav--prev"
-          onClick={onPrevious}
+          onClick={() => go(-1)}
           disabled={!ready}
           aria-label={previousLabel}
         >
           <NavChevron direction="prev" />
+          <span className="certs-lightbox__tooltip" aria-hidden="true">
+            {previousTooltip}
+          </span>
         </button>
       ) : null}
       {hasNext && onNext ? (
         <button
           type="button"
           className="certs-lightbox__nav certs-lightbox__nav--next"
-          onClick={onNext}
+          onClick={() => go(1)}
           disabled={!ready}
           aria-label={nextLabel}
         >
           <NavChevron direction="next" />
+          <span className="certs-lightbox__tooltip" aria-hidden="true">
+            {nextTooltip}
+          </span>
         </button>
       ) : null}
       <div className="certs-lightbox__stage">
@@ -288,31 +372,55 @@ const Lightbox = ({
             }
 
             if (dx > 0 && hasPrevious) {
-              onPrevious?.()
+              go(-1)
               return
             }
 
             if (dx < 0 && hasNext) {
-              onNext?.()
+              go(1)
             }
           }}
           onPointerCancel={() => {
             swipeRef.current = null
           }}
         >
-          <Image
-            src={src}
-            alt={alt}
-            fill
-            sizes="96vw"
-            priority
-            className="certs-lightbox__image"
-          />
+          {outgoing ? (
+            <div
+              className={slideClass(outgoing.dir, "leaving")}
+              aria-hidden="true"
+            >
+              <Image
+                src={outgoing.src}
+                alt=""
+                fill
+                sizes="96vw"
+                draggable={false}
+                className="certs-lightbox__image"
+              />
+            </div>
+          ) : null}
+          <div key={current.src} className={slideClass(current.dir, "entering")}>
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="96vw"
+              priority
+              draggable={false}
+              className="certs-lightbox__image"
+            />
+          </div>
         </div>
       </div>
       <div className="certs-lightbox__meta">
-        <p className="certs-lightbox__title">{alt}</p>
-        {counter ? <p className="certs-lightbox__counter">{counter}</p> : null}
+        <p key={current.alt} className="certs-lightbox__title">
+          {current.alt}
+        </p>
+        {counter ? (
+          <p key={counter} className="certs-lightbox__counter">
+            {counter}
+          </p>
+        ) : null}
       </div>
     </div>,
     document.body

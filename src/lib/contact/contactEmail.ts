@@ -7,6 +7,7 @@ import {
 } from "@/data/site"
 import { getMessages } from "@/i18n"
 import type { Locale } from "@/lib/locale"
+import { formatContactInterest } from "@/lib/contact/interestLabel"
 import type { ContactLead } from "@/lib/contact/validateContact"
 
 type MailRole = "visitor" | "owner"
@@ -125,6 +126,12 @@ export const buildContactMail = (role: MailRole, lead: ContactLead) => {
       ? interpolate(t.owner.replyHint, vars)
       : interpolate(t.visitor.band, vars)
 
+  const interestValue = formatContactInterest(
+    lead.locale,
+    lead.interest,
+    lead.interestOther
+  )
+
   const fieldsHtml = [
     fieldRow(t.fields.name, escapeHtml(lead.name)),
     fieldRow(
@@ -132,6 +139,7 @@ export const buildContactMail = (role: MailRole, lead: ContactLead) => {
       `<a href="mailto:${escapeHtml(lead.email)}" style="color:${C.cyan};text-decoration:underline;word-break:break-all;">${escapeHtml(lead.email)}</a>`
     ),
     lead.company ? fieldRow(t.fields.company, escapeHtml(lead.company)) : "",
+    fieldRow(t.fields.interest, escapeHtml(interestValue)),
     fieldRow(t.fields.project, textBlock(lead.project))
   ].join("")
 
@@ -139,6 +147,7 @@ export const buildContactMail = (role: MailRole, lead: ContactLead) => {
     `${t.fields.name}: ${lead.name}`,
     `${t.fields.email}: ${lead.email}`,
     lead.company ? `${t.fields.company}: ${lead.company}` : "",
+    `${t.fields.interest}: ${interestValue}`,
     `${t.fields.project}:`,
     lead.project
   ].filter(Boolean)

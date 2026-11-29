@@ -3,13 +3,16 @@ export const SITE_URL = "https://mulberry-dev.com"
 export const LINKEDIN_URL = "https://www.linkedin.com/in/mulberry-dev/"
 export const GITHUB_URL = "https://github.com/mulberry-dev"
 export const CONTACT_EMAIL = "mulberry.developer@gmail.com"
-export const CONTACT_PHONE = "+52 55-15-61-46-45"
-export const CONTACT_PHONE_TEL = "+525515614645"
+export const CONTACT_PHONE = "+52 55 6115 4645"
+export const CONTACT_PHONE_TEL = "+525561154645"
+export const CONTACT_WHATSAPP_URL = "https://wa.me/525561154645"
 /** Set this to your Calendly link. When empty, the call option is hidden. */
 export const CALENDLY_URL = ""
 export const COPYRIGHT_NAME = "mulberry-dev"
 export const GOOGLE_SITE_VERIFICATION =
   "KPJLJW_RWEqHdG8VMF-dfc984l-r0PfqYiDQ9G4vm-o"
+/** Google tag container for Google Ads. One tag per page. */
+export const GOOGLE_TAG_ID = "GTM-T6HS6NQ6"
 
 export const AUTHOR_NAME = "Santiago Morera"
 export const AUTHOR_ROLE = "Senior Full Stack Engineer"

@@ -7,6 +7,8 @@ const lead: ContactLead = {
   name: "Ada",
   email: "ada@example.com",
   company: "",
+  interest: "web-app",
+  interestOther: "",
   project: "A project brief.",
   locale: "en",
   submittedAt: "2026-03-01T15:04:00.000Z"

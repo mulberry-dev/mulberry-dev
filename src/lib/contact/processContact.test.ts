@@ -12,6 +12,8 @@ const lead = {
   name: "Ada Lovelace",
   email: "ada@example.com",
   company: "Analytical",
+  interest: "web-app",
+  interestOther: "",
   project: "A bilingual portfolio with a contact form.",
   locale: "en",
   submittedAt: "2026-03-01T12:00:00.000Z",

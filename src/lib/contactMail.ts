@@ -1,11 +1,15 @@
+import type { ContactInterestId } from "@/data/contact"
 import { CONTACT_EMAIL } from "@/data/site"
 import { getMessages } from "@/i18n"
+import { formatContactInterest } from "@/lib/contact/interestLabel"
 import type { Locale } from "@/lib/locale"
 
 export type ContactPayload = {
   name: string
   email: string
   company: string
+  interest: ContactInterestId
+  interestOther: string
   project: string
   locale: Locale
   website?: string
@@ -51,6 +55,8 @@ export const sendContactMails = async (
         name: payload.name,
         email: payload.email,
         company: payload.company,
+        interest: payload.interest,
+        interestOther: payload.interestOther,
         project: payload.project,
         locale: payload.locale,
         website: payload.website ?? "",
@@ -89,6 +95,7 @@ export const contactMailtoHref = (payload: ContactPayload) => {
     `Name: ${payload.name}`,
     `Email: ${payload.email}`,
     payload.company ? `Company: ${payload.company}` : "",
+    `${t.fields.interest}: ${formatContactInterest(payload.locale, payload.interest, payload.interestOther)}`,
     "",
     payload.project
   ]

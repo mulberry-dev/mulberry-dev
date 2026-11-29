@@ -8,6 +8,18 @@ import {
   LINKEDIN_URL
 } from "@/data/site"
 
+export const CONTACT_INTERESTS = [
+  "web-app",
+  "website",
+  "mvp",
+  "integrations",
+  "fullstack",
+  "modernization",
+  "other"
+] as const
+
+export type ContactInterestId = (typeof CONTACT_INTERESTS)[number]
+
 export const CONTACT_INTRO = {
   availability: "Available for new opportunities"
 } as const

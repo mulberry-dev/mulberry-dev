@@ -9,7 +9,13 @@ import Reveal, { RevealGroup } from "@/components/ui/Reveal"
 import SiteIcon from "@/components/ui/SiteIcon"
 import StatusDot from "@/components/terminal/StatusDot"
 import WorkspaceHeader from "@/components/terminal/WorkspaceHeader"
-import { CONTACT_OPTIONS } from "@/data/contact"
+import {
+  CONTACT_INTERESTS,
+  CONTACT_OPTIONS,
+  type ContactInterestId,
+  type ContactOption
+} from "@/data/contact"
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_WHATSAPP_URL } from "@/data/site"
 import { WORKSPACE } from "@/data/workspace"
 import { useI18n } from "@/i18n/useI18n"
 import type { Messages } from "@/i18n/types"
@@ -23,11 +29,27 @@ import {
   type ContactFieldErrors
 } from "@/lib/contact/validateContact"
 import { padCount } from "@/lib/projects"
-import { FormEvent, useRef, useState } from "react"
+import { FormEvent, useEffect, useRef, useState } from "react"
 
 type FormStatus = "idle" | "sending" | "success" | "partial" | "error" | "rateLimited"
 
-const FIELD_ORDER: ContactField[] = ["name", "email", "company", "project"]
+const FIELD_ORDER: ContactField[] = [
+  "name",
+  "email",
+  "company",
+  "interest",
+  "interestOther",
+  "project"
+]
+
+const FIELD_IDS: Record<ContactField, string> = {
+  name: "contact-name",
+  email: "contact-email",
+  company: "contact-company",
+  interest: "contact-interest",
+  interestOther: "contact-interest-other",
+  project: "contact-project"
+}
 
 const fieldErrorCopy = (
   errors: {
@@ -38,6 +60,11 @@ const fieldErrorCopy = (
     emailInvalid: string
     emailLong: string
     companyLong: string
+    interestRequired: string
+    interestInvalid: string
+    interestOtherRequired: string
+    interestOtherShort: string
+    interestOtherLong: string
     projectRequired: string
     projectShort: string
     projectLong: string
@@ -54,11 +81,22 @@ const fieldErrorCopy = (
     email_invalid: errors.emailInvalid,
     email_long: errors.emailLong,
     company_long: errors.companyLong,
+    interest_required: errors.interestRequired,
+    interest_invalid: errors.interestInvalid,
+    interest_other_required: errors.interestOtherRequired,
+    interest_other_short: errors.interestOtherShort,
+    interest_other_long: errors.interestOtherLong,
     project_required: errors.projectRequired,
     project_short: errors.projectShort,
     project_long: errors.projectLong
   }
   return map[code] || fallback
+}
+
+const channelValue = (option: ContactOption) => {
+  if (option.id === "email") return CONTACT_EMAIL
+  if (option.id === "phone") return CONTACT_PHONE
+  return option.href
 }
 
 const optionCopy = (options: Messages["contact"]["options"], id: string) => {
@@ -77,21 +115,34 @@ const Contact = () => {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [company, setCompany] = useState("")
+  const [interest, setInterest] = useState("")
+  const [interestOther, setInterestOther] = useState("")
   const [project, setProject] = useState("")
   const [honeypot, setHoneypot] = useState("")
   const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({})
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const formOpenedAtRef = useRef(new Date().toISOString())
+  const copiedTimer = useRef<number | null>(null)
+
+  useEffect(
+    () => () => {
+      if (copiedTimer.current) window.clearTimeout(copiedTimer.current)
+    },
+    []
+  )
   const selected =
     CONTACT_OPTIONS.find(option => option.id === active) ?? CONTACT_OPTIONS[0]
   const fieldMessage = (code: string | undefined) =>
     fieldErrorCopy(t.contact.form.errors, t.contact.form.error, code)
 
-  const values = { name, email, company, project }
+  const values = { name, email, company, interest, interestOther, project }
 
   const setFieldValue = (field: ContactField, value: string) => {
     if (field === "name") setName(value)
     if (field === "email") setEmail(value)
     if (field === "company") setCompany(value)
+    if (field === "interest") setInterest(value)
+    if (field === "interestOther") setInterestOther(value)
     if (field === "project") setProject(value)
     setFieldErrors(current => {
       if (!current[field]) return current
@@ -105,7 +156,10 @@ const Contact = () => {
   }
 
   const showFieldError = (field: ContactField, raw: string) => {
-    const error = getContactFieldError(field, raw)
+    const error = getContactFieldError(field, raw, {
+      ...values,
+      [field]: raw
+    })
     setFieldErrors(current => {
       if (!error) {
         if (!current[field]) return current
@@ -118,13 +172,15 @@ const Contact = () => {
   }
 
   const focusField = (field: ContactField) => {
-    document.getElementById(`contact-${field}`)?.focus()
+    document.getElementById(FIELD_IDS[field])?.focus()
   }
 
   const resetForm = () => {
     setName("")
     setEmail("")
     setCompany("")
+    setInterest("")
+    setInterestOther("")
     setProject("")
     setHoneypot("")
     formOpenedAtRef.current = new Date().toISOString()
@@ -167,18 +223,30 @@ const Contact = () => {
     setStatus("error")
   }
 
+  const copyChannel = async (id: string, value: string) => {
+    setCopiedId(id)
+    if (copiedTimer.current) window.clearTimeout(copiedTimer.current)
+    copiedTimer.current = window.setTimeout(() => {
+      setCopiedId(current => (current === id ? null : current))
+    }, 1600)
+
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      const area = document.createElement("textarea")
+      area.value = value
+      area.setAttribute("readonly", "")
+      area.style.position = "fixed"
+      area.style.left = "-9999px"
+      document.body.appendChild(area)
+      area.select()
+      document.execCommand("copy")
+      area.remove()
+    }
+  }
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-
-    const payload = {
-      name: name.trim(),
-      email: email.trim(),
-      company: company.trim(),
-      project: project.trim(),
-      locale,
-      website: honeypot,
-      formOpenedAt: formOpenedAtRef.current
-    }
 
     const errors = getContactFieldErrors(values)
     if (Object.keys(errors).length > 0) {
@@ -187,6 +255,18 @@ const Contact = () => {
       const firstInvalid = FIELD_ORDER.find(field => errors[field])
       if (firstInvalid) focusField(firstInvalid)
       return
+    }
+
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      company: company.trim(),
+      interest: interest.trim() as ContactInterestId,
+      interestOther: interest === "other" ? interestOther.trim() : "",
+      project: project.trim(),
+      locale,
+      website: honeypot,
+      formOpenedAt: formOpenedAtRef.current
     }
 
     setStatus("sending")
@@ -310,6 +390,91 @@ const Contact = () => {
                 ) : null}
               </label>
               <label
+                className={`contact-field${fieldErrors.interest ? " is-invalid" : ""}`}
+                htmlFor="contact-interest"
+              >
+                <span>{t.contact.form.interest}</span>
+                <span className="contact-select">
+                  <select
+                    id="contact-interest"
+                    name="interest"
+                    required
+                    value={interest}
+                    className={interest ? undefined : "is-empty"}
+                    aria-invalid={Boolean(fieldErrors.interest)}
+                    aria-describedby={
+                      fieldErrors.interest ? "contact-interest-error" : undefined
+                    }
+                    onChange={event => {
+                      const next = event.target.value
+                      setFieldValue("interest", next)
+                      if (next === "other") {
+                        window.requestAnimationFrame(() => {
+                          document.getElementById("contact-interest-other")?.focus()
+                        })
+                      } else {
+                        setInterestOther("")
+                        setFieldErrors(current => {
+                          if (!current.interestOther) return current
+                          const nextErrors = { ...current }
+                          delete nextErrors.interestOther
+                          return nextErrors
+                        })
+                      }
+                    }}
+                    onBlur={event => showFieldError("interest", event.target.value)}
+                  >
+                    <option value="" disabled>
+                      {t.contact.form.interestPlaceholder}
+                    </option>
+                    {CONTACT_INTERESTS.map(id => (
+                      <option key={id} value={id}>
+                        {t.contact.form.interests[id]}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+                {fieldErrors.interest ? (
+                  <span className="contact-field__error" id="contact-interest-error" role="alert">
+                    {fieldMessage(fieldErrors.interest)}
+                  </span>
+                ) : null}
+              </label>
+              {interest === "other" ? (
+                <label
+                  className={`contact-field${fieldErrors.interestOther ? " is-invalid" : ""}`}
+                  htmlFor="contact-interest-other"
+                >
+                  <span>{t.contact.form.interestOther}</span>
+                  <input
+                    id="contact-interest-other"
+                    type="text"
+                    name="interest_other"
+                    autoComplete="off"
+                    required
+                    minLength={CONTACT_LIMITS.interestOtherMin}
+                    maxLength={CONTACT_LIMITS.interestOtherMax}
+                    placeholder={t.contact.form.interestOtherPlaceholder}
+                    value={interestOther}
+                    aria-invalid={Boolean(fieldErrors.interestOther)}
+                    aria-describedby={
+                      fieldErrors.interestOther ? "contact-interest-other-error" : undefined
+                    }
+                    onChange={event => setFieldValue("interestOther", event.target.value)}
+                    onBlur={event => showFieldError("interestOther", event.target.value)}
+                  />
+                  {fieldErrors.interestOther ? (
+                    <span
+                      className="contact-field__error"
+                      id="contact-interest-other-error"
+                      role="alert"
+                    >
+                      {fieldMessage(fieldErrors.interestOther)}
+                    </span>
+                  ) : null}
+                </label>
+              ) : null}
+              <label
                 className={`contact-field contact-field--area${fieldErrors.project ? " is-invalid" : ""}`}
                 htmlFor="contact-project"
               >
@@ -403,17 +568,22 @@ const Contact = () => {
               <ul>
                 {CONTACT_OPTIONS.map((option, index) => {
                   const copy = optionCopy(t.contact.options, option.id)
+                  const value = channelValue(option)
+                  const copied = copiedId === option.id
 
                   return (
-                  <li key={option.id}>
+                  <li
+                    key={option.id}
+                    className={`contact-channel${option.id === selected?.id ? " is-active" : ""}`}
+                    onMouseEnter={() => setActive(option.id)}
+                  >
                     <a
-                      className={`contact-channel${option.id === selected?.id ? " is-active" : ""}`}
+                      className="contact-channel__hit"
                       href={option.href}
                       {...(option.external
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
                       onFocus={() => setActive(option.id)}
-                      onMouseEnter={() => setActive(option.id)}
                     >
                       <span className="contact-channel__index">
                         {padCount(index + 1)}
@@ -433,6 +603,28 @@ const Contact = () => {
                         <span className="sr-only"> {t.contact.opensTab}</span>
                       ) : null}
                     </a>
+                    <div className="contact-channel__meta">
+                      <span className="contact-channel__value">{value}</span>
+                      {option.id === "phone" ? (
+                        <a
+                          className="contact-channel__whatsapp"
+                          href={CONTACT_WHATSAPP_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${t.contact.whatsapp} ${t.contact.opensTab}`}
+                        >
+                          <SiteIcon name="whatsapp" />
+                        </a>
+                      ) : null}
+                    </div>
+                    <button
+                      type="button"
+                      className={`contact-channel__copy-btn${copied ? " is-copied" : ""}`}
+                      aria-label={`${copied ? t.contact.copied : t.contact.copy} ${copy.title}`}
+                      onClick={() => copyChannel(option.id, value)}
+                    >
+                      <SiteIcon name={copied ? "check" : "copy"} />
+                    </button>
                   </li>
                   )
                 })}

@@ -1,3 +1,4 @@
+import type { ContactInterestId } from "@/data/contact"
 import type { Locale } from "@/lib/locale"
 
 export type ProjectHighlightCopy = {
@@ -181,6 +182,8 @@ export type Messages = {
     close: string
     previous: string
     next: string
+    previousTip: string
+    nextTip: string
     metrics: { value: string; label: string }[]
     filters: { all: string; security: string; english: string; development: string }
     categories: {
@@ -202,11 +205,19 @@ export type Messages = {
     startConversation: string
     selectChannel: string
     opensTab: string
+    copy: string
+    copied: string
+    whatsapp: string
     form: {
       name: string
       email: string
       company: string
       companyOptional: string
+      interest: string
+      interestPlaceholder: string
+      interests: Record<ContactInterestId, string>
+      interestOther: string
+      interestOtherPlaceholder: string
       project: string
       submit: string
       sending: string
@@ -223,6 +234,11 @@ export type Messages = {
         emailInvalid: string
         emailLong: string
         companyLong: string
+        interestRequired: string
+        interestInvalid: string
+        interestOtherRequired: string
+        interestOtherShort: string
+        interestOtherLong: string
         projectRequired: string
         projectShort: string
         projectLong: string
@@ -238,6 +254,7 @@ export type Messages = {
         name: string
         email: string
         company: string
+        interest: string
         project: string
       }
       visitor: {

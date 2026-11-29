@@ -300,6 +300,8 @@ export const es: Messages = {
     close: "Cerrar certificado a pantalla completa",
     previous: "Certificado anterior",
     next: "Certificado siguiente",
+    previousTip: "Anterior",
+    nextTip: "Siguiente",
     metrics: [
       { value: "5+", label: "Años lanzando productos" },
       { value: "17", label: "Proyectos en este portafolio" },
@@ -342,11 +344,27 @@ export const es: Messages = {
     startConversation: "iniciar un proyecto",
     selectChannel: "O escríbeme directo",
     opensTab: "(se abre en una pestaña nueva)",
+    copy: "Copiar",
+    copied: "Copiado",
+    whatsapp: "WhatsApp",
     form: {
       name: "Nombre",
       email: "Correo",
       company: "Empresa / negocio",
       companyOptional: "opcional",
+      interest: "Producto o servicio",
+      interestPlaceholder: "¿En qué estás interesado?",
+      interests: {
+        "web-app": "Aplicación web a medida",
+        website: "Sitio web para negocio",
+        mvp: "MVP y desarrollo de producto",
+        integrations: "Sistemas e integraciones",
+        fullstack: "Desarrollo full stack",
+        modernization: "Modernización de sistemas",
+        other: "Otro"
+      },
+      interestOther: "¿Cuál?",
+      interestOtherPlaceholder: "El producto o servicio que buscas",
       project: "Cuéntame sobre tu proyecto",
       submit: "Enviar",
       sending: "Enviando…",
@@ -364,6 +382,11 @@ export const es: Messages = {
         emailInvalid: "Ese correo no parece válido.",
         emailLong: "Ese correo es demasiado largo.",
         companyLong: "Ese nombre de empresa es demasiado largo.",
+        interestRequired: "Selecciona el producto o servicio que te interesa.",
+        interestInvalid: "Esa opción no es válida.",
+        interestOtherRequired: "Escribe el producto o servicio que buscas.",
+        interestOtherShort: "Añade un poco más de detalle.",
+        interestOtherLong: "Ese texto es demasiado largo.",
         projectRequired: "Cuéntame un poco sobre el proyecto.",
         projectShort: "Añade un poco más de detalle (al menos 12 caracteres).",
         projectLong: "Ese mensaje es demasiado largo."
@@ -379,6 +402,7 @@ export const es: Messages = {
         name: "Nombre",
         email: "Correo",
         company: "Empresa / negocio",
+        interest: "Producto o servicio",
         project: "Brief del proyecto"
       },
       visitor: {
@@ -416,7 +440,7 @@ export const es: Messages = {
       },
       phone: {
         title: "Teléfono",
-        description: "+52 55-15-61-46-45",
+        description: "Llama o escribe por WhatsApp.",
         cta: "Llamar"
       },
       linkedin: {

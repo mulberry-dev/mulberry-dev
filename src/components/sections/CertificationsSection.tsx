@@ -153,14 +153,6 @@ const Certifications = () => {
     ? visible.findIndex(item => item.id === viewer.id)
     : -1
   const canNavigate = visible.length > 1 && currentIndex >= 0
-  const sourceImage = openCertificate
-    ? imageRefs.current.get(openCertificate.id)
-    : undefined
-  const aspectRatio =
-    sourceImage && sourceImage.naturalWidth
-      ? sourceImage.naturalWidth / sourceImage.naturalHeight
-      : 640 / 420
-
   const readOrigin = (node: Element | null): LightboxOrigin | null => {
     if (!node) {
       return null
@@ -298,7 +290,6 @@ const Certifications = () => {
           alt={titleOf(openCertificate)}
           origin={viewer.origin}
           getOrigin={getOrigin}
-          aspectRatio={aspectRatio}
           onClose={() => setViewer(null)}
           onPrevious={canNavigate ? goPrevious : undefined}
           onNext={canNavigate ? goNext : undefined}
@@ -307,6 +298,8 @@ const Certifications = () => {
           closeLabel={t.certifications.close}
           previousLabel={t.certifications.previous}
           nextLabel={t.certifications.next}
+          previousTooltip={t.certifications.previousTip}
+          nextTooltip={t.certifications.nextTip}
           counter={
             currentIndex >= 0
               ? `${currentIndex + 1} / ${visible.length}`

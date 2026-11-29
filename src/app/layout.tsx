@@ -8,6 +8,7 @@ import {
   AUTHOR_NAME,
   COPYRIGHT_NAME,
   GOOGLE_SITE_VERIFICATION,
+  GOOGLE_TAG_ID,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
@@ -118,6 +119,18 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="dark" suppressHydrationWarning>
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`}
+        />
+        <script
+          id="google-tag-init"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: LOCALE_BOOTSTRAP_SCRIPT

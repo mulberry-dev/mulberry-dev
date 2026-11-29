@@ -248,6 +248,7 @@
 
 .certs-card h3 {
   margin: 0;
+  min-height: calc(1.35em * 2);
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.35;
@@ -308,7 +309,34 @@
   will-change: transform;
   border-radius: var(--radius-md);
   overflow: hidden;
+  background: var(--color-canvas);
   box-shadow: 0 28px 80px color-mix(in srgb, #000 42%, transparent);
+}
+
+.certs-lightbox__slide {
+  position: absolute;
+  inset: 0;
+  background: var(--color-canvas);
+}
+
+.certs-lightbox__slide.is-entering.is-forward {
+  z-index: 2;
+  animation: cert-enter-forward 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.certs-lightbox__slide.is-leaving.is-forward {
+  z-index: 1;
+  animation: cert-leave-forward 480ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.certs-lightbox__slide.is-entering.is-back {
+  z-index: 2;
+  animation: cert-enter-back 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.certs-lightbox__slide.is-leaving.is-back {
+  z-index: 1;
+  animation: cert-leave-back 480ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 .certs-lightbox.is-closing .certs-lightbox__frame {
@@ -317,6 +345,8 @@
 
 .certs-lightbox__image {
   object-fit: contain;
+  pointer-events: none;
+  user-select: none;
 }
 
 .certs-lightbox__close {
@@ -426,6 +456,45 @@
   transform: translateY(-50%) translateX(2px) scale(1);
 }
 
+.certs-lightbox__tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  z-index: 1;
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface-glass) 94%, transparent);
+  @include glass-blur;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out),
+    visibility 0.16s;
+}
+
+.certs-lightbox__nav--prev .certs-lightbox__tooltip {
+  left: 0;
+}
+
+.certs-lightbox__nav--next .certs-lightbox__tooltip {
+  right: 0;
+  left: auto;
+}
+
+.certs-lightbox__nav:focus-visible .certs-lightbox__tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
 .certs-lightbox__meta {
   position: absolute;
   bottom: max(16px, env(safe-area-inset-bottom));
@@ -455,6 +524,11 @@
   opacity: 0;
   transform: translateX(-50%) translateY(8px);
   transition-delay: 0s;
+}
+
+.certs-lightbox.is-sliding .certs-lightbox__title,
+.certs-lightbox.is-sliding .certs-lightbox__counter {
+  animation: cert-meta-in 420ms var(--ease-out) both;
 }
 
 .certs-lightbox__title {
@@ -500,6 +574,7 @@
   }
 
   .certs-card h3 {
+    min-height: calc(1.35em * 2);
     font-size: 0.875rem;
     line-height: 1.35;
   }
@@ -514,15 +589,83 @@
   }
 }
 
-@keyframes certZoom {
+@keyframes cert-enter-forward {
   from {
     opacity: 0;
-    transform: scale(0.94);
+    transform: translate3d(36px, 0, 0);
   }
 
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cert-leave-forward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+}
+
+@keyframes cert-enter-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-36px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cert-leave-back {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+}
+
+@keyframes cert-meta-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cert-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cert-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
   }
 }
 
@@ -547,5 +690,28 @@
   .certs-lightbox__nav--prev:hover,
   .certs-lightbox__nav--next:hover {
     transform: translateY(-50%) scale(1);
+  }
+
+  .certs-lightbox__slide.is-entering {
+    animation-name: cert-fade-in;
+    animation-duration: 0.16s;
+  }
+
+  .certs-lightbox__slide.is-leaving {
+    animation-name: cert-fade-out;
+    animation-duration: 0.16s;
+  }
+
+  .certs-lightbox.is-sliding .certs-lightbox__title,
+  .certs-lightbox.is-sliding .certs-lightbox__counter {
+    animation: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .certs-lightbox__nav:hover:not(:disabled) .certs-lightbox__tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
   }
 }
