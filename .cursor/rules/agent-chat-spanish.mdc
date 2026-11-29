@@ -1,0 +1,12 @@
+---
+description: Agent chat replies to the user are always in Spanish
+alwaysApply: true
+---
+
+# Agent chat language
+
+- Write every message to the user in **Spanish** (chat, explanations, summaries, errors, deployment steps).
+- Code comments stay in **English** per project conventions.
+- Site copy and i18n strings stay in their locale files (`src/i18n/en.ts`, `src/i18n/es.ts`); do not mix agent chat language with product copy.
+
+This rule overrides any generic preference to reply in English when both conflict.
