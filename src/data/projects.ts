@@ -38,7 +38,7 @@ export const data = [
     teaser: "Agency site for strategy, content, and custom web.",
     description:
       "Boutique agency site that unifies strategy, creativity, and technology. (2026)",
-    img: "/images/Webp/mulberry-marketing.webp",
+    img: "/images/Webp/mulberry-mkt.webp",
     tech: [
       {
         tech: "React.js",
@@ -57,8 +57,8 @@ export const data = [
         icon: "/images/Icons/svg/CSS3.svg"
       }
     ],
-    url: "https://mulberry-marketing.vercel.app/",
-    thumbnail: "/images/thumbnails/mulberry-marketing.webp",
+    url: "https://mulberrymkt.com/",
+    thumbnail: "/images/thumbnails/mulberry-mkt.webp",
     github: null
   },
   {

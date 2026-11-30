@@ -136,7 +136,7 @@ I came to software through design, and I still care about how a product **feels*
 | Project | Description | Links |
 | --- | --- | --- |
 | **Fuente de Vida Residencial** | Bilingual marketing site for a residential development, with visit booking and an interactive masterplan | [Live](https://fuente-de-vida-residencial.vercel.app/) |
-| **Mulberry Marketing** | Boutique agency site for strategy, content and custom web | [Live](https://mulberry-marketing.vercel.app/) |
+| **Mulberry Marketing** | Boutique agency site for strategy, content and custom web | [Live](https://mulberrymkt.com/) |
 | **Business Card** | Mobile-first digital card for an eXp Realty agent in CDMX | [Live](https://cecilia-rodriguez.vercel.app/) |
 | **ThisIsSanti.dev (Original)** | The original version of my portfolio, still online | [Live](https://thisissantidev.vercel.app/) |
 | **eCommerce** | Node.js store with cart, live chat, transactional email and Mocha tests | — |
