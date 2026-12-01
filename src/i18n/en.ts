@@ -669,14 +669,6 @@ export const en: Messages = {
         { title: "React + Ant Design", text: "Staff-facing invoice interface" }
       ]
     },
-    MiBlog: {
-      teaser: "Next.js blog with admin, auth, and offline mode.",
-      description: "Next.js blog with an admin panel and authentication. (2023)",
-      highlights: [
-        { title: "Admin panel", text: "Add and delete posts from the dashboard" },
-        { title: "Offline mode", text: "Local Storage when the network is down" }
-      ]
-    },
     eCommerce: {
       teaser: "Node.js store with cart, chat, and email confirmations.",
       description: "Node.js store with cart, live chat, and purchase emails. (2023)",
@@ -701,14 +693,6 @@ export const en: Messages = {
         { title: "Category browsing", text: "Shop by product type" },
         { title: "Live stock", text: "Inventory decreases after each purchase" },
         { title: "Firebase", text: "Client-side storefront with live data" }
-      ]
-    },
-    eCommerceJs: {
-      teaser: "Vanilla JavaScript storefront with dark mode.",
-      description: "Vanilla JavaScript storefront built as a course final project. (2022)",
-      highlights: [
-        { title: "Cart and checkout", text: "Add products and complete a purchase" },
-        { title: "Theme switch", text: "Dark and light modes included" }
       ]
     },
     LiveChatApp: {

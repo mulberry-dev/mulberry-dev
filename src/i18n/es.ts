@@ -674,14 +674,6 @@ export const es: Messages = {
         { title: "React + Ant Design", text: "Interfaz de facturación para el equipo" }
       ]
     },
-    MiBlog: {
-      teaser: "Blog en Next.js con admin, auth y modo offline.",
-      description: "Blog en Next.js con panel de administración y autenticación. (2023)",
-      highlights: [
-        { title: "Panel de admin", text: "Crear y borrar posts desde el dashboard" },
-        { title: "Modo offline", text: "Local Storage cuando no hay red" }
-      ]
-    },
     eCommerce: {
       teaser: "Tienda en Node.js con carrito, chat y correos de confirmación.",
       description: "Tienda en Node.js con carrito, chat en vivo y correos de compra. (2023)",
@@ -707,14 +699,6 @@ export const es: Messages = {
         { title: "Navegación por categoría", text: "Comprar por tipo de producto" },
         { title: "Stock en vivo", text: "El inventario baja después de cada compra" },
         { title: "Firebase", text: "Vitrina del lado del cliente con datos en vivo" }
-      ]
-    },
-    eCommerceJs: {
-      teaser: "Tienda en JavaScript vanilla con modo oscuro.",
-      description: "Tienda en JavaScript vanilla hecha como proyecto final de curso. (2022)",
-      highlights: [
-        { title: "Carrito y checkout", text: "Agregar productos y completar la compra" },
-        { title: "Cambio de tema", text: "Modos oscuro y claro incluidos" }
       ]
     },
     LiveChatApp: {

@@ -279,39 +279,6 @@ export const data = [
     handmade: true
   },
   {
-    id: "MiBlog",
-    name: "Mi Blog",
-    category: "web",
-    teaser: "Next.js blog with admin, auth, and offline mode.",
-    description:
-      "Next.js blog with an admin panel and authentication. (2023)",
-    img: "/images/Webp/mi-blog.webp",
-    width: 1586,
-    height: 992,
-
-    tech: [
-      {
-        tech: "Next.js",
-        icon: "/images/Icons/svg/Next.js.svg"
-      },
-      {
-        tech: "TypeScript",
-        icon: "/images/Icons/svg/Typescript.svg"
-      },
-      {
-        tech: "MongoDB",
-        icon: "/images/Icons/svg/mongo.svg"
-      },
-      {
-        tech: "SQL",
-        icon: "/images/Icons/svg/sql.svg"
-      }
-    ],
-    url: null,
-    thumbnail: "/images/thumbnails/mi-blog.webp",
-    github: "https://github.com/oneriddle/My-Blog"
-  },
-  {
     id: "eCommerce",
     name: "eCommerce",
     category: "ecommerce",
@@ -449,40 +416,6 @@ export const data = [
     ],
     url: "https://tech-shop-tau.vercel.app",
     thumbnail: "/images/thumbnails/tecnotienda.webp",
-    github: null
-  },
-  {
-    id: "eCommerceJs",
-    name: "eCommerce Js",
-    category: "ecommerce",
-    img: "/images/Webp/eCommerceJs.webp",
-    teaser: "Vanilla JavaScript storefront with dark mode.",
-    description:
-      "Vanilla JavaScript storefront built as a course final project. (2022)",
-    tech: [
-      {
-        tech: "HTML5",
-        icon: "/images/Icons/svg/HTML5.svg"
-      },
-      {
-        tech: "CSS3",
-        icon: "/images/Icons/svg/CSS3.svg"
-      },
-      {
-        tech: "Bootstrap",
-        icon: "/images/Icons/svg/bootstrap.svg"
-      },
-      {
-        tech: "Sass",
-        icon: "/images/Icons/svg/Sass.svg"
-      },
-      {
-        tech: "JavaScript",
-        icon: "/images/Icons/svg/JavaScript.svg"
-      }
-    ],
-    url: "https://proyecto-js-mu.vercel.app",
-    thumbnail: "/images/thumbnails/Thumbnail-e-Commerce-JS.webp",
     github: null
   },
   /* {

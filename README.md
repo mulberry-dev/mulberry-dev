@@ -140,7 +140,6 @@ I came to software through design, and I still care about how a product **feels*
 | **Business Card** | Mobile-first digital card for an eXp Realty agent in CDMX | [Live](https://cecilia-rodriguez.vercel.app/) |
 | **ThisIsSanti.dev (Original)** | The original version of my portfolio, still online | [Live](https://thisissantidev.vercel.app/) |
 | **eCommerce** | Node.js store with cart, live chat, transactional email and Mocha tests | — |
-| **Mi Blog** | Next.js blog with an admin panel, auth and offline mode | [Code](https://github.com/oneriddle/My-Blog) |
 | **Live Chat App** | Realtime chat rooms with Node.js and Socket.io | [Live](https://livechat-by-santi-dev.fly.dev) · [Code](https://github.com/oneriddle/LiveChat) |
 | **Tecno Shop** | React computer store with cart and live inventory on Firebase | [Live](https://tech-shop-tau.vercel.app) |
 | **Tree Hug** | Martial arts school landing with Mercado Pago checkout | [Live](https://landing-page-pi-lemon.vercel.app) |

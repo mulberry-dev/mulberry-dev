@@ -143,18 +143,6 @@ export const projectHighlights: Record<string, ProjectHighlight[]> = {
       text: "Staff-facing invoice interface"
     }
   ],
-  MiBlog: [
-    {
-      icon: "frontend",
-      title: "Admin panel",
-      text: "Add and delete posts from the dashboard"
-    },
-    {
-      icon: "database",
-      title: "Offline mode",
-      text: "Local Storage when the network is down"
-    }
-  ],
   eCommerce: [
     {
       icon: "mail",
@@ -199,18 +187,6 @@ export const projectHighlights: Record<string, ProjectHighlight[]> = {
       icon: "code",
       title: "Firebase",
       text: "Client-side storefront with live data"
-    }
-  ],
-  eCommerceJs: [
-    {
-      icon: "cube",
-      title: "Cart and checkout",
-      text: "Add products and complete a purchase"
-    },
-    {
-      icon: "design",
-      title: "Theme switch",
-      text: "Dark and light modes included"
     }
   ],
   LiveChatApp: [
