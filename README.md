@@ -141,7 +141,6 @@ I came to software through design, and I still care about how a product **feels*
 | **ThisIsSanti.dev (Original)** | The original version of my portfolio, still online | [Live](https://thisissantidev.vercel.app/) |
 | **eCommerce** | Node.js store with cart, live chat, transactional email and Mocha tests | — |
 | **Live Chat App** | Realtime chat rooms with Node.js and Socket.io | [Live](https://livechat-by-santi-dev.fly.dev) · [Code](https://github.com/oneriddle/LiveChat) |
-| **Tecno Shop** | React computer store with cart and live inventory on Firebase | [Live](https://tech-shop-tau.vercel.app) |
 | **Tree Hug** | Martial arts school landing with Mercado Pago checkout | [Live](https://landing-page-pi-lemon.vercel.app) |
 
 👉 Full case studies at **[mulberry-dev.com/portfolio](https://mulberry-dev.com/portfolio)**

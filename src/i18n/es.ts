@@ -692,15 +692,6 @@ export const es: Messages = {
         { title: "Cursos y productos", text: "Ambos se pueden comprar en una sola página" }
       ]
     },
-    TecnoShop: {
-      teaser: "Tienda de cómputo en React con carrito y stock en vivo.",
-      description: "Tienda de cómputo en React.js con carrito e inventario en vivo. (2022)",
-      highlights: [
-        { title: "Navegación por categoría", text: "Comprar por tipo de producto" },
-        { title: "Stock en vivo", text: "El inventario baja después de cada compra" },
-        { title: "Firebase", text: "Vitrina del lado del cliente con datos en vivo" }
-      ]
-    },
     LiveChatApp: {
       teaser: "Salas de chat en tiempo real con Node.js.",
       description:

@@ -172,23 +172,6 @@ export const projectHighlights: Record<string, ProjectHighlight[]> = {
       text: "Both available to buy on one page"
     }
   ],
-  TecnoShop: [
-    {
-      icon: "compass",
-      title: "Category browsing",
-      text: "Shop by product type"
-    },
-    {
-      icon: "swap",
-      title: "Live stock",
-      text: "Inventory decreases after each purchase"
-    },
-    {
-      icon: "code",
-      title: "Firebase",
-      text: "Client-side storefront with live data"
-    }
-  ],
   LiveChatApp: [
     {
       icon: "calendar",

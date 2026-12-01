@@ -380,44 +380,6 @@ export const data = [
     thumbnail: "/images/thumbnails/www-abrazodelarbol-com.webp",
     github: null
   },
-  {
-    id: "TecnoShop",
-    name: "Tecno Shop",
-    category: "ecommerce",
-    teaser: "React computer store with cart and live stock.",
-    description:
-      "React.js computer store with cart and live inventory. (2022)",
-    img: "/images/Webp/TecnoShop.webp",
-    tech: [
-      {
-        tech: "React.js",
-        icon: "/images/Icons/svg/react.svg"
-      },
-      {
-        tech: "HTML5",
-        icon: "/images/Icons/svg/HTML5.svg"
-      },
-      {
-        tech: "CSS3",
-        icon: "/images/Icons/svg/CSS3.svg"
-      },
-      {
-        tech: "Sass",
-        icon: "/images/Icons/svg/Sass.svg"
-      },
-      {
-        tech: "JavaScript",
-        icon: "/images/Icons/svg/JavaScript.svg"
-      },
-      {
-        tech: "Firebase",
-        icon: "/images/Icons/svg/firebase.svg"
-      }
-    ],
-    url: "https://tech-shop-tau.vercel.app",
-    thumbnail: "/images/thumbnails/tecnotienda.webp",
-    github: null
-  },
   /* {
     id: 5,
     name: "Invitation",

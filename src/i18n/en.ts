@@ -686,15 +686,6 @@ export const en: Messages = {
         { title: "Courses and products", text: "Both available to buy on one page" }
       ]
     },
-    TecnoShop: {
-      teaser: "React computer store with cart and live stock.",
-      description: "React.js computer store with cart and live inventory. (2022)",
-      highlights: [
-        { title: "Category browsing", text: "Shop by product type" },
-        { title: "Live stock", text: "Inventory decreases after each purchase" },
-        { title: "Firebase", text: "Client-side storefront with live data" }
-      ]
-    },
     LiveChatApp: {
       teaser: "Realtime chat rooms built with Node.js.",
       description: "Node.js chat app where you pick a room and talk in realtime. (2022)",
