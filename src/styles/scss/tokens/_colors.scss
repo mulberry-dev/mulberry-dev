@@ -143,6 +143,14 @@ $glass-blur: 5px;
   --nebula-purple: rgba(171, 85, 247, 0.16);
   --particle-color: rgba(255, 255, 255, 0.55);
   --glass-blur: #{$glass-blur};
+  --glass-card-blur: 16px;
+  --glass-saturate: 1.55;
+  --glass-brightness: 1.08;
+  --glass-fill: rgba(12, 18, 32, 0.26);
+  --glass-sheen: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.32);
+  --glass-shadow: 0 18px 42px rgba(2, 6, 18, 0.28);
   color-scheme: dark;
 }
 
@@ -166,4 +174,11 @@ body:not(.dark) {
   --nebula-teal: color-mix(in srgb, var(--color-teal) 10%, transparent);
   --nebula-purple: color-mix(in srgb, var(--color-purple) 10%, transparent);
   --particle-color: rgba(15, 23, 42, 0.28);
+  --glass-saturate: 1.28;
+  --glass-brightness: 1.02;
+  --glass-fill: rgba(255, 255, 255, 0.58);
+  --glass-sheen: rgba(255, 255, 255, 0.78);
+  --glass-edge: rgba(15, 23, 42, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
 }

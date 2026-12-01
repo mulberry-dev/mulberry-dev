@@ -1,5 +1,11 @@
 @import "../tokens/_mixins";
 
+@property --process-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 .process-page {
   display: flex;
   flex-direction: column;
@@ -8,6 +14,9 @@
 }
 
 .process-terminal {
+  --process-glow: transparent;
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   gap: clamp(0.85rem, 1.8vh, 1.35rem);
@@ -15,6 +24,69 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--color-canvas-deep) 42%, transparent);
+  transition:
+    --process-glow 0.55s var(--ease-out),
+    border-color 0.55s var(--ease-out),
+    box-shadow 0.55s var(--ease-out);
+}
+
+.process-terminal::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      90% 70% at 100% 0%,
+      color-mix(in srgb, var(--process-glow) 24%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      70% 55% at 0% 100%,
+      color-mix(in srgb, var(--process-glow) 12%, transparent),
+      transparent 62%
+    );
+}
+
+.process-terminal[data-accent],
+.process-terminal:has(.process-step:hover) {
+  border-color: color-mix(in srgb, var(--process-glow) 42%, var(--border-subtle));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--process-glow) 26%, transparent),
+    0 18px 46px color-mix(in srgb, var(--process-glow) 14%, transparent);
+}
+
+.process-terminal[data-accent="cyan"],
+.process-terminal:has(.process-step--cyan:hover) {
+  --process-glow: var(--brand-cyan);
+}
+
+.process-terminal[data-accent="blue"],
+.process-terminal:has(.process-step--blue:hover) {
+  --process-glow: var(--brand-blue);
+}
+
+.process-terminal[data-accent="indigo"],
+.process-terminal:has(.process-step--indigo:hover) {
+  --process-glow: var(--accent-indigo);
+}
+
+.process-terminal[data-accent="purple"],
+.process-terminal:has(.process-step--purple:hover) {
+  --process-glow: var(--brand-purple);
+}
+
+.process-terminal[data-accent="orange"],
+.process-terminal:has(.process-step--orange:hover) {
+  --process-glow: var(--brand-orange);
+}
+
+.process-stage,
+.process-foot {
+  position: relative;
+  z-index: 1;
 }
 
 .process-stage {
@@ -115,16 +187,49 @@
 .process-step {
   --process-icon-slot: 2.5rem;
   --process-icon-size: 1.5rem;
+  --process-dock: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
   min-height: 44px;
   padding: var(--space-5);
-  border: 1px solid var(--border-subtle);
+  overflow: hidden;
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-surface) 50%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--process-tone) 18%, transparent);
+  @include glass-card;
+  background:
+    linear-gradient(168deg, var(--glass-sheen), transparent 46%),
+    color-mix(in srgb, var(--process-tone, var(--brand-cyan)) 12%, var(--glass-fill));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--process-tone, var(--brand-cyan)) 28%, var(--glass-highlight)),
+    var(--glass-shadow);
+  transform-origin: center bottom;
+  transition:
+    transform 0.5s var(--process-dock),
+    border-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    background-color 0.45s var(--ease-out),
+    opacity 0.45s var(--ease-out);
+}
+
+.process-step::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -30%;
+  right: -18%;
+  width: 70%;
+  height: 85%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--process-tone) 20%, transparent),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out);
 }
 
 .process-step--cyan {
@@ -147,13 +252,48 @@
   --process-tone: var(--brand-orange);
 }
 
+.process-step__mark {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 0.15rem;
+  right: 0.2rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 3.1vw, 4.15rem);
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+  color: color-mix(in srgb, var(--process-tone) 62%, var(--color-canvas-deep));
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.2;
+  transform: scale(0.88);
+  transform-origin: top right;
+  transition:
+    opacity 0.45s var(--ease-out),
+    transform 0.55s var(--process-dock),
+    color 0.45s var(--ease-out);
+}
+
+.process-step__top,
+.process-step__copy {
+  position: relative;
+  z-index: 2;
+}
+
+.process-step__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .process-step__index {
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   letter-spacing: 0.08em;
   color: var(--process-tone);
   line-height: 1;
-  padding-top: 0.55rem;
 }
 
 .process-step__icon {
@@ -165,11 +305,41 @@
   min-width: var(--process-icon-slot);
   min-height: var(--process-icon-slot);
   flex-shrink: 0;
-  align-self: start;
+  align-self: center;
   border-radius: var(--radius-md);
   border: 1px solid color-mix(in srgb, var(--process-tone) 24%, transparent);
   background: color-mix(in srgb, var(--process-tone) 10%, transparent);
   color: var(--process-tone);
+  transition:
+    transform 0.45s var(--process-dock),
+    background-color 0.45s var(--ease-out),
+    border-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .process-step:hover {
+    z-index: 2;
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+.process-step.is-active .process-step__mark,
+.process-step:hover .process-step__mark {
+  opacity: 0.92;
+  transform: scale(1);
+}
+
+.process-step.is-active::after,
+.process-step:hover::after {
+  opacity: 1;
+}
+
+.process-step.is-active .process-step__icon,
+.process-step:hover .process-step__icon {
+  transform: scale(1.06);
+  background: color-mix(in srgb, var(--process-tone) 18%, transparent);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--process-tone) 22%, transparent);
 }
 
 .process-step__icon svg {
@@ -221,27 +391,15 @@
   .process-step {
     --process-icon-slot: 3.25rem;
     --process-icon-size: 1.875rem;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 1fr;
     min-height: 100%;
   }
 
-  .process-step__index {
-    display: flex;
-    align-items: center;
-    grid-column: 1;
-    grid-row: 1;
-    height: var(--process-icon-slot);
-    padding-top: 0;
-  }
-
-  .process-step__icon {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
+  .process-step__mark {
+    display: block;
   }
 
   .process-step__copy {
-    grid-column: 1 / -1;
     min-width: 0;
   }
 }
@@ -350,20 +508,33 @@
   min-height: 0;
   margin: 0;
   gap: clamp(0.45rem, 0.8vw, 0.75rem);
-  padding: 0;
+  padding: 0.5rem 0.15rem 0.25rem;
 }
 
 .process-scene.is-held .process-step {
   height: auto;
   min-height: 0;
   align-content: start;
-  opacity: 1;
+  opacity: 0.9;
   padding: clamp(0.75rem, 1.2vh, 1rem);
-  transform: none;
+  transform: translateY(0.3rem) scale(0.965);
   transition:
-    border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.5s var(--process-dock),
+    border-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    background-color 0.45s var(--ease-out),
+    opacity 0.45s var(--ease-out);
+}
+
+.process-scene.is-held .process-step.is-past {
+  opacity: 0.96;
+  transform: translateY(0.12rem) scale(0.985);
+}
+
+.process-scene.is-held .process-step__mark {
+  top: 0.05rem;
+  right: 0.08rem;
+  font-size: clamp(2.35rem, 2.6vw, 3.45rem);
 }
 
 .process-scene.is-held .process-step__copy h3 {
@@ -377,11 +548,24 @@
 }
 
 .process-scene.is-held .process-step.is-active {
+  z-index: 2;
+  opacity: 1;
+  transform: translateY(-0.15rem) scale(1.045);
   border-color: color-mix(in srgb, var(--process-tone) 52%, transparent);
-  background: color-mix(in srgb, var(--process-tone) 8%, var(--color-surface));
+  background:
+    linear-gradient(168deg, var(--glass-sheen), transparent 42%),
+    color-mix(in srgb, var(--process-tone) 18%, var(--glass-fill));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--process-tone) 28%, transparent),
-    0 10px 24px color-mix(in srgb, var(--process-tone) 12%, transparent);
+    inset 0 1px 0 color-mix(in srgb, var(--process-tone) 34%, var(--glass-highlight)),
+    0 14px 28px color-mix(in srgb, var(--process-tone) 16%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .process-scene.is-held .process-step:hover {
+    z-index: 3;
+    opacity: 1;
+    transform: translateY(-0.35rem) scale(1.06);
+  }
 }
 
 .process-scene.is-held .process-foot {
@@ -403,6 +587,10 @@
     --process-icon-size: 1.25rem;
     padding: 0.65rem 0.7rem;
   }
+
+  .process-scene.is-held .process-step__mark {
+    font-size: 2.05rem;
+  }
 }
 
 @media (max-width: 767px) {
@@ -412,8 +600,33 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .process-terminal,
+  .process-step,
+  .process-step::after,
+  .process-step__mark,
+  .process-step__icon,
   .process-scene.is-held .process-step {
     transition: none;
+  }
+
+  .process-step,
+  .process-step:hover,
+  .process-scene.is-held .process-step,
+  .process-scene.is-held .process-step.is-past,
+  .process-scene.is-held .process-step.is-active,
+  .process-scene.is-held .process-step:hover,
+  .process-step__icon,
+  .process-step.is-active .process-step__icon,
+  .process-step:hover .process-step__icon,
+  .process-step__mark,
+  .process-step.is-active .process-step__mark,
+  .process-step:hover .process-step__mark {
+    transform: none;
+  }
+
+  .process-scene.is-held .process-step,
+  .process-scene.is-held .process-step.is-past {
+    opacity: 1;
   }
 
   .process-headline,

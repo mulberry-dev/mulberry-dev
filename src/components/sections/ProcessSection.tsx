@@ -66,7 +66,10 @@ const Process = () => {
               path={WORKSPACE.process.path}
               title={t.workspace.process}
             />
-            <div className="process-terminal">
+            <div
+              className="process-terminal"
+              data-accent={held ? PROCESS_STEPS[active]?.accent : undefined}
+            >
               <div className="process-stage">
                 <div
                   ref={introRef}
@@ -97,10 +100,15 @@ const Process = () => {
                         .join(" ")}
                       aria-current={held && index === active ? "step" : undefined}
                     >
-                      <span className="process-step__index">{step.index}</span>
-                      <span className="process-step__icon" aria-hidden="true">
-                        <SiteIcon name={step.icon} />
+                      <span className="process-step__mark" aria-hidden="true">
+                        {step.index}
                       </span>
+                      <div className="process-step__top">
+                        <span className="process-step__index">{step.index}</span>
+                        <span className="process-step__icon" aria-hidden="true">
+                          <SiteIcon name={step.icon} />
+                        </span>
+                      </div>
                       <div className="process-step__copy">
                         <h3>
                           <TypeCopy text={copy?.title ?? step.id} />

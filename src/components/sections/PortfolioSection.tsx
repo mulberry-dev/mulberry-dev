@@ -1,19 +1,16 @@
 "use client"
 
 import "@/styles/scss/sections/portfolio.scss"
-import TypeCopy from "@/components/terminal/TypeCopy"
 import ProjectFlags from "@/components/terminal/ProjectFlags"
-import ProjectType from "@/components/terminal/ProjectType"
 import WorkspaceHeader from "@/components/terminal/WorkspaceHeader"
 import Container from "@/components/ui/Container"
 import Button from "@/components/ui/Button"
 import FilterPills from "@/components/ui/FilterPills"
-import Reveal, { RevealGroup } from "@/components/ui/Reveal"
+import Reveal from "@/components/ui/Reveal"
 import { WORKSPACE } from "@/data/workspace"
 import { useI18n } from "@/i18n/useI18n"
 import {
   archiveProjects,
-  builtWithoutAi,
   categoryCounts,
   featuredProjects,
   projectYear,
@@ -27,7 +24,11 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
 
-const ARCHIVE_PREVIEW_COUNT = 3
+const SHOWCASE_PREVIEW_COUNT = 4
+
+const SHOWCASE_TONES = ["cyan", "blue", "purple", "orange", "teal", "indigo"] as const
+
+const showcaseTone = (index: number) => SHOWCASE_TONES[index % SHOWCASE_TONES.length]
 
 const preloadedImages = new Set<string>()
 
@@ -79,214 +80,177 @@ const useProjectLink = (project: Project) => {
 
 const FeaturedCard = ({
   project,
-  index
+  index,
+  lead
 }: {
   project: Project
   index: number
+  lead: boolean
 }) => {
   const { t } = useI18n()
   const { href, loading, prefetchProject, handleClick } = useProjectLink(project)
   const year = projectYear(project)
-  const stack = techNames(project.tech).slice(0, 4)
+  const stack = techNames(project.tech).slice(0, 3)
   const copy = t.projects[String(project.id)]
-  const problem = copy?.problem
-  const industry = copy?.industry
+  const sector = copy?.sector
+  const line = copy?.problem ?? project.teaser
+  const detail = copy?.problem ? project.teaser : null
+  const tone = showcaseTone(index)
 
   return (
     <Link
       href={href}
       prefetch={false}
-      className={`work-card-link${loading ? " is-loading" : ""}`}
+      className={`work-shot-link${loading ? " is-loading" : ""}`}
       aria-busy={loading || undefined}
       onPointerEnter={prefetchProject}
       onFocus={prefetchProject}
       onClick={handleClick}
     >
-      <article className="work-card">
-        <div className="work-card__copy">
-          <header className="work-card__meta">
-            <span className="work-card__index">
-              {padCount(index + 1)}
-              <span className="work-card__index-label">
-                {" "}
-                / <TypeCopy text={t.portfolio.featured} caret={false} />
-              </span>
-            </span>
+      <article
+        className="work-shot"
+        data-tone={tone}
+        data-lead={lead ? "true" : "false"}
+      >
+        <div className="work-shot__copy">
+          <header className="work-shot__head">
+            <p className="work-shot__sector">
+              <span className="work-shot__num">{padCount(index + 1)}</span>
+              {sector ? <span>{sector}</span> : null}
+              {year ? <span className="work-shot__year">{year}</span> : null}
+            </p>
             <ProjectFlags project={project} />
           </header>
           <h3>{project.name}</h3>
-          {industry ? (
-            <p className="work-card__industry">
-              <TypeCopy text={industry} caret={false} />
-            </p>
-          ) : null}
-          <p className="work-card__teaser">
-            <TypeCopy text={problem ?? project.teaser} />
-          </p>
-          <dl className="work-card__facts">
-            {year ? (
-              <div>
-                <dt>
-                  <TypeCopy text={t.portfolio.year} caret={false} />
-                </dt>
-                <dd>{year}</dd>
-              </div>
-            ) : null}
-            <div>
-              <dt>
-                <TypeCopy text={t.portfolio.type} caret={false} />
-              </dt>
-              <dd>
-                <ProjectType project={project} />
-              </dd>
-            </div>
-            <div className="work-card__facts-stack">
-              <dt>
-                <TypeCopy text={t.portfolio.stack} caret={false} />
-              </dt>
-              <dd>{stack.join(" · ")}</dd>
-            </div>
-          </dl>
-          <span className="work-card__cta">
-            <TypeCopy text={t.portfolio.viewCase} caret={false} />
-            <span aria-hidden="true"> →</span>
+          <p className="work-shot__line">{line}</p>
+          {detail ? <p className="work-shot__detail">{detail}</p> : null}
+          <p className="work-shot__stack">{stack.join(" · ")}</p>
+          <span className="work-shot__cta">
+            {t.portfolio.viewCase}
+            <span aria-hidden="true">→</span>
           </span>
-          {loading ? (
-            <span className="portfolio-card__loader" role="status">
-              <span className="portfolio-card__spinner" aria-hidden="true" />
-              {t.portfolio.loading}
-            </span>
-          ) : null}
         </div>
-        <div className="work-card__media">
+        <span className="work-shot__media">
           <Image
             src={project.img}
             alt={`${project.name} — ${project.teaser}`}
             fill
-            sizes="(max-width: 767px) 100vw, (max-width: 1200px) 46vw, 560px"
-            className="work-card__image"
+            sizes="(max-width: 1023px) 100vw, 34vw"
+            className="work-shot__image"
             priority={index === 0}
             loading={index === 0 ? undefined : "lazy"}
             decoding="async"
           />
-        </div>
-      </article>
-    </Link>
-  )
-}
-
-const ArchiveCard = ({ project }: { project: Project }) => {
-  const { t } = useI18n()
-  const { href, loading, prefetchProject, handleClick } = useProjectLink(project)
-  const year = projectYear(project)
-  const stack = techNames(project.tech).slice(0, 3)
-
-  return (
-    <Link
-      href={href}
-      prefetch={false}
-      className={`archive-card-link${loading ? " is-loading" : ""}`}
-      aria-busy={loading || undefined}
-      onPointerEnter={prefetchProject}
-      onFocus={prefetchProject}
-      onClick={handleClick}
-    >
-      <article className="archive-card">
-        <div className="archive-card__copy">
-          <header className="archive-card__meta">
-            <div className="archive-card__lead">
-              <ProjectType project={project} />
-              {year ? (
-                <span className="archive-card__year">
-                  <span className="archive-card__year-label">
-                    <TypeCopy text={t.portfolio.year} caret={false} />
-                  </span>
-                  <span>{year}</span>
-                </span>
-              ) : null}
-            </div>
-            <ProjectFlags project={project} />
-          </header>
-          <h3>{project.name}</h3>
-          <p>
-            <TypeCopy text={project.teaser} />
-          </p>
-          <p className="archive-card__stack">{stack.join(" · ")}</p>
-          <span className="archive-card__cta">
-            <TypeCopy text={t.portfolio.view} caret={false} />
-            <span aria-hidden="true"> →</span>
+        </span>
+        {loading ? (
+          <span className="portfolio-card__loader" role="status">
+            <span className="portfolio-card__spinner" aria-hidden="true" />
+            {t.portfolio.loading}
           </span>
-          {loading ? (
-            <span className="portfolio-card__loader" role="status">
-              <span className="portfolio-card__spinner" aria-hidden="true" />
-              {t.portfolio.loading}
-            </span>
-          ) : null}
-        </div>
-        <div className="archive-card__media">
-          <Image
-            src={project.img}
-            alt={`${project.name} — ${project.teaser}`}
-            width={400}
-            height={220}
-            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
-            loading="lazy"
-            decoding="async"
-            className="archive-card__image"
-          />
-        </div>
+        ) : null}
       </article>
     </Link>
   )
 }
 
-const Portfolio = () => {
-  const { t, locale } = useI18n()
-  const archiveListRef = useRef<HTMLDivElement>(null)
-  const [active, setActive] = useState("all")
-  const [archiveExpanded, setArchiveExpanded] = useState(false)
-  const filters = [
-    { id: "all", label: t.portfolio.filters.all },
-    { id: "web", label: t.portfolio.filters.web },
-    { id: "landing", label: t.portfolio.filters.landing },
-    { id: "api", label: t.portfolio.filters.api },
-    { id: "ecommerce", label: t.portfolio.filters.ecommerce }
-  ] as const
-
-  const featuredVisible = useMemo(
-    () =>
-      featuredProjects.filter(project =>
-        active === "all" ? true : project.category === active
-      ),
-    [active]
+const FeaturedStage = ({ projects }: { projects: Project[] }) => {
+  const { t } = useI18n()
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([])
+  const switcherRef = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [lead, setLead] = useState(0)
+  const visibleProjects = useMemo(
+    () => (expanded ? projects : projects.slice(0, SHOWCASE_PREVIEW_COUNT)),
+    [expanded, projects]
   )
+  const hiddenCount = Math.max(projects.length - SHOWCASE_PREVIEW_COUNT, 0)
+  const safeLead = Math.min(lead, Math.max(visibleProjects.length - 1, 0))
+  const leadProject = visibleProjects[safeLead]
+  const tone = showcaseTone(safeLead)
 
-  const archiveVisible = useMemo(
-    () =>
-      archiveProjects.filter(project =>
-        active === "all" ? true : project.category === active
-      ),
-    [active]
-  )
+  useEffect(() => {
+    const nodes = slotRefs.current.filter((node): node is HTMLDivElement => Boolean(node))
 
-  const archiveShown = archiveExpanded
-    ? archiveVisible
-    : archiveVisible.slice(0, ARCHIVE_PREVIEW_COUNT)
-  const archiveHiddenCount = Math.max(archiveVisible.length - ARCHIVE_PREVIEW_COUNT, 0)
+    if (nodes.length === 0 || typeof IntersectionObserver === "undefined") {
+      return undefined
+    }
 
-  const handleFilter = (id: string) => {
-    setActive(id)
-    setArchiveExpanded(false)
+    const visible = new Set<HTMLDivElement>()
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          const node = entry.target as HTMLDivElement
+
+          if (entry.isIntersecting) {
+            visible.add(node)
+          } else {
+            visible.delete(node)
+          }
+        })
+
+        if (visible.size === 0) {
+          return
+        }
+
+        const focusY = window.innerHeight * 0.46
+        const ranked = [...visible]
+          .map(node => {
+            const rect = node.getBoundingClientRect()
+            return {
+              node,
+              dist: Math.abs(rect.top + rect.height / 2 - focusY)
+            }
+          })
+          .sort((left, right) => left.dist - right.dist)
+        const winner = ranked[0]?.node
+
+        if (!winner) {
+          return
+        }
+
+        const index = Number(winner.dataset.index)
+
+        if (!Number.isFinite(index)) {
+          return
+        }
+
+        setLead(current => (current === index ? current : index))
+      },
+      {
+        root: null,
+        rootMargin: "-28% 0px -32% 0px",
+        threshold: [0, 0.2, 0.45, 0.7, 1]
+      }
+    )
+
+    nodes.forEach(node => observer.observe(node))
+
+    return () => observer.disconnect()
+  }, [visibleProjects])
+
+  const focusProject = (index: number) => {
+    const slot = slotRefs.current[index]
+
+    if (!slot) {
+      return
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    slot.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "center"
+    })
   }
 
-  const toggleArchive = () => {
-    setArchiveExpanded(current => {
+  const toggleExpanded = () => {
+    setExpanded(current => {
       const next = !current
 
       if (!next) {
-        const node = archiveListRef.current
+        setLead(0)
+        const node = switcherRef.current
 
-        if (node && node.getBoundingClientRect().top < 72) {
+        if (node && node.getBoundingClientRect().top < 80) {
           const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
           node.scrollIntoView({
             behavior: reduced ? "auto" : "smooth",
@@ -297,6 +261,88 @@ const Portfolio = () => {
 
       return next
     })
+  }
+
+  if (!leadProject) {
+    return null
+  }
+
+  return (
+    <div className="work-stage" data-tone={tone}>
+      <div className="work-stage__layout">
+        <div className={`work-stage__intro${expanded ? " is-expanded" : ""}`}>
+          <p className="work-stage__label">{t.portfolio.featured}</p>
+          <p className="work-stage__lead">{t.portfolio.stageLead}</p>
+          <div
+            className="work-stage__switcher"
+            role="group"
+            aria-label={t.portfolio.stageNav}
+            ref={switcherRef}
+          >
+            {visibleProjects.map((project, index) => (
+              <button
+                key={String(project.id)}
+                type="button"
+                className="work-stage__pip"
+                data-tone={showcaseTone(index)}
+                aria-pressed={index === safeLead}
+                onClick={() => focusProject(index)}
+              >
+                <span>{padCount(index + 1)}</span>
+                <span className="work-stage__pip-name">{project.name}</span>
+              </button>
+            ))}
+          </div>
+          {hiddenCount > 0 ? (
+            <div className="work-stage__more">
+              <Button
+                variant="terminal"
+                aria-expanded={expanded}
+                onClick={toggleExpanded}
+              >
+                {expanded ? t.portfolio.stageLess : t.portfolio.stageMore}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+        <div className="work-stage__rail">
+          {visibleProjects.map((project, index) => (
+            <div
+              key={String(project.id)}
+              className="work-stage__slot"
+              data-index={index}
+              ref={node => {
+                slotRefs.current[index] = node
+              }}
+            >
+              <FeaturedCard project={project} index={index} lead={index === safeLead} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const Portfolio = () => {
+  const { t, locale } = useI18n()
+  const [active, setActive] = useState("all")
+  const filters = [
+    { id: "all", label: t.portfolio.filters.all },
+    { id: "web", label: t.portfolio.filters.web },
+    { id: "landing", label: t.portfolio.filters.landing },
+    { id: "api", label: t.portfolio.filters.api },
+    { id: "ecommerce", label: t.portfolio.filters.ecommerce }
+  ] as const
+
+  const showcaseProjects = useMemo(() => {
+    const matches = (project: Project) => active === "all" || project.category === active
+
+    return [...featuredProjects, ...archiveProjects].filter(matches)
+  }, [active])
+
+  const handleFilter = (id: string) => {
+    setActive(id)
   }
 
   const filterOptions = filters.map(filter => ({
@@ -331,53 +377,12 @@ const Portfolio = () => {
           />
         </Reveal>
 
-        {featuredVisible.length ? (
-          <RevealGroup className="work-featured" mode="auto" stagger={56} key={active}>
-            {featuredVisible.map((project, index) => (
-              <Reveal key={String(project.id)} type="image">
-                <FeaturedCard project={localizeProject(project, locale)} index={index} />
-              </Reveal>
-            ))}
-          </RevealGroup>
+        {showcaseProjects.length ? (
+          <FeaturedStage
+            key={active}
+            projects={showcaseProjects.map(project => localizeProject(project, locale))}
+          />
         ) : null}
-
-        <div className="work-archive">
-          <p className="workspace-header__meta">
-            <TypeCopy
-              text={`${t.portfolio.archiveMeta.replace("{count}", padCount(archiveVisible.length))}${
-                archiveVisible.some(builtWithoutAi)
-                  ? t.portfolio.archiveNoAi.replace(
-                      "{count}",
-                      padCount(archiveVisible.filter(builtWithoutAi).length)
-                    )
-                  : ""
-              }`}
-            />
-          </p>
-          <div id="portfolio-archive-list" ref={archiveListRef}>
-            <RevealGroup className="archive-grid" mode="auto" stagger={48} key={active}>
-              {archiveShown.map(project => (
-                <Reveal key={String(project.id)} type="image">
-                  <ArchiveCard project={localizeProject(project, locale)} />
-                </Reveal>
-              ))}
-            </RevealGroup>
-          </div>
-          {archiveHiddenCount > 0 ? (
-            <div className="archive-more">
-              <Button
-                variant="terminal"
-                aria-expanded={archiveExpanded}
-                aria-controls="portfolio-archive-list"
-                onClick={toggleArchive}
-              >
-                {archiveExpanded
-                  ? t.portfolio.archiveLess
-                  : t.portfolio.archiveMore.replace("{count}", String(archiveHiddenCount))}
-              </Button>
-            </div>
-          ) : null}
-        </div>
       </Container>
     </section>
   )

@@ -1,3 +1,10 @@
+.glass-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .particles-layer {
   position: fixed;
   inset: 0;

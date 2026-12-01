@@ -1,3 +1,5 @@
+@import "../tokens/_mixins";
+
 .project-page {
   --container: min(1360px, calc(100% - 48px));
   display: flex;
@@ -253,9 +255,8 @@ section:has(.project-page) {
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-5);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-canvas-deep) 36%, transparent);
+  @include glass-card;
 }
 
 .project-convert p {
@@ -642,11 +643,8 @@ body:not(.dark) .project-preview__screen {
   width: 100%;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface-glass) 82%, transparent);
-  backdrop-filter: blur(var(--glass-blur, 5px));
-  -webkit-backdrop-filter: blur(var(--glass-blur, 5px));
+  @include glass-card;
 }
 
 .project-nav__link {

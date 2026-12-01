@@ -137,15 +137,11 @@
 .ui-card {
   position: relative;
   z-index: 1;
-  background: var(--color-surface-glass);
-  @include glass-blur;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  @include glass-card;
 }
 
-.site-footer,
-.certs-card,
-.auth-card {
+.site-footer {
   @include glass-blur;
 }
 

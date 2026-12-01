@@ -74,10 +74,9 @@
   flex-direction: column;
   gap: 0.3rem;
   padding: var(--space-4);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-surface) 48%, transparent);
   transition: border-color 0.5s var(--ease-out), transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+  @include glass-card;
 
   &::after {
     content: "";
@@ -188,9 +187,7 @@
   flex-direction: column;
   padding: var(--space-4);
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-surface) 48%, transparent);
-  box-shadow: none;
-  transition: border-color 0.3s var(--ease-out);
+  transition: border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
 }
 
 .certs-card__open {

@@ -10,7 +10,6 @@ import { links } from "@/data/navegation"
 import { SITE_LOGO } from "@/data/site"
 import { useI18n } from "@/i18n/useI18n"
 import { isHomePath } from "@/lib/locale"
-import Image from "next/image"
 import Link from "next/link"
 import { SECTION_CHANGE_EVENT } from "@/lib/sectionNav"
 import {
@@ -85,15 +84,14 @@ const HomeBeats = ({
           aria-hidden={!stacked && active !== 0 ? true : undefined}
         >
           <div className="home-beat__inner home-beat__inner--brand">
-            <Image
+            <img
               className="home-hero__logo home-hero__logo--hero site-logo"
               src={SITE_LOGO}
               width={254}
               height={176}
               alt="Mulberry Dev"
-              sizes="(max-width: 767px) 42vw, 220px"
-              quality={80}
-              priority
+              fetchPriority="high"
+              decoding="sync"
             />
             <p
               className="home-hero__wordmark"
@@ -220,7 +218,9 @@ const IndexPage = () => {
   const pathname = usePathname()
   const { t } = useI18n()
   const { contentReady, reducedMotion } = useParticles()
-  const [sequenceMode, setSequenceMode] = useState<"wait" | "scene" | "static">("wait")
+  const [sequenceMode, setSequenceMode] = useState<"wait" | "scene" | "static">(
+    "scene"
+  )
   const [introComplete, setIntroComplete] = useState(false)
   const [introPlay, setIntroPlay] = useState(false)
   // Returning to a session that already left the opening frame keeps the scene,

@@ -6,7 +6,7 @@ const nextConfig = {
       process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false
   },
   experimental: {
-    optimizePackageImports: ["sweetalert2", "@next/third-parties"]
+    optimizePackageImports: ["sweetalert2"]
   },
   images: {
     formats: ["image/avif", "image/webp"],

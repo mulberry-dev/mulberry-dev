@@ -278,6 +278,10 @@ export const es: Messages = {
     viewCase: "Ver caso de estudio",
     view: "Ver",
     loading: "Cargando detalles del proyecto…",
+    stageLead: "Los trabajos que pondría primero frente a un cliente.",
+    stageNav: "Proyectos destacados",
+    stageMore: "Mostrar más",
+    stageLess: "Mostrar menos",
     meta: "{all} proyectos encontrados · {featured} destacados · {archive} archivo",
     archiveMeta: "{count} proyectos en archivo",
     archiveNoAi: " · {count} hechos sin IA",
@@ -619,7 +623,8 @@ export const es: Messages = {
       ]
     },
     SaasProject: {
-      name: "Proyecto SaaS",
+      name: "SaaS de administración de comercios",
+      sector: "Operaciones",
       teaser: "Modernización de una plataforma SaaS all-in-one para salones y spas.",
       description:
         "Modernización en curso de una plataforma SaaS de gestión para salones y spas. (2025–2026)",
@@ -638,6 +643,7 @@ export const es: Messages = {
       ]
     },
     SsoSamlOkta: {
+      sector: "Identidad",
       teaser: "API SSO SAML a medida integrada con Okta.",
       description:
         "Sistema de autenticación para empresas. API de SSO SAML con Node.js y TypeScript. (2023)",
@@ -649,6 +655,7 @@ export const es: Messages = {
       ]
     },
     ManagerProxy: {
+      sector: "Nube",
       teaser: "Puerta pública a ocho microservicios privados en AWS.",
       description: "API que expone ocho microservicios privados en AWS sin VPN. (2023)",
       highlights: [

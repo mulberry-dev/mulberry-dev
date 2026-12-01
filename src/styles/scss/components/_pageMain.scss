@@ -67,13 +67,18 @@
   gap: var(--space-4);
 }
 
-.home-intro.is-reveal-wait .held-hero-beat {
+.home-intro.is-reveal-wait .held-hero-beat:not(.is-on) {
   position: absolute;
   inset: 0;
   z-index: 1;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.home-intro.is-reveal-wait .held-hero-beat.is-on {
+  opacity: 1;
+  visibility: visible;
 }
 
 .home-intro.is-static .held-hero__stage {
@@ -355,15 +360,6 @@
   }
 }
 
-@keyframes homeLogoIn {
-  from {
-    opacity: 0;
-    scale: 0.86;
-    translate: 0 18px;
-    filter: blur(14px);
-  }
-}
-
 @keyframes homeLogoHalo {
   0% {
     opacity: 0;
@@ -444,14 +440,22 @@
 }
 
 #index.home-intro.is-reveal-wait {
-  .held-hero__stage,
   .home-hero__visual,
   .held-hero-progress,
   .home-scroll {
     opacity: 0;
   }
 
-  .held-hero-beat {
+  .held-hero__stage,
+  .held-hero-beat.is-on,
+  .home-hero__logo--hero {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .held-hero-beat:not(.is-on) {
+    opacity: 0;
+    visibility: hidden;
     transition: none;
   }
 }
@@ -472,10 +476,6 @@
     animation:
       homeWordmarkCaret var(--wordmark-type) steps(var(--wordmark-chars, 12), jump-start) 0.9s backwards,
       homeWordmarkCaretLife calc(var(--wordmark-type) + 0.9s) linear 0.9s forwards;
-  }
-
-  .home-beat__inner--brand {
-    animation: homeLogoIn 1.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .home-beat__inner--brand::before {

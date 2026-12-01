@@ -1,3 +1,5 @@
+@import "../tokens/_mixins";
+
 .ui-container.services-page {
   width: min(1440px, calc(100% - 32px));
   display: flex;
@@ -11,11 +13,6 @@
 .services-held-scene {
   isolation: isolate;
   contain: layout style;
-}
-
-.services-page--delivery {
-  content-visibility: auto;
-  contain-intrinsic-size: 1100px;
 }
 
 .services-intro,
@@ -35,8 +32,6 @@
   background: none;
   font-family: var(--font-sans);
   color: var(--color-text);
-  content-visibility: auto;
-  contain-intrinsic-size: 900px;
 }
 
 .services-chrome,
@@ -226,10 +221,12 @@
   flex-direction: column;
   align-self: stretch;
   min-width: 0;
-  border: 1px solid var(--services-line);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--services-tone) 5%, transparent);
   color: var(--color-text);
+  @include glass-card;
+  background:
+    linear-gradient(168deg, var(--glass-sheen), transparent 46%),
+    color-mix(in srgb, var(--services-tone) 10%, var(--glass-fill));
   overflow: hidden;
   scroll-margin-top: calc(var(--nav-height) + 18px);
 }
@@ -253,7 +250,9 @@
 .services-layer:focus-within,
 .services-layer.is-open {
   border-color: color-mix(in srgb, var(--services-tone) 55%, transparent);
-  background: color-mix(in srgb, var(--services-tone) 11%, transparent);
+  background:
+    linear-gradient(168deg, var(--glass-sheen), transparent 42%),
+    color-mix(in srgb, var(--services-tone) 16%, var(--glass-fill));
 }
 
 .services-layer.is-open {
@@ -2466,7 +2465,9 @@
   .held-hero-beat,
   .services-beat__title,
   .services-beat__icon,
-  .services-beat__copy {
+  .services-beat__inner::before,
+  .services-beat__copy,
+  .services-hero {
     opacity: 1;
     transform: none;
     transition: none;
@@ -2478,6 +2479,52 @@
   to {
     background-position: 0 6px;
   }
+}
+
+@property --beat-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #20e0d2;
+}
+
+@property --beat-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3d7bff;
+}
+
+.services-hero.held-hero {
+  transition:
+    --beat-glow 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    --beat-deep 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.services-hero .held-hero-progress__count {
+  color: var(--beat-glow);
+}
+
+.services-hero .step-track__step:nth-child(1) .step-track__fill {
+  background: linear-gradient(90deg, #20e0d2, #3d7bff);
+}
+
+.services-hero .step-track__step:nth-child(2) .step-track__fill {
+  background: linear-gradient(90deg, #3d7bff, #6366f1);
+}
+
+.services-hero .step-track__step:nth-child(3) .step-track__fill {
+  background: linear-gradient(90deg, #ab55f7, #8b5cf6);
+}
+
+.services-hero .step-track__step:nth-child(4) .step-track__fill {
+  background: linear-gradient(90deg, #22d3ee, #17c3b2);
+}
+
+.services-hero .step-track__step:nth-child(5) .step-track__fill {
+  background: linear-gradient(90deg, #ff9900, #ff7a3d);
+}
+
+.services-hero .step-track__step.is-active .step-track__fill {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--beat-glow) 48%, transparent);
 }
 
 .services-hero__defs {
@@ -2507,8 +2554,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle closest-side,
-    color-mix(in srgb, var(--brand-cyan) 16%, transparent) 0%,
-    color-mix(in srgb, var(--brand-purple) 8%, transparent) 48%,
+    color-mix(in srgb, var(--beat-glow) 16%, transparent) 0%,
+    color-mix(in srgb, var(--beat-deep) 8%, transparent) 48%,
     transparent 100%
   );
   translate: -50% -50%;
@@ -2521,7 +2568,7 @@
 }
 
 .services-beat__eyebrow {
-  color: var(--brand-cyan);
+  color: var(--beat-glow);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
@@ -2548,6 +2595,15 @@
   text-wrap: balance;
 }
 
+.services-beat__title.gradient-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--beat-glow) 0%,
+    color-mix(in srgb, var(--beat-glow) 28%, white) 46%,
+    var(--beat-deep) 100%
+  );
+}
+
 .services-beat__icon {
   display: grid;
   place-items: center;
@@ -2559,7 +2615,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  stroke: url("#services-icon-gradient");
+  stroke: var(--icon-stroke, url("#services-icon-gradient-0"));
   stroke-width: 1.65;
 }
 

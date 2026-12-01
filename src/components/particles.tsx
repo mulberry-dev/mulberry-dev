@@ -1,12 +1,13 @@
 "use client"
 
 import { stripLocale } from "@/lib/locale"
-import { ParticlesEngine, type ParticlePhase } from "@/lib/particlesEngine"
+import type { ParticlesEngine, ParticlePhase } from "@/lib/particlesEngine"
 import { usePathname } from "next/navigation"
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -91,7 +92,7 @@ export const ParticlesProvider = ({ children }: { children: ReactNode }) => {
 
   const onAdmin = stripLocale(pathname).startsWith("/admin")
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!layerMounted || onAdmin) {
       return
     }
@@ -102,35 +103,53 @@ export const ParticlesProvider = ({ children }: { children: ReactNode }) => {
       return
     }
 
-    const engine = engineRef.current ?? new ParticlesEngine()
-    engineRef.current = engine
-    engine.setPhaseListener(setPhase)
-    engine.setContentRevealListener(releaseContent)
-    engine.setReducedMotion(reducedMotion)
+    let cancelled = false
 
-    if (!engine.mount(canvas)) {
-      return
+    const start = () => {
+      void import("@/lib/particlesEngine").then(({ ParticlesEngine: Engine }) => {
+        if (cancelled || !canvasRef.current) {
+          return
+        }
+
+        const engine = engineRef.current ?? new Engine()
+        engineRef.current = engine
+        engine.setPhaseListener(setPhase)
+        engine.setContentRevealListener(releaseContent)
+        engine.setReducedMotion(reducedMotion)
+
+        if (!engine.mount(canvasRef.current)) {
+          return
+        }
+
+        engine.setEmberMode(true, true)
+
+        const currentPhase = engine.getPhase()
+
+        if (currentPhase === "idle") {
+          engine.startEnter()
+        } else if (
+          currentPhase === "active" ||
+          currentPhase === "transitioning"
+        ) {
+          engine.startActive()
+        } else {
+          engine.armContentReveal()
+        }
+      })
     }
 
-    engine.setEmberMode(true, true)
-
-    const currentPhase = engine.getPhase()
-
-    if (currentPhase === "idle") {
-      engine.startEnter()
-    } else if (
-      currentPhase === "active" ||
-      currentPhase === "transitioning"
-    ) {
-      engine.startActive()
+    if (document.readyState === "complete") {
+      start()
     } else {
-      engine.armContentReveal()
+      window.addEventListener("load", start, { once: true })
     }
 
     return () => {
-      engine.setPhaseListener(null)
-      engine.setContentRevealListener(null)
-      engine.unmount()
+      cancelled = true
+      window.removeEventListener("load", start)
+      engineRef.current?.setPhaseListener(null)
+      engineRef.current?.setContentRevealListener(null)
+      engineRef.current?.unmount()
     }
   }, [layerMounted, onAdmin, reducedMotion, releaseContent])
 

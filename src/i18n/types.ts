@@ -12,6 +12,7 @@ export type ProjectCopy = {
   description: string
   highlights: ProjectHighlightCopy[]
   industry?: string
+  sector?: string
   problem?: string
   solution?: string
   role?: string
@@ -166,6 +167,10 @@ export type Messages = {
     viewCase: string
     view: string
     loading: string
+    stageLead: string
+    stageNav: string
+    stageMore: string
+    stageLess: string
     meta: string
     archiveMeta: string
     archiveNoAi: string

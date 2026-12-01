@@ -31,6 +31,27 @@ import {
 
 const PROOF_ICONS: SiteIconName[] = ["app", "globe", "rocket", "connect", "layers"]
 
+// One light per capability, in the same order as skills.capabilities.
+const SERVICE_TONES = [
+  { glow: "#20e0d2", deep: "#3d7bff" },
+  { glow: "#3d7bff", deep: "#6366f1" },
+  { glow: "#ab55f7", deep: "#8b5cf6" },
+  { glow: "#22d3ee", deep: "#17c3b2" },
+  { glow: "#ff9900", deep: "#ff7a3d" }
+] as const
+
+const toneOf = (index: number) => SERVICE_TONES[index] ?? SERVICE_TONES[0]
+
+const toneStyle = (index: number): CSSProperties => {
+  const tone = toneOf(index)
+
+  return {
+    "--beat-glow": tone.glow,
+    "--beat-deep": tone.deep,
+    "--icon-stroke": `url("#services-icon-gradient-${index}")`
+  } as CSSProperties
+}
+
 const SceneFallback = () => (
   <div className="services-scene-fallback" aria-hidden="true" />
 )
@@ -158,25 +179,27 @@ const ServicesBeats = ({
   headline: string
   progressLabel: string
 }) => (
-  <div className="held-hero services-hero">
+  <div className="held-hero services-hero" style={toneStyle(active)}>
     <svg
       className="services-hero__defs"
       aria-hidden="true"
       focusable="false"
     >
       <defs>
-        <linearGradient
-          id="services-icon-gradient"
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          y1="0"
-          x2="24"
-          y2="24"
-        >
-          <stop offset="0%" stopColor="var(--brand-cyan)" />
-          <stop offset="52%" stopColor="var(--brand-blue)" />
-          <stop offset="100%" stopColor="var(--brand-purple)" />
-        </linearGradient>
+        {SERVICE_TONES.map((tone, index) => (
+          <linearGradient
+            key={tone.glow}
+            id={`services-icon-gradient-${index}`}
+            gradientUnits="userSpaceOnUse"
+            x1="1"
+            y1="1"
+            x2="23"
+            y2="23"
+          >
+            <stop offset="0%" stopColor={tone.glow} />
+            <stop offset="100%" stopColor={tone.deep} />
+          </linearGradient>
+        ))}
       </defs>
     </svg>
 
@@ -184,7 +207,13 @@ const ServicesBeats = ({
       {items.map((item, index) => (
         <div
           key={item.title}
-          className={sceneBeatClass("held-hero-beat", index, active, !held)}
+          className={sceneBeatClass(
+            "held-hero-beat services-beat",
+            index,
+            active,
+            !held
+          )}
+          style={toneStyle(index)}
           aria-hidden={held && index !== active ? true : undefined}
         >
           <div className="services-beat__inner">

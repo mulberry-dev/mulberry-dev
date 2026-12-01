@@ -246,10 +246,14 @@
   gap: var(--space-4);
   min-height: 100%;
   padding: var(--space-6) var(--space-5);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--capability-tone) 18%, transparent);
+  @include glass-card;
+  background:
+    linear-gradient(168deg, var(--glass-sheen), transparent 46%),
+    color-mix(in srgb, var(--capability-tone, var(--brand-cyan)) 12%, var(--glass-fill));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--capability-tone, var(--brand-cyan)) 28%, var(--glass-highlight)),
+    var(--glass-shadow);
 }
 
 .capability-card__icon {

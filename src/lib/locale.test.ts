@@ -5,7 +5,6 @@ import {
   LOCALE_PREFIX,
   LOCALE_STORAGE_KEY,
   LOCALES,
-  detectBrowserLocale,
   getLocale,
   isHomePath,
   isLocale,
@@ -104,15 +103,6 @@ describe("locale helpers", () => {
     expect(() => writeStoredLocale("es")).not.toThrow()
   })
 
-  it("maps browser languages onto the site locales", () => {
-    expect(detectBrowserLocale(undefined)).toBe("en")
-    expect(detectBrowserLocale("")).toBe("en")
-    expect(detectBrowserLocale("fr-FR")).toBe("en")
-    expect(detectBrowserLocale("es")).toBe("es")
-    expect(detectBrowserLocale("ES_mx")).toBe("es")
-    expect(detectBrowserLocale("es-419")).toBe("es")
-  })
-
   it("reads and strips the locale prefix", () => {
     expect(getLocale("/about")).toBe("en")
     expect(getLocale("/es")).toBe("es")
@@ -176,21 +166,26 @@ describe("locale helpers", () => {
     expect(page.classes).not.toContain("home-nav-wait")
   })
 
-  it("redirects first visits toward the browser language", () => {
-    const toSpanish = runBootstrap({
+  it("keeps the first visit on the requested url", () => {
+    const spanishBrowser = runBootstrap({
       pathname: "/",
       languages: ["es-MX"],
       language: "es-MX"
     })
-    expect(toSpanish.localStorage.setItem).toHaveBeenCalledWith(LOCALE_STORAGE_KEY, "es")
-    expect(toSpanish.location.replace).toHaveBeenCalledWith("/es")
+    expect(spanishBrowser.location.replace).not.toHaveBeenCalled()
+    expect(spanishBrowser.localStorage.setItem).toHaveBeenCalledWith(
+      LOCALE_STORAGE_KEY,
+      "en"
+    )
+    expect(spanishBrowser.document.documentElement.lang).toBe("en")
 
-    const toEnglish = runBootstrap({
+    const englishBrowser = runBootstrap({
       pathname: "/es/",
       languages: [],
       language: "en-US"
     })
-    expect(toEnglish.location.replace).toHaveBeenCalledWith("/")
+    expect(englishBrowser.location.replace).not.toHaveBeenCalled()
+    expect(englishBrowser.document.documentElement.lang).toBe("es")
   })
 
   it("does not redirect crawlers and still marks the home document", () => {
@@ -212,7 +207,7 @@ describe("locale helpers", () => {
     expect(inner.classes).not.toContain("home-nav-wait")
   })
 
-  it("ignores storage failures and falls back to navigator.language", () => {
+  it("stays on the requested url when storage is blocked", () => {
     const blocked = runBootstrap({
       pathname: "",
       languages: [],
@@ -225,7 +220,8 @@ describe("locale helpers", () => {
       }
     })
 
-    expect(blocked.location.replace).toHaveBeenCalledWith("/es")
+    expect(blocked.location.replace).not.toHaveBeenCalled()
+    expect(blocked.document.documentElement.lang).toBe("en")
   })
 
   it("treats an unknown stored value as a first visit", () => {

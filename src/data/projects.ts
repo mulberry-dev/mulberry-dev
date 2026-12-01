@@ -126,7 +126,7 @@ export const data = [
   },
   {
     id: "SaasProject",
-    name: "SaaS Project",
+    name: "Commerce administration SaaS",
     category: "web",
     teaser: "Modernizing an all-in-one SaaS platform for salons and spas.",
     description:

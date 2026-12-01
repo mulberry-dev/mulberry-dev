@@ -21,12 +21,10 @@ export const writeStoredLocale = (locale: Locale) => {
   }
 }
 
-export const detectBrowserLocale = (language: string | undefined): Locale => {
-  const code = (language ?? "").toLowerCase().replace("_", "-")
-  return code === "es" || code.startsWith("es-") ? "es" : DEFAULT_LOCALE
-}
-
-export const LOCALE_BOOTSTRAP_SCRIPT = `(function(){var k=${JSON.stringify(LOCALE_STORAGE_KEY)};var p=location.pathname;var isEs=p==="/es"||p.indexOf("/es/")===0;var bare=isEs?(p==="/es"||p==="/es/"?"/":(p.slice(3)||"/")):(p||"/");var fixed=bare==="/admin"||bare.indexOf("/admin/")===0||bare==="/backend"||bare.indexOf("/backend/")===0;var current=isEs?"es":"en";var stored=null;try{stored=localStorage.getItem(k)}catch(e){}function toPath(l){if(fixed)return bare;if(l==="es")return bare==="/"?"/es":"/es"+bare;return bare}function go(l){var dest=toPath(l);if(dest===p)return false;location.replace(dest+location.search+location.hash);return true}if(stored==="en"||stored==="es"){if(go(stored))return;current=stored}else{var bot=/bot|crawl|spider|slurp|bingpreview|facebookexternalhit/i.test(navigator.userAgent||"");if(!bot){var lang=(navigator.languages&&navigator.languages.length?navigator.languages[0]:navigator.language)||"";var code=String(lang).toLowerCase().replace("_","-");current=code==="es"||code.indexOf("es-")===0?"es":"en";if(go(current)){try{localStorage.setItem(k,current)}catch(e){}return}}}try{localStorage.setItem(k,current)}catch(e){}document.documentElement.lang=current;if(bare==="/")document.documentElement.classList.add("home-nav-wait")})()`
+// Restores an explicit language choice before paint. The first visit stays on
+// the requested URL: a client redirect here costs a second document load and
+// pushes LCP past several seconds on a cold mobile profile.
+export const LOCALE_BOOTSTRAP_SCRIPT = `(function(){var k=${JSON.stringify(LOCALE_STORAGE_KEY)};var p=location.pathname;var isEs=p==="/es"||p.indexOf("/es/")===0;var bare=isEs?(p==="/es"||p==="/es/"?"/":(p.slice(3)||"/")):(p||"/");var fixed=bare==="/admin"||bare.indexOf("/admin/")===0||bare==="/backend"||bare.indexOf("/backend/")===0;var current=isEs?"es":"en";var stored=null;try{stored=localStorage.getItem(k)}catch(e){}function toPath(l){if(fixed)return bare;if(l==="es")return bare==="/"?"/es":"/es"+bare;return bare}function go(l){var dest=toPath(l);if(dest===p)return false;location.replace(dest+location.search+location.hash);return true}if(stored==="en"||stored==="es"){if(go(stored))return;current=stored}try{localStorage.setItem(k,current)}catch(e){}document.documentElement.lang=current;if(bare==="/")document.documentElement.classList.add("home-nav-wait")})()`
 
 export const getLocale = (pathname: string): Locale => {
   const first = pathname.split("/").filter(Boolean)[0]

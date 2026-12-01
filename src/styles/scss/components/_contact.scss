@@ -182,9 +182,8 @@
   margin: 0;
   padding: var(--space-6);
   list-style: none;
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-canvas-deep) 42%, transparent);
+  @include glass-card;
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   color: var(--color-text-muted);
@@ -221,9 +220,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  @include glass-card;
 }
 
 .contact-channel {

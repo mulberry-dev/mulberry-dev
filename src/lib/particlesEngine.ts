@@ -57,7 +57,7 @@ const ENTER_DURATION = 2.35
 const ENTER_REVEAL_AT = 0.48
 const VISIBILITY_MUL = 1.15
 const DPR_CAP = 1.5
-const DPR_CAP_MOBILE = 1.25
+const DPR_CAP_MOBILE = 1
 const EMBER_DURATION = 1.08
 const EMBER_LAG = 0.22
 const EMBER_SPRITE_SIZE = 64
@@ -164,10 +164,12 @@ const pickEmberLook = () => {
 const countForView = (width: number, height: number) => {
   const area = width * height
   const mobile = width < 768
+  // Mobile frames have to stay under ~12ms so a 4x CPU throttle (lab and
+  // low-end phones) does not turn every frame into a long task.
   return clamp(
-    Math.round(area / (mobile ? 28000 : 20000)),
-    mobile ? 28 : 48,
-    mobile ? 64 : 110
+    Math.round(area / (mobile ? 70000 : 20000)),
+    mobile ? 12 : 48,
+    mobile ? 24 : 110
   )
 }
 

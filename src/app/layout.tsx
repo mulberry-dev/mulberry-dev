@@ -1,4 +1,5 @@
 import DeferredAnalytics from "@/components/DeferredAnalytics"
+import GlassFilters from "@/components/ui/GlassFilters"
 import VisitTracker from "@/components/VisitTracker"
 import Navigation from "@/components/navigation"
 import SiteShell from "@/components/SiteShell"
@@ -9,9 +10,9 @@ import {
   AUTHOR_NAME,
   COPYRIGHT_NAME,
   GOOGLE_SITE_VERIFICATION,
-  GOOGLE_TAG_ID,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
+  SITE_LOGO,
   SITE_NAME,
   SITE_OG_IMAGE,
   SITE_TITLE,
@@ -120,17 +121,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="dark" suppressHydrationWarning>
-        <script
-          async
-          src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`}
-        />
-        <script
-          id="google-tag-init"
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`
-          }}
+        <link
+          rel="preload"
+          as="image"
+          href={SITE_LOGO}
+          fetchPriority="high"
         />
         <script
           dangerouslySetInnerHTML={{
@@ -143,13 +138,14 @@ gtag('js', new Date());`
           {messages.skipToContent}
         </a>
         <div className="site-atmosphere" aria-hidden="true" />
+        <GlassFilters />
         <ParticlesProvider>
           <Navigation />
           <div className="site-shell">
             <SiteShell>{children}</SiteShell>
           </div>
         </ParticlesProvider>
-        <DeferredAnalytics gaId="G-HP85BC1BKY" />
+        <DeferredAnalytics />
       </body>
     </html>
   )
